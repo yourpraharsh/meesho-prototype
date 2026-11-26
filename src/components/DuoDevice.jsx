@@ -29,7 +29,7 @@ import {
   warpTf,
 } from '../utils/duoGeometry'
 import { createDomMirror } from '../utils/domMirror'
-import { IS_DUO_COVER, duoCoverSrc } from '../utils/duoCoverEmbed'
+import { IS_DUO_COVER, duoCoverSrc, routerPathNow } from '../utils/duoCoverEmbed'
 import { DuoStatusCluster } from './DuoRail'
 import '../styles/duoDevice.css'
 
@@ -399,7 +399,7 @@ export default function DuoDevice({ children }) {
         }
         window.addEventListener('message', onMessage)
         win.postMessage(
-          { type: 'duo-cover-sync', id, path: `${window.location.pathname}${window.location.search}`, scrollTop: scroller?.scrollTop || 0 },
+          { type: 'duo-cover-sync', id, path: routerPathNow(), scrollTop: scroller?.scrollTop || 0 },
           window.location.origin,
         )
         const tid = setTimeout(finish, 450)

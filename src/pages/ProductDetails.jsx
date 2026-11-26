@@ -1074,15 +1074,20 @@ export default function ProductDetails() {
 
       {isWebPdp ? (
         <div className="pdp-web">
+          {/* left half: a tall image with only the price section under it */}
           <aside className="pdp-web-left">
             {heroBlock}
-            <PdpSimilarStrip product={product} products={alsoViewed} returnTo={location.pathname} onSeeAll={scrollToAlsoViewed} />
-            {/* title, price and rating sit under the similar products, beside the size */}
             <section className="pdp-info pdp-web-info">{infoHeadBlock}</section>
-            <div className="pdp-web-variants">{variantBlocks}</div>
             {ctaBlock}
           </aside>
-          <div className="pdp-web-right">{detailBlocks}</div>
+          {/* right half opens with the style (similar products) and size choice */}
+          <div className="pdp-web-right">
+            <section className="pdp-web-choose" aria-label="Style and size">
+              <PdpSimilarStrip product={product} products={alsoViewed} returnTo={location.pathname} onSeeAll={scrollToAlsoViewed} />
+              <div className="pdp-web-variants">{variantBlocks}</div>
+            </section>
+            {detailBlocks}
+          </div>
         </div>
       ) : (
         <>

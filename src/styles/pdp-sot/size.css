@@ -190,10 +190,6 @@
   color: var(--grey-base);
 }
 
-/* web two-column PDP: the row heads the right column, nothing to separate it from */
-.pdp.pdp--web .pdp-supplier.pdps-soldby {
-  border-top: none;
-}
 
 .pdp .pdps-soldby .pdp-supplier-left {
   display: flex;

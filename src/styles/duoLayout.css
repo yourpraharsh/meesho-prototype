@@ -242,7 +242,16 @@ body.duo-device .pdp-web-left .pdp-hero {
 }
 
 .pdp-web-variants {
-  padding: 4px 16px 0;
+  padding: 4px 16px 12px;
+}
+
+/* the style + size block at the top of the right half */
+.pdp-web-choose {
+  padding-top: 8px;
+}
+
+.pdp-web-variants:empty {
+  display: none;
 }
 
 .pdp-web-variants .pdp-color-section,
@@ -294,6 +303,9 @@ body:is([data-posture='book'], [data-posture='landscape'])[data-split='full'] .a
 /* nothing in either column (or the grid below) ends up under the 72px bar */
 body:is([data-posture='book'], [data-posture='landscape'])[data-split='full'] .app .pdp--web .pdp-web-left {
   padding-bottom: 72px;
+  /* the sticky column is its own layer: lift it so its full-width buy bar stays above the
+     product cards in the right half and in the grid below */
+  z-index: 5;
 }
 
 body:is([data-posture='book'], [data-posture='landscape'])[data-split='full'] .app .pdp.pdp--web {
@@ -318,20 +330,22 @@ body:is([data-posture='book'], [data-posture='landscape'])[data-split='full'] .a
 }
 
 /* ---- the hinge splits the inner display into two regions (Apple) ----
-   Open full screen and Book share one layout: the PDP's two columns and the 2 + 2 grids meet
-   exactly at the hinge, so folding Open → Book never moves a column.
+   Open full screen and Book share the PDP's two columns, which meet exactly at the hinge, so
+   folding Open → Book never moves them. Product grids split 2 + 2 at the hinge in Book only.
    (Keyed on the committed layout on <body>, which stays put while the chassis turns.) */
 body:is([data-posture='book'], [data-posture='landscape'])[data-split='full'] .pdp-web {
   grid-template-columns: var(--duo-hinge-x) minmax(0, 1fr);
 }
 
-body:is([data-posture='book'], [data-posture='landscape'])[data-split='full']
+/* Product grids meet at the hinge only in Book, where the screen bends there. Open is flat, so
+   its four columns stay equal (the rail would otherwise make the right two narrower). */
+body[data-posture='book'][data-split='full']
   :is(.home-grid, .pdp-also-grid).product-card-masonry--wide
   > .product-card-column:nth-child(-n + 2) {
   flex: 0 0 calc(var(--duo-hinge-x) / 2);
 }
 
-body:is([data-posture='book'], [data-posture='landscape'])[data-split='full']
+body[data-posture='book'][data-split='full']
   :is(.home-grid, .pdp-also-grid).product-card-grid--wide {
   grid-template-columns:
     calc(var(--duo-hinge-x) / 2) calc(var(--duo-hinge-x) / 2)

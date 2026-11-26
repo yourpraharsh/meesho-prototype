@@ -21,6 +21,19 @@ if (IS_DUO_COVER) {
   Storage.prototype.clear = noop
 }
 
+/**
+ * The current page as a router path (no base path) + search: what the cover stand-in
+ * navigates to. Its router adds the base itself, so sending window.location.pathname would
+ * double it under GitHub Pages ('/meesho-prototype/meesho-prototype/…'), match no route and
+ * leave the cover screen blank white while the device folds.
+ */
+export function routerPathNow() {
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '')
+  const { pathname, search } = window.location
+  const path = base && pathname.startsWith(base) ? pathname.slice(base.length) || '/' : pathname
+  return `${path}${search}`
+}
+
 /** The iframe URL for the cover stand-in of the page at `path` (pathname + search). */
 export function duoCoverSrc(path) {
   return `${path}${path.includes('?') ? '&' : '?'}duoCover=1`
