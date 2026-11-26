@@ -324,12 +324,15 @@ const prefersReducedMotion = () =>
  * question in bold, a short answer, then one line of detail. Every line fits one line on a 360px
  * phone with ~12% to spare (also beside See Map), so no row is cut and every row is the same height. Icons are the Visual Library's
  * informative multi-tone set (information, not actions), used as drawn.
+ * `showArrival: false` (the cart: its items can reach the store on different days) drops the
+ * "When will it reach the store?" row, so the sheet names no delivery date and only says the
+ * store keeps the parcel for 3 days after delivery.
  */
-function storeFaqs(store, deliveryEta) {
+function storeFaqs(store, deliveryEta, showArrival = true) {
   const mapsHref =
     store.mapsHref ??
     `https://www.google.com/maps/search/${encodeURIComponent(`${store.name} ${store.landmark ?? ''}`)}`
-  return [
+  const rows = [
     {
       icon: faqBoxIcon,
       q: 'Will my parcel wait for me?',
@@ -363,6 +366,7 @@ function storeFaqs(store, deliveryEta) {
       ),
     },
     {
+      id: 'arrival',
       icon: faqTruckIcon,
       q: 'When will it reach the store?',
       lead: deliveryEta ? `By ${deliveryEta}` : 'We will message you',
@@ -375,6 +379,7 @@ function storeFaqs(store, deliveryEta) {
       detail: 'Never share it on a call',
     },
   ]
+  return showArrival ? rows : rows.filter((row) => row.id !== 'arrival')
 }
 
 /**
@@ -383,8 +388,11 @@ function storeFaqs(store, deliveryEta) {
  * its hours) the sheet opens on that status and the CTA explains instead of dialling. Built on the store picker's sheet classes, so every skin
  * and Duo posture places it like the other self-pickup sheets.
  */
-export function StoreFaqSheet({ store, deliveryEta, variant = 'plain', onClose }) {
-  const faqs = useMemo(() => storeFaqs(store, deliveryEta), [store, deliveryEta])
+export function StoreFaqSheet({ store, deliveryEta, showArrival = true, variant = 'plain', onClose }) {
+  const faqs = useMemo(
+    () => storeFaqs(store, deliveryEta, showArrival),
+    [store, deliveryEta, showArrival],
+  )
   const [callStatus, setCallStatus] = useState(() => storeCallStatus(store))
   const { closed, openLabel, tomorrow } = callStatus
   const [closedUi] = useState(getClosedUi)
@@ -653,6 +661,8 @@ export function useDeliveryTypeChoice({
   autoOpenEdu = true,
   deliveryEta = null,
   faqVariant = 'plain',
+  /* false on the cart: the store FAQ sheet names no delivery date (see storeFaqs) */
+  faqShowsArrival = true,
 }) {
   /* Real stores (<1km, closest first) for the tester's pincode */
   const pickupStores = useMemo(() => getPickupStores(), [])
@@ -757,6 +767,7 @@ export function useDeliveryTypeChoice({
     setFaqStore,
     deliveryEta,
     faqVariant,
+    faqShowsArrival,
   }
 }
 
@@ -938,6 +949,7 @@ export function DeliveryTypeSheets({ choice }) {
     setFaqStore,
     deliveryEta,
     faqVariant,
+    faqShowsArrival,
   } = choice
   return (
     <>
@@ -963,6 +975,7 @@ export function DeliveryTypeSheets({ choice }) {
         <StoreFaqSheet
           store={faqStore}
           deliveryEta={deliveryEta}
+          showArrival={faqShowsArrival}
           variant={faqVariant}
           onClose={() => setFaqStore(null)}
         />

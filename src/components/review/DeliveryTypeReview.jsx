@@ -144,8 +144,10 @@ export default function DeliveryTypeReview({
     initialStoreId,
     onStoreChange,
     autoOpenEdu,
-    /* the store FAQ's "when will the parcel come" answer */
+    /* the store FAQ's "when will the parcel come" answer — Buy Now only: cart items can reach
+       the store on different days, so the cart's sheet names no date */
     deliveryEta,
+    faqShowsArrival: !isCart,
     /* store FAQ A/B by feed card: plain · story video on top · accordion · video + accordion · still image */
     faqVariant: getStoreFaqVariantForProduct(
       product?.product_id ?? product?.productId ?? product?.id ?? items?.[0]?.productId,
