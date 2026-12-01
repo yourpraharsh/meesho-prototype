@@ -62,6 +62,11 @@ export default function Home() {
     sessionStorage.setItem(HOME_SCROLL_KEY, String(getScrollY()))
     navigate(`/search?q=${encodeURIComponent(term)}`)
   }, [navigate])
+  /* the shop-by-category row opens a category landing page (DCLP), not a search */
+  const openCategory = (id) => {
+    sessionStorage.setItem(HOME_SCROLL_KEY, String(getScrollY()))
+    navigate(`/category/${encodeURIComponent(id)}`)
+  }
   const [isListening, setIsListening] = useState(false)
   const [interimText, setInterimText] = useState('')
   const recognitionRef = useRef(null)
@@ -420,7 +425,7 @@ export default function Home() {
       <section className="home-subcats" aria-label="Shop by category">
         <div className="home-subcats-row">
           {subcategories.map((item) => (
-            <button key={item.id} type="button" className="home-subcat" onClick={() => goToSearch(item.searchTerm)}>
+            <button key={item.id} type="button" className="home-subcat" onClick={() => openCategory(item.id)}>
               <span className="home-subcat-img">
                 <img
                   src={item.image}

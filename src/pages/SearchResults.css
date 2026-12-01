@@ -66,6 +66,29 @@
   flex: none;
 }
 
+/* ---------- category landing page (DCLP): back · the category name · wishlist · cart ----------
+   No search bar and no sort / filter pills: the name sits right of Back, as a page title. */
+.srp-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font: 600 16px/20px var(--font-mier);
+  color: var(--grey-base);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* the header row keeps the search bar's 40px height, and ends in a divider (the pills had it) */
+.srp--clp .srp-header {
+  min-height: 40px;
+  box-sizing: content-box;
+}
+
+.srp--clp .srp-top {
+  border-bottom: 1px solid var(--grey-t3-divider);
+}
+
 /* the sort / filter row rides inside the sticky block, not on its own sticky offset */
 .srp .srp-toolbar {
   position: static;
@@ -115,6 +138,21 @@ body.ui-ios .srp-back {
 body.ui-ios .srp-top :is(.srp-search, .srp-back, .srp-actions button) {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
+}
+
+/* category page: the name on the same glass, the bar closes 16px under the capsules */
+body.ui-ios .srp--clp .srp-top {
+  border-bottom: none;
+}
+
+body.ui-ios .srp--clp .srp-header {
+  gap: 12px;
+  padding-bottom: 16px;
+}
+
+body.ui-ios .srp-title {
+  font: 600 17px/22px var(--font-mier);
+  color: var(--glass-ink);
 }
 
 body.ui-ios .srp .srp-toolbar {

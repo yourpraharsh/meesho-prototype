@@ -74,6 +74,7 @@ export default function App() {
               <Routes>
                 <Route path="/" element={<Home />} />
                 <Route path="/search" element={<SearchResults />} />
+                <Route path="/category/:categoryId" element={<SearchResults />} />
                 <Route path="/plp-lab" element={<PlpCardLab />} />
                 <Route path="/product/:id" element={<ProductDetails />} />
                 <Route path="/product/:id/review" element={<ReviewOrder />} />

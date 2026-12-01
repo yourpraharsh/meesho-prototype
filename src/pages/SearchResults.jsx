@@ -1,5 +1,5 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { getProductsForGrid } from '../data/products'
 import { useWishlist } from '../context/WishlistContext'
 import { useCart } from '../context/CartContext'
@@ -13,6 +13,7 @@ import { buildMixedFeed } from '../utils/cohortFeed'
 import { getScrollY, scrollRootTo } from '../utils/scrollRoot'
 import { rememberFeedPosition } from '../utils/pickupVariants'
 import { searchProducts } from '../utils/search'
+import { HOME_SUBCATEGORIES } from '../constants/homeCategoryNav'
 import { WishlistDrawer } from './Home'
 import './Home.css'
 import './SearchResults.css'
@@ -47,12 +48,20 @@ const FilterIcon = () => (
  * back · the keyword in the search bar · wishlist · cart — the sort / filter row under it,
  * then the products: the catalogue's real matches first (each once), then everything else
  * so the page always fills. Tapping the bar reopens the search sheet on the keyword.
+ *
+ * Category landing page (/category/:id, DCLP — from Home's shop-by-category row): the same
+ * products for that category, but it isn't a search, so the top row is back · the category
+ * name · wishlist · cart, with no search bar and no sort / filter pills.
  */
 export default function SearchResults() {
   const location = useLocation()
   const navigate = useNavigate()
   const [params] = useSearchParams()
-  const query = params.get('q') ?? ''
+  const { categoryId } = useParams()
+  const category = categoryId
+    ? HOME_SUBCATEGORIES.find((c) => c.id === categoryId) ?? { label: categoryId, searchTerm: categoryId }
+    : null
+  const query = category?.searchTerm ?? params.get('q') ?? ''
   const returnTo = location.pathname + location.search
 
   const allProducts = getProductsForGrid()
@@ -118,16 +127,20 @@ export default function SearchResults() {
   }
 
   return (
-    <div className="srp">
+    <div className={`srp${category ? ' srp--clp' : ''}`}>
       <div className="srp-top">
         <header className="srp-header">
           <button type="button" className="srp-back" aria-label="Back" onClick={goBack}>
             <BackIcon />
           </button>
-          <button type="button" className="home-search srp-search" aria-label={`Search: ${query}`} onClick={() => sheetRef.current?.open(query)}>
-            <SearchIcon />
-            <span className="srp-search-text">{query}</span>
-          </button>
+          {category ? (
+            <h1 className="srp-title">{category.label}</h1>
+          ) : (
+            <button type="button" className="home-search srp-search" aria-label={`Search: ${query}`} onClick={() => sheetRef.current?.open(query)}>
+              <SearchIcon />
+              <span className="srp-search-text">{query}</span>
+            </button>
+          )}
           <div className="home-actions srp-actions">
             <button type="button" className="home-header-wishlist" aria-label="Wishlist" onClick={() => setWishlistOpen(true)}><HeartIcon /></button>
             <button type="button" className="cart-badge-host" aria-label={cartAriaLabel(cartCount)} onClick={goToCart}>
@@ -136,6 +149,7 @@ export default function SearchResults() {
             </button>
           </div>
         </header>
+        {!category && (
         <div className="home-toolbar srp-toolbar">
           <button type="button" className="home-toolbar-btn">
             <SortIcon /> <span>Sort</span>
@@ -150,6 +164,7 @@ export default function SearchResults() {
             <FilterIcon /> <span>Filters</span>
           </button>
         </div>
+        )}
       </div>
 
       {matches.length > 0 && (
@@ -170,7 +185,7 @@ export default function SearchResults() {
         </>
       )}
 
-      <SearchSheet ref={sheetRef} onSubmit={runSearch} />
+      {!category && <SearchSheet ref={sheetRef} onSubmit={runSearch} />}
       {wishlistOpen && <WishlistDrawer returnTo={returnTo} onClose={() => setWishlistOpen(false)} />}
     </div>
   )
