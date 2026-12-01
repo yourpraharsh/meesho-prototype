@@ -1,0 +1,555 @@
+/* Rounded variant (see ../shapeRound.css) — checkout. Every rule is scoped under body.ui-ios.shape-round. */
+
+/* =====================================================================
+   Cart (/cart), Review (/cart/review, /product/:id/review), Payment (/cart/payment,
+   /product/:id/payment) and their sheets: store picker, Call Store FAQ, COD switch, UPI-only,
+   address picker, bank offers. Swiggy / Zomato look: the full-width white blocks on the grey
+   page become inset squircle cards on a light page; nested cards, photos and banners get
+   squircle corners; every button, chip and stepper is a capsule. Glass bars stay as they are.
+   ===================================================================== */
+
+/* ---------------------------------------------------------------- page surface */
+body.ui-ios.shape-round .review-page,
+body.ui-ios.shape-round .review-page :is(.review-shell, .review-shell-body, .payment-page, .review-v4) {
+  background: var(--sq-page-bg);
+}
+
+/* Duo: the rail band stays white (duoLayout.css paints it with a gradient), on the left in a
+   left split */
+body.ui-ios.shape-round.layout-duo .review-page {
+  background: linear-gradient(
+    90deg,
+    var(--sq-page-bg) 0,
+    var(--sq-page-bg) calc(100% - var(--duo-rail-w)),
+    var(--white) calc(100% - var(--duo-rail-w))
+  );
+}
+
+body.ui-ios.shape-round.layout-duo .duo-stage[data-split='left'] .review-page {
+  background: linear-gradient(
+    90deg,
+    var(--white) 0,
+    var(--white) var(--duo-rail-w),
+    var(--sq-page-bg) var(--duo-rail-w)
+  );
+}
+
+/* =====================================================================
+   Cart
+   ===================================================================== */
+body.ui-ios.shape-round .cart-page .cart-body {
+  padding-top: var(--sq-gap);
+}
+
+body.ui-ios.shape-round .cart-page .cart-body > * + *,
+body.ui-ios.shape-round .cart-page .cart-body > .cart-address + .cart-items {
+  margin-top: var(--sq-gap);
+}
+
+body.ui-ios.shape-round .cart-page .cart-items {
+  gap: var(--sq-gap);
+}
+
+/* Delivery at · each item · Wishlist · Price Details · the empty state: inset cards */
+body.ui-ios.shape-round .cart-page :is(.cart-address, .cart-item, .cart-wishlist, .cart-price, .cart-empty) {
+  width: auto;
+  margin-left: var(--sq-inset);
+  margin-right: var(--sq-inset);
+  border-radius: var(--sq-card);
+  corner-shape: var(--sq-shape);
+  overflow: hidden;
+}
+
+body.ui-ios.shape-round .cart-page .cart-empty {
+  margin-top: var(--sq-gap);
+}
+
+/* product photo (and its inner frame) */
+body.ui-ios.shape-round .cart-page .cart-item-media,
+body.ui-ios.shape-round .cart-page .cart-item-media::after {
+  border-radius: var(--sq-tile);
+  corner-shape: var(--sq-shape);
+}
+
+/* Size / Qty pickers, Change, the rating pill: capsules */
+body.ui-ios.shape-round .cart-page :is(.cart-pill, .cart-ghost-btn, .cart-item-rating) {
+  border-radius: var(--sq-pill);
+}
+
+/* capsules a touch tighter than their square selves need, so Size + Qty stay on one line and
+   the address keeps its two lines inside the narrower inset card */
+body.ui-ios.shape-round .cart-page .cart-pill {
+  padding: 0 5px 0 7px;
+}
+
+body.ui-ios.shape-round .cart-page .cart-ghost-btn {
+  padding-left: 10px;
+  padding-right: 10px;
+}
+
+body.ui-ios.shape-round .cart-page .cart-item-body {
+  padding-left: 10px;
+  padding-right: 10px;
+}
+
+body.ui-ios.shape-round .cart-page .cart-address {
+  padding-left: 12px;
+}
+
+/* savings banner inside Price Details */
+body.ui-ios.shape-round .cart-page .cart-price-banner {
+  border-radius: var(--sq-tile);
+  corner-shape: var(--sq-shape);
+}
+
+body.ui-ios.shape-round .cart-page :is(.cart-footer-continue, .cart-empty-cta) {
+  border-radius: var(--sq-pill);
+}
+
+/* STEP n/3 pill in the nav (Cart, Review, Payment) */
+body.ui-ios.shape-round .cart-step-pill {
+  border-radius: var(--sq-pill);
+}
+
+/* app-wide snackbar (cart-sot/toast.css): a squircle card with a capsule action */
+body.ui-ios.shape-round .app-toast {
+  border-radius: var(--sq-tile);
+  corner-shape: var(--sq-shape);
+}
+
+body.ui-ios.shape-round .app-toast-action {
+  padding-left: 12px;
+  padding-right: 12px;
+  border-radius: var(--sq-pill);
+}
+
+/* =====================================================================
+   Review (DeliveryTypeReview, .dtr; cart review adds .dtr--cart)
+   ===================================================================== */
+body.ui-ios.shape-round .dtr {
+  --review-section-gap: var(--sq-gap);
+}
+
+body.ui-ios.shape-round .dtr .dtr-body {
+  margin-top: var(--sq-gap);
+}
+
+/* Select Delivery Type · item row(s) · Price Details: inset cards */
+body.ui-ios.shape-round .dtr .review-shell-section {
+  width: auto;
+  margin-left: var(--sq-inset);
+  margin-right: var(--sq-inset);
+  border-radius: var(--sq-card);
+  corner-shape: var(--sq-shape);
+}
+
+body.ui-ios.shape-round .dtr :is(.dtr-item, .dtr-citem, .review-shell-price-details, .dtr-cprice) {
+  overflow: hidden;
+}
+
+/* item photos */
+body.ui-ios.shape-round .dtr :is(.dtr-item-img, .dtr-citem-img) {
+  border-radius: var(--sq-tile);
+  corner-shape: var(--sq-shape);
+}
+
+body.ui-ios.shape-round .dtr .dtr-citem-rating {
+  border-radius: var(--sq-pill);
+}
+
+/* the delivery-type cards (home / pickup) */
+body.ui-ios.shape-round .dtr .dtr-card,
+body.ui-ios.shape-round .dtr .dtr-card.dil-panel-card > .dtr-card-panel {
+  border-radius: var(--sq-card);
+  corner-shape: var(--sq-shape);
+}
+
+/* store photo on the pickup card */
+body.ui-ios.shape-round .dtr .dtr-delivery .dtr-store-photo {
+  border-radius: var(--sq-tile);
+  corner-shape: var(--sq-shape);
+}
+
+/* See Map / Call Store, Save chips, the footer's ₹ OFF chip, Continue: capsules */
+body.ui-ios.shape-round .dtr :is(
+  .dtr-store-action,
+  .dtr-card-save-chip,
+  .dtr-footer-off-chip,
+  .dtr-footer-continue
+) {
+  border-radius: var(--sq-pill);
+}
+
+body.ui-ios.shape-round .dtr .dtr-card-save-chip {
+  padding-left: 6px;
+  padding-right: 6px;
+}
+
+body.ui-ios.shape-round .dtr .dtr-footer-off-chip {
+  padding-left: 7px;
+  padding-right: 7px;
+}
+
+/* cart: savings banner in Price Details */
+body.ui-ios.shape-round .dtr .dtr-cprice-banner {
+  border-radius: var(--sq-tile);
+  corner-shape: var(--sq-shape);
+}
+
+/* ---- green "Save ₹" band on the pickup card (review-sot/review.css) ----
+   The band's top corners follow the card. On the panel card (cart review) the body overlaps the
+   band's foot so the green shows in the body's rounded top corners: with the larger squircle
+   corner the overlap grows to one corner radius, the visible green strip stays as it was
+   (5px, 7px selected). */
+body.ui-ios.shape-round .dtr .dtr-card.dil-spot-card .dil-save-eyebrow,
+body.ui-ios.shape-round .dtr .dtr-card.dil-spot-card .dil-save-eyebrow::after {
+  border-radius: var(--sq-card) var(--sq-card) 0 0;
+  corner-shape: var(--sq-shape);
+}
+
+body.ui-ios.shape-round .dtr .dtr-card.dil-panel-card .dil-save-eyebrow--in {
+  max-height: calc(28px + var(--sq-card));
+  padding-bottom: calc(5px + var(--sq-card));
+}
+
+body.ui-ios.shape-round .dtr .dtr-card.dil-panel-card.dtr-card--selected .dil-save-eyebrow--in {
+  max-height: calc(30px + var(--sq-card));
+  padding-bottom: calc(7px + var(--sq-card));
+}
+
+body.ui-ios.shape-round .dtr .dtr-card.dil-panel-card:has(.dil-save-eyebrow--in) > .dtr-card-panel {
+  margin-top: calc(-1 * var(--sq-card));
+}
+
+/* Buy Now band card (no separate body): the white "lip" at the band's foot draws the card's top
+   edge, 8px tall, so its corners could never get rounder than 8px. It grows to one corner radius
+   and the head moves up under it by the same amount (the band's negative bottom margin), so the
+   white body under the band has the card's own squircle corners and nothing else moves. */
+body.ui-ios.shape-round .dtr .dtr-card.dil-spot-card:not(.dil-panel-card) {
+  --sq-lip-extra: calc(var(--sq-card) - 8px);
+}
+
+body.ui-ios.shape-round .dtr .dtr-card.dil-spot-card:not(.dil-panel-card) .dil-save-eyebrow::after {
+  height: var(--sq-card);
+}
+
+body.ui-ios.shape-round .dtr .dtr-card.dil-spot-card:not(.dil-panel-card) .dil-save-eyebrow--in {
+  max-height: calc(64px + var(--sq-lip-extra));
+  margin-bottom: calc(-7px - var(--sq-lip-extra));
+}
+
+body.ui-ios.shape-round .dtr .dtr-card.dil-steady-card:not(.dil-panel-card) .dil-save-eyebrow--in {
+  max-height: calc(36px + var(--sq-lip-extra));
+}
+
+body.ui-ios.shape-round .dtr .dtr-card.dil-steady-card.dtr-card--selected:not(.dil-panel-card) .dil-save-eyebrow--in {
+  max-height: calc(38px + var(--sq-lip-extra));
+}
+
+/* the cart FTUX dim's hole is the card's outline (DiscountIdeasLoud.jsx writes an 8px radius
+   inline, so only !important can follow the squircle card) */
+body.ui-ios.shape-round .dil-ftux-hole,
+body.ui-ios.shape-round .dil-spot-hole {
+  border-radius: var(--sq-card) !important;
+  corner-shape: var(--sq-shape);
+}
+
+/* =====================================================================
+   Sheets: store picker + Call Store FAQ (.dtr-stores-sheet), COD switch, UPI-only,
+   address picker, bank offers — squircle tops, squircle cards, capsule buttons
+   ===================================================================== */
+body.ui-ios.shape-round :is(
+  .dtr-stores-sheet,
+  .cod-switch-sheet,
+  .upi-sheet,
+  .payment-offers-sheet
+),
+body.ui-ios.shape-round:not(.layout-duo) .address-picker-sheet {
+  border-top-left-radius: var(--sq-card-lg);
+  border-top-right-radius: var(--sq-card-lg);
+  corner-shape: var(--sq-shape);
+}
+
+/* grabbers */
+body.ui-ios.shape-round :is(.cod-switch-handle, .address-picker-handle) {
+  border-radius: var(--sq-pill);
+}
+
+/* store list cards (no clipping: they sit in a scrolling flex column, where overflow would let
+   them shrink) */
+body.ui-ios.shape-round .dtr-store-option {
+  border-radius: var(--sq-card);
+  corner-shape: var(--sq-shape);
+}
+
+body.ui-ios.shape-round .dtr .dtr-stores-sheet .dtr-store-photo {
+  border-radius: var(--sq-tile);
+  corner-shape: var(--sq-shape);
+}
+
+/* sheet CTAs and inline actions: capsules (the Duo 24px pills too) */
+body.ui-ios.shape-round :is(
+  .dtr-stores-confirm,
+  .dtr-faq-map,
+  .cod-switch-online,
+  .cod-switch-cash,
+  .upi-sheet-cta,
+  .address-picker-add,
+  .address-picker-cta,
+  .address-form-back,
+  .address-form-save,
+  .payment-offers-close
+) {
+  border-radius: var(--sq-pill);
+}
+
+/* icon-only closes: circles */
+body.ui-ios.shape-round :is(.dtr-stores-close, .address-picker-close, .cod-switch-close, .upi-sheet-close) {
+  border-radius: 50%;
+}
+
+/* parts that take the sheet's top corners (border-top-*-radius: inherit) take its shape too:
+   the closed-store header / hero, the story scene */
+body.ui-ios.shape-round .dtr-stores-sheet > * {
+  corner-shape: var(--sq-shape);
+}
+
+/* ---- Call Store FAQ ----
+   icon tiles keep their size; a squircle corner is drawn half as large again so it reads as
+   round as before (×1.5 is --sq-tile / 12px) */
+body.ui-ios.shape-round :is(.dtr-faq-status--card, .dtr-faq-tapnote) {
+  border-radius: var(--sq-tile);
+  corner-shape: var(--sq-shape);
+}
+
+body.ui-ios.shape-round .dtr-faq-video img:not(.dtr-faq-list--scene img) {
+  border-radius: var(--sq-tile);
+  corner-shape: var(--sq-shape);
+}
+
+body.ui-ios.shape-round .dtr-faq-icon {
+  border-radius: calc(var(--sq-tile) * 14 / 12);
+  corner-shape: var(--sq-shape);
+}
+
+body.ui-ios.shape-round .dtr-faq-item--accordion .dtr-faq-icon {
+  border-radius: var(--sq-tile);
+}
+
+body.ui-ios.shape-round :is(.dtr-faq-status--header, .dtr-faq-status--card) .dtr-faq-status-icon {
+  border-radius: var(--sq-tile);
+  corner-shape: var(--sq-shape);
+}
+
+body.ui-ios.shape-round .dtr-faq-status--header .dtr-faq-status-icon {
+  border-radius: calc(var(--sq-tile) * 14 / 12);
+}
+
+body.ui-ios.shape-round .dtr-faq-status--hero .dtr-faq-status-icon {
+  border-radius: calc(var(--sq-tile) * 2);
+  corner-shape: var(--sq-shape);
+}
+
+body.ui-ios.shape-round .dtr-faq-status--strip .dtr-faq-status-icon {
+  border-radius: calc(var(--sq-tile) * 8 / 12);
+  corner-shape: var(--sq-shape);
+}
+
+/* ---- COD switch: the two compare / confirm cards ---- */
+body.ui-ios.shape-round :is(.cod-compare-card, .cod-confirm-card) {
+  border-radius: var(--sq-card);
+  corner-shape: var(--sq-shape);
+}
+
+body.ui-ios.shape-round .cod-confirm-main {
+  border-radius: var(--sq-tile);
+  corner-shape: var(--sq-shape);
+}
+
+/* ---- UPI-only sheet: the logo box ---- */
+body.ui-ios.shape-round .upi-sheet-logo {
+  border-radius: var(--sq-tile);
+  corner-shape: var(--sq-shape);
+}
+
+/* ---- address picker: address cards, the boxed field ---- */
+body.ui-ios.shape-round .address-picker-card {
+  border-radius: var(--sq-card);
+  corner-shape: var(--sq-shape);
+}
+
+body.ui-ios.shape-round .address-form-field--boxed textarea {
+  border-radius: var(--sq-tile);
+  corner-shape: var(--sq-shape);
+}
+
+/* =====================================================================
+   Payment (PaymentPage, .payment-page)
+   ===================================================================== */
+body.ui-ios.shape-round .payment-page {
+  background: var(--sq-page-bg);
+}
+
+/* Select payment method · address · Reselling · Price Details: inset cards */
+body.ui-ios.shape-round .payment-page :is(.payment-page-section, .pays-row) {
+  margin-left: var(--sq-inset);
+  margin-right: var(--sq-inset);
+  border-radius: var(--sq-card);
+  corner-shape: var(--sq-shape);
+}
+
+/* method cards (COD, Pay Online, Pay Later — also on the older inline-payment review) and the
+   open Pay Online block */
+body.ui-ios.shape-round :is(.pays-card, .payment-method-card, .payment-page-pay-online-wrap) {
+  border-radius: var(--sq-card);
+  corner-shape: var(--sq-shape);
+}
+
+/* inside the open block the card is clipped by the block */
+body.ui-ios.shape-round .payment-page .payment-page-pay-online-wrap--selected > :is(.pays-card, .payment-method-card) {
+  border-radius: 0;
+}
+
+/* Save chips, the address Add / Change: capsules */
+body.ui-ios.shape-round :is(.payment-method-save, .checkout-address-btn) {
+  border-radius: var(--sq-pill);
+}
+
+body.ui-ios.shape-round .payment-method-save {
+  padding-left: 6px;
+  padding-right: 6px;
+}
+
+/* QR frame, instrument list, accordion rows (the older payment layouts) */
+body.ui-ios.shape-round :is(.payment-method-qr-frame, .payment-instrument-list, .payment-page-accordion-trigger) {
+  border-radius: var(--sq-tile);
+  corner-shape: var(--sq-shape);
+}
+
+/* every checkout footer CTA (Confirm / Place Order / Pay / Deliver here) and address action */
+body.ui-ios.shape-round :is(
+  .review-shell-confirm,
+  .review-shell-address-btn,
+  .review-shell-deliver-btn,
+  .review-shell-address-add-new,
+  .review-shell-rating-pill,
+  .v4-checkout-address__change
+) {
+  border-radius: var(--sq-pill);
+}
+
+/* ---- the older review layouts (ReviewShell, ?variant=1..3): the same inset cards ---- */
+body.ui-ios.shape-round .review-shell:not(.dtr) {
+  --review-section-gap: var(--sq-gap);
+}
+
+body.ui-ios.shape-round .review-shell:not(.dtr) .review-shell-body > .review-shell-section {
+  width: auto;
+  margin-left: var(--sq-inset);
+  margin-right: var(--sq-inset);
+  border-radius: var(--sq-card);
+  corner-shape: var(--sq-shape);
+  overflow: hidden;
+}
+
+body.ui-ios.shape-round .review-shell :is(.review-shell-item-img, .review-shell-product-card-inner, .review-shell-discount-chip) {
+  border-radius: var(--sq-tile);
+  corner-shape: var(--sq-shape);
+}
+
+/* the savings strip is a fixed 372px (wider than the phone's content box): inside the narrower
+   inset card it keeps to the card's padding instead of being cut by its edge */
+body.ui-ios.shape-round .review-shell:not(.dtr) .review-shell-discount-chip {
+  max-width: 100%;
+}
+
+/* =====================================================================
+   iPhone Duo
+   ===================================================================== */
+
+/* Open and Book: sheets are floating popups (34pt corners in duoLayout.css) — a squircle reads
+   smaller than a round corner of the same radius, so it takes the larger one */
+body.ui-ios.shape-round.layout-duo:is([data-posture='landscape'], [data-posture='book']) .app :is(
+  .dtr-stores-sheet,
+  .cod-switch-sheet,
+  .upi-sheet,
+  .address-picker-sheet,
+  .payment-offers-sheet
+) {
+  border-radius: calc(var(--sq-card-lg) * 1.5);
+  corner-shape: var(--sq-shape);
+}
+
+/* Book full screen (the right-page sheet) and Stand (page-tall sheets): square bottom corners */
+body.ui-ios.shape-round.layout-duo[data-posture='book'][data-split='full'] .app :is(
+  .dtr-stores-sheet,
+  .cod-switch-sheet,
+  .upi-sheet,
+  .address-picker-sheet,
+  .payment-offers-sheet
+) {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+body.ui-ios.shape-round.layout-duo[data-posture='stand'] .app :is(
+  .dtr-stores-sheet,
+  .cod-switch-sheet,
+  .upi-sheet,
+  .payment-offers-sheet
+) {
+  border-radius: calc(var(--sq-card-lg) * 1.5) calc(var(--sq-card-lg) * 1.5) 0 0;
+  corner-shape: var(--sq-shape);
+}
+
+/* ---------- checker fixes ---------- */
+/* review: the delivery-type cards get back 8px inside the inset section */
+body.ui-ios.shape-round .dtr .dtr-delivery {
+  padding-left: 12px;
+  padding-right: 12px;
+}
+
+/* legacy review (?variant=1): the fixed 296px "Delivery by" ribbon fits inside the narrower
+   inset card instead of covering its top-right corner */
+body.ui-ios.shape-round .review-shell:not(.dtr) .delivery-ribbon--product {
+  width: min(296px, calc(100% - 2 * var(--sq-card)));
+}
+
+body.ui-ios.shape-round .delivery-ribbon-band {
+  border-bottom-left-radius: var(--sq-tile);
+  border-bottom-right-radius: var(--sq-tile);
+  corner-shape: var(--sq-shape);
+}
+
+/* spotlight holes concentric with the lifted card they frame */
+body.ui-ios.shape-round .dil-spot-hole {
+  border-radius: calc(var(--sq-card) * 1.04 + 6px) !important;
+}
+
+body.ui-ios.shape-round .dil-ftux-hole {
+  border-radius: calc(var(--sq-card) * 1.0427) !important;
+}
+
+
+/* narrow phones (360): the inset cards leave the cart row ~24px short, so Size + Qty would
+   wrap; win it back from the card margin, the photo column and the meta gaps */
+@media (max-width: 374px) {
+  body.ui-ios.shape-round .cart-page :is(.cart-address, .cart-item, .cart-wishlist, .cart-price, .cart-empty) {
+    margin-left: 8px;
+    margin-right: 8px;
+  }
+
+  body.ui-ios.shape-round .cart-page .cart-item-body {
+    gap: 10px;
+  }
+
+  body.ui-ios.shape-round .cart-page .cart-item-media {
+    width: 100px;
+    height: 100px;
+    flex-basis: 100px;
+  }
+
+  body.ui-ios.shape-round .cart-page .cart-item-meta {
+    column-gap: 6px;
+  }
+}

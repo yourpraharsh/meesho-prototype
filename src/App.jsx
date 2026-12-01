@@ -10,6 +10,7 @@ import { CohortProvider } from './context/CohortContext'
 import PincodeGate from './components/PincodeGate'
 import Home from './pages/Home'
 import SearchResults from './pages/SearchResults'
+import Account from './pages/Account'
 import ProductDetails from './pages/ProductDetails'
 import ReviewOrder from './pages/ReviewOrder'
 import PaymentOrder from './pages/PaymentOrder'
@@ -27,6 +28,7 @@ import { RailProvider } from './context/RailContext'
 import './styles/glassNav.css'
 import './styles/offer-band.css'
 import './styles/duoLayout.css'
+import './styles/shapeRound.css'
 
 /* inside the Duo cover stand-in: follow the live app's page and scroll when asked, then say
    when that has been drawn */
@@ -75,6 +77,7 @@ export default function App() {
                 <Route path="/" element={<Home />} />
                 <Route path="/search" element={<SearchResults />} />
                 <Route path="/category/:categoryId" element={<SearchResults />} />
+                <Route path="/account" element={<Account />} />
                 <Route path="/plp-lab" element={<PlpCardLab />} />
                 <Route path="/product/:id" element={<ProductDetails />} />
                 <Route path="/product/:id/review" element={<ReviewOrder />} />

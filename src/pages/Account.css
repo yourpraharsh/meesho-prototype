@@ -1,0 +1,454 @@
+/* =====================================================================
+   Account (/account, from the profile picture on Home) — Meesho's Account screen.
+   Android (Meesho DS): white bar · back, centred "ACCOUNT", search + cart; Creator Club band;
+   notifications switch; profile row; Help Centre · Refer & Earn tiles; My Payments and
+   My Activity lists. iOS: the same content under the glass bar (capsule back / actions,
+   as the order pages). Duo with the rail: back, search and cart move into the rail.
+   Rounded variant (body.ui-ios.shape-round): squircle cards, capsule buttons (end of file).
+   ===================================================================== */
+.acc {
+  min-height: 100%;
+  padding-bottom: calc(24px + var(--safe-bottom, 0px));
+  background: var(--white);
+  font-family: var(--font-mier);
+  color: var(--grey-base);
+}
+
+/* ---------- header ---------- */
+.acc-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 56px;
+  box-sizing: border-box;
+  padding: calc(8px + var(--safe-top, 0px)) 16px 8px 8px;
+  border-bottom: 1px solid var(--grey-t3-divider);
+  background: var(--white);
+}
+
+.acc-back,
+.acc-actions button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--grey-base);
+  cursor: pointer;
+}
+
+.acc-back svg {
+  width: 24px;
+  height: 24px;
+}
+
+.acc-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font: 600 15px/20px var(--font-mier);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--grey-base);
+}
+
+.acc-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+}
+
+.acc-actions svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* ---------- Creator Club band ---------- */
+.acc-creator {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  background: var(--jamun-t2);
+}
+
+.acc-creator-icon svg {
+  display: block;
+  width: 24px;
+  height: 24px;
+}
+
+.acc-creator-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  font: 600 16px/20px var(--font-mier);
+  color: var(--jamun-base);
+}
+
+.acc-creator-open {
+  flex: none;
+  height: 32px;
+  padding: 0 20px;
+  border: none;
+  border-radius: 4px;
+  background: var(--jamun-base);
+  font: 600 15px/20px var(--font-mier);
+  color: var(--white);
+  cursor: pointer;
+}
+
+/* ---------- notifications ---------- */
+.acc-notify {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 16px;
+}
+
+.acc-notify-icon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+
+.acc-notify-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.acc-notify-title {
+  font: 400 15px/20px var(--font-mier);
+  color: var(--grey-base);
+}
+
+.acc-notify-sub {
+  font: 400 13px/16px var(--font-mier);
+  color: var(--grey-t2);
+}
+
+.acc-switch {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 26px;
+  padding: 0;
+  border: none;
+  border-radius: 13px;
+  background: var(--grey-t3-divider);
+  cursor: pointer;
+  transition: background-color 160ms ease;
+}
+
+.acc-switch-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--white);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  transition: transform 160ms ease;
+}
+
+.acc-switch--on {
+  background: var(--jamun-base);
+}
+
+.acc-switch--on .acc-switch-knob {
+  transform: translateX(18px);
+}
+
+/* ---------- profile ---------- */
+.acc-profile {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 12px 16px;
+  border: none;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.acc-profile-avatar {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--grey-t4-bg);
+}
+
+.acc-profile-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font: 700 17px/22px var(--font-mier);
+  color: var(--grey-base);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.acc-profile-chevron svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+  color: var(--grey-base);
+}
+
+/* ---------- Help Centre · Refer & Earn ---------- */
+.acc-tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 8px 16px 12px;
+}
+
+.acc-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 8px 12px;
+  border: 1px solid #cecede;
+  border-radius: 12px;
+  background: var(--white);
+  font: 400 15px/20px var(--font-mier);
+  color: var(--grey-base);
+  cursor: pointer;
+}
+
+.acc-tile-icon,
+.acc-tile-icon svg {
+  display: block;
+  width: 24px;
+  height: 24px;
+}
+
+/* ---------- My Payments / My Activity ---------- */
+.acc-group {
+  padding: 12px 16px 0;
+}
+
+.acc-group-title {
+  margin: 0 0 4px;
+  font: 600 16px/20px var(--font-mier);
+  color: var(--grey-base);
+}
+
+.acc-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.acc-list li + li {
+  border-top: 1px solid var(--grey-t3-divider);
+}
+
+.acc-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 52px;
+  padding: 0;
+  border: none;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.acc-row-icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+}
+
+.acc-row-icon img,
+.acc-row-icon svg {
+  display: block;
+  width: 24px;
+  height: 24px;
+}
+
+/* the heart is the app's own filled heart, in Meesho red */
+.acc-row-icon svg {
+  width: 22px;
+  height: 22px;
+  color: #ed3843;
+}
+
+/* Share sits on a pale Jamun disc (design) */
+.acc-row-icon--tint {
+  border-radius: 50%;
+  background: var(--jamun-t2);
+}
+
+.acc-row-icon--tint img {
+  width: 14px;
+  height: 14px;
+}
+
+.acc-row-label {
+  min-width: 0;
+  font: 400 15px/20px var(--font-mier);
+  color: var(--grey-base);
+}
+
+.acc-tag {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font: 600 11px/16px var(--font-mier);
+}
+
+.acc-tag--jamun {
+  background: var(--jamun-t2);
+  color: var(--jamun-base);
+}
+
+.acc-tag--blue {
+  background: #e7eeff;
+  color: #3a66cf;
+}
+
+/* ---------- iOS: the glass bar of the order pages (capsules, uppercase centred title) ---------- */
+body.ui-ios .acc-header {
+  gap: 8px;
+  min-height: 0;
+  padding: var(--glass-inset-top) var(--glass-inset-x) 16px;
+  border-bottom: none;
+  background: var(--glass-fill-bar);
+  -webkit-backdrop-filter: blur(var(--glass-blur-bar));
+  backdrop-filter: blur(var(--glass-blur-bar));
+}
+
+body.ui-ios .acc-back,
+body.ui-ios .acc-actions button {
+  width: var(--glass-capsule-size);
+  height: var(--glass-capsule-size);
+  border-radius: 50%;
+  background: var(--glass-fill-capsule);
+  box-shadow: var(--glass-shadow-capsule);
+  color: var(--glass-ink);
+}
+
+body.ui-ios .acc-actions {
+  gap: 12px;
+}
+
+body.ui-ios .acc-actions svg {
+  width: 20px;
+  height: 20px;
+}
+
+body.ui-ios .acc-title {
+  font: var(--subtitle1);
+  letter-spacing: 0.005em;
+  color: var(--glass-ink);
+}
+
+/* ---------- iPhone Duo ---------- */
+/* rail postures: back, search and cart are in the rail; the title goes left, the bar's glass
+   runs under the rail and the content keeps clear of it */
+body.layout-duo .acc {
+  padding-right: var(--duo-rail-w);
+  box-sizing: border-box;
+}
+
+body.layout-duo .acc-header {
+  margin-right: calc(-1 * var(--duo-rail-w));
+  padding-right: calc(var(--duo-rail-w) + 16px);
+}
+
+body.layout-duo .acc-back,
+body.layout-duo .acc-actions {
+  display: none;
+}
+
+body.layout-duo .acc-title {
+  text-align: left;
+}
+
+.duo-stage[data-split='left'] .acc {
+  padding-right: 0;
+  padding-left: var(--duo-rail-w);
+}
+
+.duo-stage[data-split='left'] .acc-header {
+  margin-right: 0;
+  margin-left: calc(-1 * var(--duo-rail-w));
+  padding-right: 16px;
+  padding-left: calc(var(--duo-rail-w) + 16px);
+}
+
+/* Portrait / Laptop: the status sits top-right */
+body.duo-device:is([data-posture='portrait'], [data-posture='laptop']) .acc-header {
+  padding-right: calc(var(--glass-inset-x, 16px) + var(--duo-status-w));
+}
+
+/* the wide inner display: the page stays a readable column */
+body.duo-device:is([data-posture='landscape'], [data-posture='book'])[data-split='full'] .acc > :not(.acc-header) {
+  max-width: 560px;
+}
+
+/* ---------- Rounded variant: squircle cards, capsule buttons, cards on a light page ---------- */
+body.ui-ios.shape-round .acc {
+  background: var(--sq-page-bg);
+}
+
+body.ui-ios.shape-round .acc-creator,
+body.ui-ios.shape-round .acc-notify,
+body.ui-ios.shape-round .acc-profile,
+body.ui-ios.shape-round .acc-group {
+  width: auto;
+  margin: var(--sq-gap) var(--sq-inset) 0;
+  border-radius: var(--sq-card);
+  corner-shape: var(--sq-shape);
+  background: var(--white);
+}
+
+body.ui-ios.shape-round .acc-creator {
+  background: var(--jamun-t2);
+}
+
+body.ui-ios.shape-round .acc-profile {
+  box-sizing: border-box;
+  width: calc(100% - 2 * var(--sq-inset));
+}
+
+body.ui-ios.shape-round .acc-tiles {
+  padding: var(--sq-gap) var(--sq-inset) 0;
+}
+
+body.ui-ios.shape-round .acc-tile {
+  border-color: transparent;
+  border-radius: var(--sq-card);
+  corner-shape: var(--sq-shape);
+}
+
+body.ui-ios.shape-round .acc-group {
+  padding: 12px 16px 4px;
+}
+
+body.ui-ios.shape-round .acc-creator-open {
+  border-radius: var(--sq-pill);
+}

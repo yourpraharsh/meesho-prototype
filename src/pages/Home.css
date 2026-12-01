@@ -1026,8 +1026,9 @@ body:not(.ui-ios) .home-location button {
    tab), scrolling away with the page. Design: 56px rounded photo tiles with a white edge,
    2-line labels under them.
    ===================================================================== */
+/* pink at the top, where the picked feed's tab joins it, fading to white by the labels */
 .home-subcats {
-  background: linear-gradient(180deg, var(--home-band-pink) 0%, #fff5fc 100%);
+  background: linear-gradient(180deg, var(--home-band-pink) 0%, var(--white) 72%);
 }
 
 .home-subcats-row {

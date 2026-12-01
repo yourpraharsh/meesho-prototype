@@ -77,6 +77,11 @@ export default function Home() {
     sessionStorage.setItem(HOME_SCROLL_KEY, String(getScrollY()))
     navigate(`/search?q=${encodeURIComponent(term)}`)
   }, [navigate])
+  /* the profile picture opens Account; its Back returns to this feed position */
+  const openAccount = () => {
+    sessionStorage.setItem(HOME_SCROLL_KEY, String(getScrollY()))
+    navigate('/account', { state: { returnTo } })
+  }
   /* the shop-by-category row opens a category landing page (DCLP), not a search */
   const openCategory = (id) => {
     sessionStorage.setItem(HOME_SCROLL_KEY, String(getScrollY()))
@@ -293,9 +298,9 @@ export default function Home() {
   }, [chrome.collapsed])
   /* iPhone Duo folded: header actions live in the right rail */
   useRailActions([
-    { id: 'profile', icon: 'profile', label: 'Meesho User', onClick: openTestGate },
+    { id: 'profile', icon: 'profile', label: 'Account', onClick: () => openAccount() },
     { id: 'translate', icon: 'translate', label: 'Language' },
-    { id: 'wishlist', icon: 'heart', label: 'Wishlist', onClick: () => setWishlistOpen(true) },
+    { id: 'wishlist', icon: 'heart', label: 'Wishlist', onClick: openTestGate },
     { id: 'cart', icon: 'cart', label: 'Cart', badge: cartCount, onClick: goToCart },
   ])
 
@@ -335,8 +340,8 @@ export default function Home() {
       <header className={`home-header${isIos && chrome.collapsed ? ' home-header--collapsed' : ''}`}>
         <div className="home-header-row">
           <div className="home-user-row">
-            {/* Entry to the user-testing flow: pincode → COD/non-COD cohort */}
-            <button type="button" className="home-user" aria-label="Profile" onClick={openTestGate}>
+            {/* the profile picture opens the Account screen */}
+            <button type="button" className="home-user" aria-label="Profile" onClick={openAccount}>
               <img className="home-avatar" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=80" alt="" />
             </button>
             {/* loan entry point (in place of the user's name) */}
@@ -347,7 +352,9 @@ export default function Home() {
           </div>
           <div className="home-actions">
             {/* wishlist · cart on both skins (line icons on Android, glass capsules on iOS) */}
-            <button type="button" className="home-header-wishlist" aria-label="Wishlist" onClick={() => setWishlistOpen(true)}><HeartIcon /></button>
+            {/* the heart is the entry to the user-testing setup (pincode → COD / non-COD cohort);
+                the wishlist itself is on the Account screen */}
+            <button type="button" className="home-header-wishlist" aria-label="Wishlist" onClick={openTestGate}><HeartIcon /></button>
             <button type="button" className="cart-badge-host" aria-label={cartAriaLabel(cartCount)} onClick={goToCart}>
               <CartIcon />
               <CartBadge count={cartCount} />

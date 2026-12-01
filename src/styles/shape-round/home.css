@@ -1,0 +1,233 @@
+/* Rounded variant (see ../shapeRound.css) — home. Every rule is scoped under body.ui-ios.shape-round. */
+
+/* =====================================================================
+   Home + listings (search results, category landing page): Instamart-style feed.
+   The product grid sits on the light page with 8px gaps; every product card is a squircle
+   card that clips its photo to its top corners; the pills and tags on it are capsules.
+   The top of Home (glass bar, "Delivering to", the sticky feed row, the pink category band)
+   keeps its layout; its tiles turn squircle.
+   ===================================================================== */
+
+/* ---------- the page behind the cards ----------
+   Home: the light page fills the content box and runs on through the bottom reserve (under
+   the tab bar); the band behind the fixed glass bar (padding-top) and, on Duo, the rail band
+   (padding-right / -left) stay white as before */
+body.ui-ios.shape-round .home {
+  background: var(--white) linear-gradient(var(--sq-page-bg), var(--sq-page-bg)) 0 0 / 100% calc(100% + 100vh) no-repeat content-box border-box;
+}
+
+/* the "Delivering to" strip stays on white, joined to the white feed row under it */
+body.ui-ios.shape-round .home-location {
+  background: var(--white);
+}
+
+/* search results / category page: the glass bar is in the flow, so the whole page is light */
+body.ui-ios.shape-round .srp {
+  background: var(--sq-page-bg);
+}
+
+/* Duo with the side rail: the band the products keep clear of (SearchResults.css) stays white,
+   as on the other grey pages (duoLayout.css) */
+body.ui-ios.shape-round.layout-duo .srp {
+  background: linear-gradient(
+    90deg,
+    var(--sq-page-bg) 0,
+    var(--sq-page-bg) calc(100% - var(--duo-rail-w)),
+    var(--white) calc(100% - var(--duo-rail-w))
+  );
+}
+
+/* ---------- the product grid: cards with gaps (masonry columns and the uniform grid) ---------- */
+body.ui-ios.shape-round .home-grid {
+  gap: var(--sq-gap);
+  padding: var(--sq-gap);
+  box-sizing: border-box;
+}
+
+body.ui-ios.shape-round .home-grid .product-card-column {
+  gap: var(--sq-gap);
+}
+
+/* no hairline dividers between cards: the gaps separate them */
+body.ui-ios.shape-round .home-grid .product-card,
+body.ui-ios.shape-round .home-grid .product-card:nth-child(n) {
+  border: none;
+  border-radius: var(--sq-card);
+  corner-shape: var(--sq-shape);
+  overflow: hidden;
+  background: var(--white);
+}
+
+/* the photo runs to the card's top corners; the card clips it (the radius on the image box
+   too, so the clip holds while the photo is composited) */
+body.ui-ios.shape-round .home-grid .product-card-image-wrap {
+  border-radius: var(--sq-card) var(--sq-card) 0 0;
+  corner-shape: var(--sq-shape);
+}
+
+/* V04 floor (price on the photo): the photo is the whole card */
+body.ui-ios.shape-round .home-grid .product-card--floor .product-card-image-wrap {
+  border-radius: var(--sq-card);
+}
+
+/* Book (full screen): the masonry splits 2 + 2 at the hinge. With the 8px page edge and 8px
+   gutters, the left pair is narrower so the gutter between columns 2 and 3 straddles the fold */
+body.ui-ios.shape-round[data-posture='book'][data-split='full']
+  .home-grid.product-card-masonry--wide
+  > .product-card-column:nth-child(-n + 2) {
+  flex: 0 0 calc((var(--duo-hinge-x) - 2.5 * var(--sq-gap)) / 2);
+}
+
+body.ui-ios.shape-round[data-posture='book'][data-split='full'] .home-grid.product-card-grid--wide {
+  grid-template-columns:
+    calc((var(--duo-hinge-x) - 2.5 * var(--sq-gap)) / 2) calc((var(--duo-hinge-x) - 2.5 * var(--sq-gap)) / 2)
+    minmax(0, 1fr) minmax(0, 1fr);
+}
+
+/* ---------- on the card: every pill, tag and button is a capsule ---------- */
+body.ui-ios.shape-round .home-grid :is(
+  .product-card-rating-pill,
+  .product-card-floor-rating-pill,
+  .product-card-layer-rating-pill,
+  .product-card-consideration,
+  .product-card-chip,
+  .product-card-price-drop-inline,
+  .product-card-price-drop-soft,
+  .product-card-price-drop-row,
+  .product-card-price-tag--sale,
+  .product-card-price-tag--combo,
+  .product-card-price-floor--upi,
+  .product-card-deal-timer,
+  .product-card-image-timer,
+  .product-card-quality-tag--pill,
+  .product-card-quality-gold-inner,
+  .product-card-layer-chip--combo,
+  .product-card-layer-gold-inner,
+  .product-card-buy-now,
+  .product-card-sot-ad,
+  .product-card-sot-promo,
+  .product-card-sot-mall,
+  .product-card-sot-timer
+) {
+  border-radius: var(--sq-pill);
+}
+
+/* the combo tag's white ring follows the capsule */
+body.ui-ios.shape-round .home-grid .product-card-sot-promo:has(.product-card-price-tag--combo) {
+  border-radius: var(--sq-pill);
+}
+
+/* the round wishlist button on the photo */
+body.ui-ios.shape-round .home-grid .product-card-wishlist {
+  border-radius: 50%;
+}
+
+/* the "More products you may like" heading sits on the page: the grey band above it is the
+   gap between the two grids now */
+body.ui-ios.shape-round .srp-more {
+  border-top: none;
+  padding-top: 12px;
+  padding-bottom: 4px;
+}
+
+/* ---------- top of Home: the parallel-feed tiles and the shop-by-category photos ---------- */
+/* feed tiles are cards: squircle corners (the art still spills over the top edge) */
+body.ui-ios.shape-round .home-feed-tile {
+  border-radius: var(--sq-tile);
+  corner-shape: var(--sq-shape);
+}
+
+/* the picked feed's pink tab keeps 7px around the tile */
+body.ui-ios.shape-round .home-feed-tile--active::before {
+  border-radius: calc(var(--sq-tile) + 7px) calc(var(--sq-tile) + 7px) 0 0;
+  corner-shape: var(--sq-shape);
+}
+
+body.ui-ios.shape-round .home-subcat-img {
+  border-radius: var(--sq-tile);
+  corner-shape: var(--sq-shape);
+}
+
+body.ui-ios.shape-round .home-subcat-img img {
+  border-radius: calc(var(--sq-tile) - 2px);
+  corner-shape: var(--sq-shape);
+}
+
+/* a feed's tag chips (none today) */
+body.ui-ios.shape-round .home-cat-label--tag {
+  border-radius: var(--sq-pill);
+}
+
+/* ---------- voice search modal ---------- */
+body.ui-ios.shape-round .voice-modal {
+  border-radius: var(--sq-card-lg);
+  corner-shape: var(--sq-shape);
+}
+
+body.ui-ios.shape-round .voice-modal-cancel {
+  border-radius: var(--sq-pill);
+}
+
+/* ---------- wishlist drawer: a sheet from the right, its inner corners rounded ---------- */
+body.ui-ios.shape-round .wishlist-drawer {
+  border-radius: var(--sq-card-lg) 0 0 var(--sq-card-lg);
+  corner-shape: var(--sq-shape);
+  overflow: hidden;
+}
+
+body.ui-ios.shape-round .wishlist-drawer-item-img-wrap {
+  border-radius: var(--sq-tile);
+  corner-shape: var(--sq-shape);
+}
+
+body.ui-ios.shape-round :is(.wishlist-drawer-close, .wishlist-drawer-item-remove) {
+  border-radius: 50%;
+}
+
+/* ---------- search sheet ---------- */
+body.ui-ios.shape-round .search-popular-chip {
+  border-radius: var(--sq-pill);
+}
+
+body.ui-ios.shape-round .search-suggest-fill {
+  border-radius: 50%;
+}
+
+/* ---------- Home bottom bars (rate · refund · reached · last day · out for delivery) ---------- */
+body.ui-ios.shape-round :is(.home-nudge, .ofd-bar) {
+  border-radius: var(--sq-card);
+  corner-shape: var(--sq-shape);
+}
+
+body.ui-ios.shape-round :is(.home-nudge-thumb, .ofd-bar-thumb) {
+  border-radius: var(--sq-tile);
+  corner-shape: var(--sq-shape);
+}
+
+body.ui-ios.shape-round .home-nudge-view {
+  border-radius: var(--sq-pill);
+}
+
+body.ui-ios.shape-round .ofd-bar-block {
+  border-radius: var(--sq-tile);
+  corner-shape: var(--sq-shape);
+}
+
+/* ---------- checker fixes ---------- */
+/* the m-Trusted tag: its pink end becomes a capsule end; the shield on the left stays whole */
+body.ui-ios.shape-round :is(.product-card-quality-tag--trusted, .product-card-layer-chip--trusted) svg {
+  clip-path: inset(0 round 0 8px 8px 0);
+}
+
+/* a 360px phone: the drawer fills the screen, so rounded inner corners would show the dim
+   backdrop in two wedges */
+@media (max-width: 360px) {
+  body.ui-ios.shape-round:not(.duo-device) .wishlist-drawer {
+    border-radius: 0;
+  }
+}
+
+/* Duo, app on the left of a split: the white rail band is on the left */
+body.ui-ios.shape-round.layout-duo .duo-stage[data-split='left'] .srp {
+  background: linear-gradient(90deg, var(--white) 0, var(--white) var(--duo-rail-w), var(--sq-page-bg) var(--duo-rail-w));
+}

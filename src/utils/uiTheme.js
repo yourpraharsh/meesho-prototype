@@ -4,6 +4,8 @@
  *   NAVIGATION CHROME ONLY: top bars, tab bar, CTA footers). ?ui=ios|android
  * - layout: 'phone' (default 430px frame) or 'duo' (iPhone Duo). ?layout=duo|phone
  * - posture (Duo only): folded · stand · landscape · book · portrait · laptop. ?posture=…
+ * - shape (iOS skin and Duo only): 'default', or 'round' — capsule buttons and squircle cards,
+ *   Swiggy / Zomato style (body.shape-round, styles in src/styles/shapeRound.css). ?shape=round|default
  *
  * URL params are consumed ONCE at module load with explicit precedence and written to
  * sessionStorage; every getter afterwards reads storage only, so the body classes applied
@@ -18,6 +20,8 @@ const KEY = 'meesho-ui'
 const LAYOUT_KEY = 'meesho-layout'
 const POSTURE_KEY = 'meesho-posture'
 const SPLIT_KEY = 'meesho-split'
+const SHAPE_KEY = 'meesho-shape'
+export const UI_SHAPES = ['default', 'round']
 const EVENT = 'meesho-ui-change'
 const COMMIT_EVENT = 'meesho-posture-commit'
 
@@ -58,6 +62,8 @@ function consumeUrlParams() {
   const layout = p.get('layout')
   const posture = p.get('posture')
   const split = p.get('split')
+  const shape = p.get('shape')
+  if (UI_SHAPES.includes(shape)) store(SHAPE_KEY, shape)
   if (DUO_SPLITS.includes(split)) store(SPLIT_KEY, split)
   if (ui === 'android') {
     store(KEY, 'android')
@@ -77,6 +83,11 @@ function consumeUrlParams() {
       store(KEY, 'ios')
     }
   }
+}
+
+/** 'round' (capsule buttons, squircle cards) or 'default'; it only shows on the iOS skin / Duo */
+export function getUiShape() {
+  return read(SHAPE_KEY) === 'round' ? 'round' : 'default'
 }
 
 export function getUiTheme() {
@@ -133,6 +144,8 @@ function applyBodyClasses() {
   if (typeof document === 'undefined') return
   const layout = getUiLayout()
   document.body.classList.toggle('ui-ios', getUiTheme() === 'ios')
+  /* the rounded variant belongs to the iOS skin (Duo included); Android keeps Meesho's shapes */
+  document.body.classList.toggle('shape-round', getUiTheme() === 'ios' && getUiShape() === 'round')
   document.body.classList.toggle('duo-device', layout === 'duo')
   if (layout !== 'duo') {
     if (getCommittedPosture() !== null || lastLayout === null) commitPostureClasses(null)
@@ -167,7 +180,8 @@ export function setDuoPosture(posture) {
 }
 
 /** Apply several fields in one go (one event, one body-class pass). */
-export function setUiState({ theme, layout, posture, split } = {}) {
+export function setUiState({ theme, layout, posture, split, shape } = {}) {
+  if (shape && UI_SHAPES.includes(shape)) store(SHAPE_KEY, shape)
   if (theme) store(KEY, theme)
   if (layout) store(LAYOUT_KEY, layout)
   if (posture && DUO_POSTURES.includes(posture)) store(POSTURE_KEY, posture)
@@ -209,6 +223,11 @@ export function useCommittedPosture() {
 /** Split view setting for Open (stored target). */
 export function useDuoSplit() {
   return useSynced(getDuoSplit)
+}
+
+/** iOS / Duo shape variant: 'default' or 'round'. */
+export function useUiShape() {
+  return useSynced(getUiShape)
 }
 
 /** The split the screen is showing right now. */

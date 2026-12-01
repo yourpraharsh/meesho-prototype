@@ -1,5 +1,5 @@
 import { createPortal } from 'react-dom'
-import { DUO_POSTURES, postureSplits, setUiState, useDuoPosture, useDuoSplit, useUiLayout, useUiTheme } from '../utils/uiTheme'
+import { DUO_POSTURES, postureSplits, setUiState, useDuoPosture, useDuoSplit, useUiLayout, useUiShape, useUiTheme } from '../utils/uiTheme'
 import { POSTURE_META, PostureIcon } from './DuoPostureIcons'
 import './UiSkinToggle.css'
 
@@ -35,6 +35,7 @@ export default function UiSkinToggle() {
   const [layout] = useUiLayout()
   const [posture] = useDuoPosture()
   const split = useDuoSplit()
+  const shape = useUiShape()
   const current = layout === 'duo' ? 'duo' : theme
   const isDuo = layout === 'duo'
 
@@ -52,6 +53,18 @@ export default function UiSkinToggle() {
             {o.label}
           </button>
         ))}
+        {/* iOS / Duo only: the rounded variant (capsule buttons, squircle cards) */}
+        {theme === 'ios' && (
+          <button
+            type="button"
+            className={`ui-skin-btn ui-skin-shape${shape === 'round' ? ' ui-skin-btn--on' : ''}`}
+            aria-pressed={shape === 'round'}
+            title="Rounded variant: capsule buttons, squircle cards"
+            onClick={() => setUiState({ shape: shape === 'round' ? 'default' : 'round' })}
+          >
+            Rounded
+          </button>
+        )}
       </div>
       {isDuo && (
         <div className="ui-skin-postures" role="radiogroup" aria-label="iPhone Duo posture">

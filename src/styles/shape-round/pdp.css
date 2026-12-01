@@ -1,0 +1,291 @@
+/* Rounded variant (see ../shapeRound.css) — pdp. Every rule is scoped under body.ui-ios.shape-round. */
+
+/* =====================================================================
+   Product page (ProductDetails.jsx), its Buy Now sheet and the Duo two-column page.
+   Phone and Duo Folded / Stand: the hero stays full-bleed and the white block under it
+   (progress dots · similar products · title, price, rating) ends in rounded corners; every
+   section below (size, sold by, highlights, you might also like, delivery, value markers,
+   reviews, people also viewed) is an inset squircle card on the light page.
+   Duo Open / Book (.pdp--web): the left column stays the white product panel; the right
+   column and the "Products for you" grid become inset cards on the light page.
+   Shapes, clipping and inset-card spacing only — no colour, type or behaviour changes.
+   ===================================================================== */
+
+/* ---------- page ---------- */
+body.ui-ios.shape-round .pdp {
+  background: var(--sq-page-bg);
+}
+
+/* Duo with the side rail: the rail band stays white, as on the other light-grey pages */
+body.ui-ios.shape-round.layout-duo .pdp {
+  background: linear-gradient(
+    90deg,
+    var(--sq-page-bg) 0,
+    var(--sq-page-bg) calc(100% - var(--duo-rail-w)),
+    var(--white) calc(100% - var(--duo-rail-w))
+  );
+}
+
+body.ui-ios.shape-round.layout-duo .duo-stage[data-split='left'] .pdp {
+  background: linear-gradient(
+    90deg,
+    var(--white) 0,
+    var(--white) var(--duo-rail-w),
+    var(--sq-page-bg) var(--duo-rail-w)
+  );
+}
+
+/* ---------- top block (phone layout): hero · dots · similar strip · title & price ---------- */
+/* the 12px band under the photo that carries the progress dots stays white
+   (a ::before under the dots row, which paints after it) */
+body.ui-ios.shape-round .pdp:not(.pdp--web) .pdp-hero::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 12px;
+  background: var(--white);
+  pointer-events: none;
+}
+
+body.ui-ios.shape-round .pdp:not(.pdp--web) .pdp-similar {
+  background: var(--white);
+}
+
+/* .pdp-info only groups the head block and the size card now */
+body.ui-ios.shape-round .pdp:not(.pdp--web) > .pdp-info {
+  padding: 0;
+  border-bottom: none;
+  background: transparent;
+}
+
+/* title · price · rating: the white block's foot, with rounded bottom corners */
+body.ui-ios.shape-round .pdp:not(.pdp--web) > .pdp-info > .pdps-info {
+  padding: 12px 16px 16px;
+  background: var(--white);
+  border-radius: 0 0 var(--sq-card-lg) var(--sq-card-lg);
+  corner-shape: var(--sq-shape);
+}
+
+/* ---------- inset cards ---------- */
+body.ui-ios.shape-round .pdp:not(.pdp--web) > .pdp-info > .pdps-size,
+body.ui-ios.shape-round .pdp .pdp-supplier.pdps-soldby,
+body.ui-ios.shape-round .pdp .pdps-hl,
+body.ui-ios.shape-round .pdp .pdps-yml,
+body.ui-ios.shape-round .pdp .pdp-fast-delivery-band,
+body.ui-ios.shape-round .pdp .pdp-delivery-address-row,
+body.ui-ios.shape-round .pdp .pdps-value-markers,
+body.ui-ios.shape-round .pdp .pdp-reviews-section,
+body.ui-ios.shape-round .pdp.pdp--web .pdp-web-choose {
+  margin: var(--sq-gap) var(--sq-inset) 0;
+  border-top: none;
+  border-bottom: none;
+  border-radius: var(--sq-card);
+  corner-shape: var(--sq-shape);
+  background: var(--white);
+  overflow: hidden;
+}
+
+/* the value markers get a little air inside their card */
+body.ui-ios.shape-round .pdp .pdps-value-markers {
+  padding: 8px 0;
+}
+
+/* ---------- Duo Open / Book two-column page (.pdp--web) ----------
+   the left column stays the white product panel; the right column is cards on the light page */
+body.ui-ios.shape-round .pdp.pdp--web .pdp-web {
+  border-bottom: none; /* the grey band under the columns: the page is light now */
+}
+
+body.ui-ios.shape-round .pdp.pdp--web .pdp-web-right > :first-child {
+  margin-top: var(--sq-inset);
+}
+
+/* ---------- People Also Viewed: the heading on the page, then the product grid as separate
+   cards with gaps (the same treatment as Home's feed grid) ---------- */
+body.ui-ios.shape-round .pdp .pdp-also-viewed {
+  margin: 0;
+  padding-top: 16px;
+  border-top: none;
+  background: transparent;
+}
+
+body.ui-ios.shape-round .pdp .pdp-also-grid {
+  gap: var(--sq-gap);
+  padding: 0 var(--sq-inset);
+  box-sizing: border-box;
+}
+
+body.ui-ios.shape-round .pdp .pdp-also-grid .product-card-column {
+  gap: var(--sq-gap);
+}
+
+/* no hairline dividers between cards: the gaps separate them */
+body.ui-ios.shape-round .pdp .pdp-also-grid .product-card,
+body.ui-ios.shape-round .pdp .pdp-also-grid .product-card:nth-child(n) {
+  border: none;
+  border-radius: var(--sq-card);
+  corner-shape: var(--sq-shape);
+  overflow: hidden;
+  background: var(--white);
+}
+
+/* the photo runs to the card's top corners; the card clips it (the radius on the image box
+   too, so the clip holds while the photo is composited) */
+body.ui-ios.shape-round .pdp .pdp-also-grid .product-card-image-wrap {
+  border-radius: var(--sq-card) var(--sq-card) 0 0;
+  corner-shape: var(--sq-shape);
+}
+
+body.ui-ios.shape-round .pdp .pdp-also-grid .product-card--floor .product-card-image-wrap {
+  border-radius: var(--sq-card);
+}
+
+/* on the cards: every pill, tag and button is a capsule, the wishlist button a circle */
+body.ui-ios.shape-round .pdp .pdp-also-grid :is(
+  .product-card-rating-pill,
+  .product-card-floor-rating-pill,
+  .product-card-layer-rating-pill,
+  .product-card-consideration,
+  .product-card-chip,
+  .product-card-price-drop-inline,
+  .product-card-price-drop-soft,
+  .product-card-price-drop-row,
+  .product-card-price-tag--sale,
+  .product-card-price-tag--combo,
+  .product-card-price-floor--upi,
+  .product-card-deal-timer,
+  .product-card-image-timer,
+  .product-card-quality-tag--pill,
+  .product-card-quality-gold-inner,
+  .product-card-layer-chip--combo,
+  .product-card-layer-gold-inner,
+  .product-card-buy-now,
+  .product-card-sot-ad,
+  .product-card-sot-promo,
+  .product-card-sot-mall,
+  .product-card-sot-timer
+) {
+  border-radius: var(--sq-pill);
+}
+
+body.ui-ios.shape-round .pdp .pdp-also-grid .product-card-sot-promo:has(.product-card-price-tag--combo) {
+  border-radius: var(--sq-pill);
+}
+
+body.ui-ios.shape-round .pdp .pdp-also-grid .product-card-wishlist {
+  border-radius: 50%;
+}
+
+/* Book (full screen): the grid splits 2 + 2 at the hinge. With the 12px page edge and 8px
+   gutters, the left pair is narrower so the gutter between columns 2 and 3 straddles the fold */
+body.ui-ios.shape-round[data-posture='book'][data-split='full']
+  .pdp .pdp-also-grid.product-card-masonry--wide
+  > .product-card-column:nth-child(-n + 2) {
+  flex: 0 0 calc((var(--duo-hinge-x) - var(--sq-inset) - 1.5 * var(--sq-gap)) / 2);
+}
+
+body.ui-ios.shape-round[data-posture='book'][data-split='full'] .pdp .pdp-also-grid.product-card-grid--wide {
+  grid-template-columns:
+    calc((var(--duo-hinge-x) - var(--sq-inset) - 1.5 * var(--sq-gap)) / 2)
+    calc((var(--duo-hinge-x) - var(--sq-inset) - 1.5 * var(--sq-gap)) / 2)
+    minmax(0, 1fr) minmax(0, 1fr);
+}
+
+/* ---------- capsules: buttons, chips, tags ---------- */
+body.ui-ios.shape-round .pdp .pdp-cta-wrap :is(.pdp-add-to-cart, .pdp-buy-now, .pdp-cta-notify-me),
+body.ui-ios.shape-round .pdp .pdp-more-like,
+body.ui-ios.shape-round .pdp .pdp-vsku-pill, /* the size block's pills and the Buy Now sheet's */
+body.ui-ios.shape-round .pdp .pdp-vsku-notify-me,
+body.ui-ios.shape-round .pdp .pdp-delivery-address-row__change,
+body.ui-ios.shape-round .pdp .pdp-fast-delivery-band__change,
+body.ui-ios.shape-round .pdp .pdps-info .pdps-upi-offer,
+body.ui-ios.shape-round .pdp .pdps-info .pdp-tags-deal-timer-pill,
+body.ui-ios.shape-round .pdp .pdps-info .pdp-tags-quality-row .pdp-rating-chip,
+body.ui-ios.shape-round .pdp .pdp-tags-mall-pill,
+body.ui-ios.shape-round .pdp .pdp-tags-quality-tag.product-card-quality-tag--pill,
+body.ui-ios.shape-round .pdp .pdp-price-drop-inline,
+body.ui-ios.shape-round .pdp .pdps-soldby-tag,
+body.ui-ios.shape-round .pdp .pdps-soldby-rating,
+body.ui-ios.shape-round .pdp .pdps-yml-ad,
+body.ui-ios.shape-round .pdp .pdps-yml-chip,
+body.ui-ios.shape-round .pdp .pdp-reviews-tag,
+body.ui-ios.shape-round .pdp .pdp-review-card-badge {
+  border-radius: var(--sq-pill);
+}
+
+/* ---------- tiles: thumbnails, photos, small boxes ---------- */
+body.ui-ios.shape-round .pdp .pdp-similar-thumb,
+body.ui-ios.shape-round .pdp .pdps-yml-card,
+body.ui-ios.shape-round .pdp .pdp-reviews-summary,
+body.ui-ios.shape-round .pdp .pdps-reviews-media,
+body.ui-ios.shape-round .pdp .pdp-reviews-photo-more,
+body.ui-ios.shape-round .pdp .pdps-review-media-tile,
+body.ui-ios.shape-round .pdp .pdp-vsku-block--shimmer {
+  border-radius: var(--sq-tile);
+  corner-shape: var(--sq-shape);
+}
+
+/* the scrims and photos inside follow the tile (inherit), so nothing pokes out of a corner */
+body.ui-ios.shape-round .pdp :is(.pdps-reviews-media, .pdp-reviews-photo-more, .pdps-review-media-tile) :is(img, .pdp-reviews-photo),
+body.ui-ios.shape-round .pdp :is(.pdp-reviews-photo-more, .pdps-review-media-tile--more)::after {
+  corner-shape: var(--sq-shape);
+}
+
+/* ---------- toast ---------- */
+body.ui-ios.shape-round .pdp-oos-toast {
+  border-radius: var(--sq-card);
+  corner-shape: var(--sq-shape);
+}
+
+/* ---------- Buy Now sheet ---------- */
+body.ui-ios.shape-round .buy-now-sheet {
+  border-radius: var(--sq-card-lg) var(--sq-card-lg) 0 0;
+  corner-shape: var(--sq-shape);
+}
+
+body.ui-ios.shape-round .buy-now-sheet .buy-now-sheet-size-options .pdp-vsku-pill,
+body.ui-ios.shape-round .buy-now-sheet .buy-now-sheet-return-badge,
+body.ui-ios.shape-round .buy-now-sheet .buy-now-sheet-cta {
+  border-radius: var(--sq-pill);
+}
+
+/* return-type cards: squircle; the offer strip at the foot follows the card's inner corners
+   (the card can't clip: its check badge sits over the top-right corner) */
+body.ui-ios.shape-round .buy-now-sheet .buy-now-sheet-return-card {
+  border-radius: var(--sq-tile);
+  corner-shape: var(--sq-shape);
+}
+
+body.ui-ios.shape-round .buy-now-sheet .buy-now-sheet-return-offer {
+  border-radius: 0 0 calc(var(--sq-tile) - 2px) calc(var(--sq-tile) - 2px);
+  corner-shape: var(--sq-shape);
+}
+
+/* Duo sheets keep their own geometry (duoLayout.css); only the corner shape changes. Folded
+   takes the phone sheet's top corners; Stand's page-tall sheet, the Open / Book popup and the
+   Book right-page sheet have 34pt round corners there — a squircle reads smaller than a round
+   corner of the same radius, so they take a larger one (the same value as checkout's sheets) */
+body.ui-ios.shape-round.layout-duo[data-posture='stand'] .app .buy-now-sheet,
+body.ui-ios.shape-round.layout-duo[data-posture='book'][data-split='full'] .app .buy-now-sheet {
+  border-radius: calc(var(--sq-card-lg) * 1.5) calc(var(--sq-card-lg) * 1.5) 0 0;
+  corner-shape: var(--sq-shape);
+}
+
+body.ui-ios.shape-round.layout-duo[data-posture='landscape'] .app .buy-now-sheet,
+body.ui-ios.shape-round.layout-duo[data-posture='book']:not([data-split='full']) .app .buy-now-sheet {
+  border-radius: calc(var(--sq-card-lg) * 1.5);
+  corner-shape: var(--sq-shape);
+}
+
+/* ---------- checker fixes ---------- */
+/* "People Also Viewed" lines up with the card column under it */
+body.ui-ios.shape-round .pdp .pdps-pav-title {
+  padding: 0 var(--sq-inset);
+}
+
+/* "Product not found": no half-height grey band */
+body.ui-ios.shape-round .pdp:not(:has(.pdp-hero)) {
+  background: var(--white);
+}

@@ -1,0 +1,233 @@
+/* Rounded variant (see ../shapeRound.css) — orders. Every rule is scoped under body.ui-ios.shape-round. */
+
+/* =====================================================================
+   My Orders (OLP): the search field and Filters sit on the light page, each order is an
+   inset squircle card; thumbnails and the OTP tile follow the card's corners.
+   ===================================================================== */
+body.ui-ios.shape-round .olp {
+  background: var(--sq-page-bg);
+}
+
+/* the white strip under the glass bar goes; its field lines up with the cards below */
+body.ui-ios.shape-round .olp-toolbar {
+  padding: 0 var(--sq-inset);
+  background: none;
+  border-bottom: none;
+}
+
+/* input box */
+body.ui-ios.shape-round .olp-search {
+  border-radius: var(--sq-card);
+  corner-shape: var(--sq-shape);
+}
+
+body.ui-ios.shape-round .olp-filters {
+  border-radius: var(--sq-pill);
+}
+
+body.ui-ios.shape-round .olp-list {
+  gap: var(--sq-gap);
+  margin-top: var(--sq-gap);
+}
+
+body.ui-ios.shape-round .olp-list > li {
+  margin: 0 var(--sq-inset);
+}
+
+body.ui-ios.shape-round .olp-card {
+  box-sizing: border-box;
+  border-radius: var(--sq-card);
+  corner-shape: var(--sq-shape);
+  overflow: hidden;
+}
+
+body.ui-ios.shape-round .olp-card-img {
+  border-radius: var(--sq-tile);
+  corner-shape: var(--sq-shape);
+}
+
+body.ui-ios.shape-round .olp-otp,
+body.ui-ios.shape-round .olp-chip {
+  border-radius: var(--sq-pill);
+}
+
+/* Duo: the content column takes the light page; the rail band stays white */
+body.ui-ios.shape-round.layout-duo .olp,
+body.ui-ios.shape-round.layout-duo .odp {
+  background: linear-gradient(
+    90deg,
+    var(--sq-page-bg) 0,
+    var(--sq-page-bg) calc(100% - var(--duo-rail-w)),
+    var(--white) calc(100% - var(--duo-rail-w))
+  );
+}
+
+body.ui-ios.shape-round.layout-duo .duo-stage[data-split='left'] :is(.olp, .odp) {
+  background: linear-gradient(
+    90deg,
+    var(--white) 0,
+    var(--white) var(--duo-rail-w),
+    var(--sq-page-bg) var(--duo-rail-w)
+  );
+}
+
+/* =====================================================================
+   Order Details (ODP): every white section becomes an inset squircle card on the light page.
+   The status card and its cancel footer stay one card (square where they meet).
+   ===================================================================== */
+body.ui-ios.shape-round .odp {
+  background: var(--sq-page-bg);
+}
+
+body.ui-ios.shape-round .odp > .odp-section {
+  box-sizing: border-box;
+  width: auto;
+  margin: var(--sq-gap) var(--sq-inset) 0;
+  border-radius: var(--sq-card);
+  corner-shape: var(--sq-shape);
+  overflow: hidden;
+}
+
+/* the product card is a <button>: it would shrink to fit without an explicit width */
+body.ui-ios.shape-round .odp > .odp-product {
+  width: calc(100% - 2 * var(--sq-inset));
+}
+
+/* status card + its "Cancellation …" footer read as one card */
+body.ui-ios.shape-round .odp > .odp-status:has(+ .odp-cancel) {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+body.ui-ios.shape-round .odp > .odp-status + .odp-cancel {
+  margin-top: 0;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+/* product image tile (its Mall chip and count tab ride inside the clip) */
+body.ui-ios.shape-round .odp .odp-product-media {
+  border-radius: var(--sq-tile);
+  corner-shape: var(--sq-shape);
+}
+
+body.ui-ios.shape-round .odp .odp-mall-chip {
+  border-radius: var(--sq-pill);
+}
+
+/* status icon: its own light tile (rx 8 in the SVG) clipped to a squircle tile; the tick
+   badge in its corner sits well inside the clip */
+body.ui-ios.shape-round .odp .odp-status-icon {
+  border-radius: var(--sq-tile);
+  corner-shape: var(--sq-shape);
+}
+
+/* timeline bubble */
+body.ui-ios.shape-round .odp .odp-tooltip {
+  border-radius: var(--sq-tile);
+  corner-shape: var(--sq-shape);
+}
+
+/* buttons → capsules */
+body.ui-ios.shape-round .odp :is(
+  .odp-cancel-btn,
+  .odp-link,
+  .odp-otp-card-btn,
+  .odp-store-action,
+  .odp-idea-primary,
+  .odp-idea-choice,
+  .odp-sticky-cta,
+  .odp-sheet-cta,
+  .odp-sheet-skip
+) {
+  border-radius: var(--sq-pill);
+}
+
+/* delivery OTP: one small squircle box per digit */
+body.ui-ios.shape-round .odp .odp-otp-block {
+  border-radius: var(--sq-tile);
+  corner-shape: var(--sq-shape);
+}
+
+/* store card: the photo is an image tile */
+body.ui-ios.shape-round .odp .odp-store-photo {
+  border-radius: var(--sq-tile);
+  corner-shape: var(--sq-shape);
+}
+
+/* price card: the payment line is a small box inside it */
+body.ui-ios.shape-round .odp .odp-pay-card {
+  border-radius: var(--sq-tile);
+  corner-shape: var(--sq-shape);
+}
+
+/* ---- switch-to-pickup ideas: inner panels, image tiles, tags ---- */
+body.ui-ios.shape-round .odp :is(
+  .odp-idea-inline,
+  .odp-idea-count,
+  .odp-idea-question-ok,
+  .odp-toggle-card,
+  .odp-missed-tile,
+  .odp-idea-banner-img,
+  .odp-sheet-store-img,
+  .odp-sheet-refund
+) {
+  border-radius: var(--sq-tile);
+  corner-shape: var(--sq-shape);
+}
+
+body.ui-ios.shape-round .odp :is(.odp-toggle-badge, .odp-idea-count-timer, .odp-cmp-col) {
+  border-radius: var(--sq-pill);
+}
+
+/* the store card in the switch sheet */
+body.ui-ios.shape-round .odp .odp-sheet-store {
+  border-radius: var(--sq-card);
+  corner-shape: var(--sq-shape);
+}
+
+/* switch / ask sheet: large squircle top corners (kept at 0,3,1 so the Duo postures' own
+   sheet radius, 0,4,1 in duoLayout.css, still wins there; they take the squircle shape) */
+body.ui-ios.shape-round .odp-sheet {
+  border-radius: var(--sq-card-lg) var(--sq-card-lg) 0 0;
+  corner-shape: var(--sq-shape);
+}
+
+/* confirmation toast: same shape as the app-wide snackbar */
+body.ui-ios.shape-round .odp .odp-toast {
+  border-radius: var(--sq-tile);
+  corner-shape: var(--sq-shape);
+}
+
+/* (the app-wide snackbar, .app-toast from ToastContext, is styled once in checkout.css:
+   squircle bar, capsule action; this toast matches it) */
+
+/* ---------- checker fixes ---------- */
+/* the inset card is 24px narrower: the product title keeps clear of the chevron */
+body.ui-ios.shape-round .odp .odp-product-title {
+  max-width: min(212px, calc(100% - 32px));
+}
+
+/* narrow phones (360): give the cards and their timeline back some width, so step labels
+   ("Out for Delivery" · "Delivery") and the ETA lines don't run together or wrap a word */
+@media (max-width: 374px) {
+  body.ui-ios.shape-round .odp > .odp-section {
+    margin-right: 8px;
+    margin-left: 8px;
+  }
+
+  body.ui-ios.shape-round .odp .odp-track {
+    margin-right: 22px;
+    margin-left: 22px;
+  }
+
+  body.ui-ios.shape-round .odp .odp-steps {
+    margin-right: 22px;
+    margin-left: 22px;
+  }
+
+  body.ui-ios.shape-round .olp-card {
+    gap: 12px;
+    padding-right: 12px;
+  }
+}

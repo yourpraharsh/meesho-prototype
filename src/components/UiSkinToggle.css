@@ -150,3 +150,19 @@ body.ui-ios:has(.dil-footbar) .ui-skin {
   background: #fff;
   color: #1c1c1e;
 }
+
+/* the Rounded variant switch: set apart from the three skins by a hairline */
+.ui-skin-shape {
+  position: relative;
+  margin-left: 5px;
+}
+
+.ui-skin-shape::before {
+  content: '';
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: -4px;
+  width: 1px;
+  background: rgba(255, 255, 255, 0.25);
+}
