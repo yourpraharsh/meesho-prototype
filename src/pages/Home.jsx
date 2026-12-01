@@ -43,6 +43,21 @@ const CameraIcon = () => (
 const CartIcon = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
 )
+/* the loan pill's badge: a ₹ bill on a Jamun tile (no library icon exists for it) */
+const LoanIcon = () => (
+  <svg className="home-loan-icon" viewBox="0 0 20 20" aria-hidden="true">
+    <rect width="20" height="20" rx="5" fill="#9F2089" />
+    <rect x="5.25" y="3.75" width="9.5" height="12.5" rx="2" fill="none" stroke="#fff" strokeWidth="1.3" />
+    <path
+      d="M7.6 7.1h4.8M7.6 8.9h4.8M8.9 7.1c1.25 0 1.9.6 1.9 1.4 0 .85-.75 1.45-2.05 1.45H7.6l3.05 3.05"
+      fill="none"
+      stroke="#fff"
+      strokeWidth="1.15"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+)
 const PinIcon = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="14" height="14"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
 )
@@ -319,13 +334,17 @@ export default function Home() {
       )}
       <header className={`home-header${isIos && chrome.collapsed ? ' home-header--collapsed' : ''}`}>
         <div className="home-header-row">
-          {/* Entry to the user-testing flow: pincode → COD/non-COD cohort */}
-          <button type="button" className="home-user" onClick={openTestGate}>
-            <img className="home-avatar" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=80" alt="" />
-            <span className="home-user-text">
-              <span className="home-user-name">Meesho User</span>
-            </span>
-          </button>
+          <div className="home-user-row">
+            {/* Entry to the user-testing flow: pincode → COD/non-COD cohort */}
+            <button type="button" className="home-user" aria-label="Profile" onClick={openTestGate}>
+              <img className="home-avatar" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=80" alt="" />
+            </button>
+            {/* loan entry point (in place of the user's name) */}
+            <button type="button" className="home-loan-pill" aria-label="Loan limit up to ₹2000">
+              <LoanIcon />
+              <span>Limit upto ₹2000</span>
+            </button>
+          </div>
           <div className="home-actions">
             {/* wishlist · cart on both skins (line icons on Android, glass capsules on iOS) */}
             <button type="button" className="home-header-wishlist" aria-label="Wishlist" onClick={() => setWishlistOpen(true)}><HeartIcon /></button>

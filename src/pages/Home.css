@@ -1094,3 +1094,44 @@ body:not(.ui-ios) .home-location button {
   color: var(--grey-base);
 }
 
+
+/* =====================================================================
+   Home top bar: profile picture + the loan pill (it replaced the user's name), every skin.
+   Design: pale Jamun pill, a 20px Jamun ₹-bill badge, "Limit upto ₹2000" in Jamun Demi.
+   ===================================================================== */
+.home-user-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.home-loan-pill {
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  height: 28px;
+  padding: 0 12px 0 4px;
+  border: none;
+  border-radius: 999px;
+  background: var(--jamun-t2);
+  font: 600 13px/16px var(--font-mier);
+  color: var(--jamun-base);
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.home-loan-pill span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.home-loan-icon {
+  flex: none;
+  display: block;
+  width: 20px;
+  height: 20px;
+}
