@@ -902,3 +902,9 @@ body:not(.ui-ios) .odp-help {
 .odp .odp-sheet-refund {
   border-radius: 8px;
 }
+
+/* pickup order waiting at the store (Home's "Reached store" / "Last day" bars): the whole
+   track is done and the lorry has arrived */
+.odp .odp-track--at-store .odp-line--done-pickup {
+  width: 100%;
+}

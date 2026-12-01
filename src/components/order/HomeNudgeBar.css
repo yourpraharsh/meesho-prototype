@@ -1,0 +1,364 @@
+/* =====================================================================
+   Home · post-order bars (rate · refund · reached store · last day to pick up).
+   Android (Meesho DS, as in the designs): a white strip sitting right on the bottom nav,
+   full width. iOS Liquid Glass and iPhone Duo: a floating glass card above the tab bar (or
+   low in the content column beside the Duo rail), exactly where the out-for-delivery bar goes.
+   The feed and the skin control make room for it (bottom of this file).
+   ===================================================================== */
+
+.home-nudge {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(56px + var(--safe-bottom, 0px));
+  margin: 0 auto;
+  width: 100%;
+  max-width: 430px;
+  min-height: 64px;
+  box-sizing: border-box;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 6px 10px 12px;
+  border-top: 1px solid var(--grey-t3-divider);
+  background: var(--white);
+  box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.06);
+  font-family: var(--font-mier);
+  animation: home-nudge-in 280ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* its own exit (the entry animation's held end state would override plain styles) */
+.home-nudge--leaving {
+  animation: home-nudge-out 220ms ease both;
+  pointer-events: none;
+}
+
+@keyframes home-nudge-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes home-nudge-out {
+  to {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+.home-nudge-thumb {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 4px;
+  object-fit: cover;
+  background: var(--grey-t4-bg);
+}
+
+.home-nudge--rate .home-nudge-thumb {
+  width: 44px;
+  height: 44px;
+}
+
+/* ---- title over subtitle (refund · reached · lastday) ---- */
+.home-nudge-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.home-nudge-title {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  font: 600 15px/20px var(--font-mier);
+  color: var(--grey-base);
+}
+
+/* real store names run long ("Swaymbhu Kirana and General Store"): wrap to a second line
+   rather than cut the fact the bar is about; the bar grows and the feed follows */
+.home-nudge-title-text,
+.home-nudge-sub {
+  display: -webkit-box;
+  min-width: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+
+.home-nudge-sub {
+  font: 500 13px/18px var(--font-mier);
+  color: var(--grey-t1);
+}
+
+.home-nudge-green {
+  color: var(--green-base);
+}
+
+.home-nudge-red {
+  color: var(--red-base);
+}
+
+.home-nudge-badge {
+  flex: none;
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+/* outlined Jamun button (Meesho DS secondary) */
+.home-nudge-view {
+  flex: none;
+  height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--jamun-base);
+  border-radius: 4px;
+  background: var(--white);
+  font: 600 14px/20px var(--font-mier);
+  color: var(--jamun-base);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.home-nudge-close {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin-left: -2px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--grey-t1);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.home-nudge-close-icon {
+  display: block;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+}
+
+/* ---- rate: five stars with their labels (about 56dp tall, as in the design) ---- */
+.home-nudge--rate {
+  min-height: 57px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+
+.home-nudge-stars {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.home-nudge-star {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 2px 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.home-nudge-star-icon {
+  display: block;
+  width: 24px;
+  height: 24px;
+  transition: transform 160ms ease;
+}
+
+/* a label may spill a few px into its neighbours' slack ("Very Good" beside "Good") rather
+   than be cut: every column has room on at least one side */
+.home-nudge-star-label {
+  overflow: visible;
+  font: 500 11px/14px var(--font-mier);
+  color: var(--grey-t1);
+  white-space: nowrap;
+}
+
+/* the picked rating: its face star on every star up to it */
+.home-nudge-star--on .home-nudge-star-icon {
+  transform: scale(1.08);
+}
+
+.home-nudge-thanks {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font: 600 15px/20px var(--font-mier);
+  color: var(--grey-base);
+  animation: home-nudge-in 220ms ease both;
+}
+
+.home-nudge-thanks-pick {
+  font-weight: 500;
+  color: var(--grey-t1);
+}
+
+/* screen-reader-only live region (the rating thank-you) */
+.home-nudge-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-nudge,
+  .home-nudge--leaving,
+  .home-nudge-thanks {
+    animation: none;
+  }
+
+  .home-nudge-star-icon {
+    transition: none;
+  }
+}
+
+/* ---------- iOS (Liquid Glass): a glass card floating above the glass tab bar ----------
+   The tab bar's material (soft blur, one soft shadow, no hairlines) at the out-for-delivery
+   bar's 0.86 white, so small grey text stays readable over any photo; buttons on it stay
+   Meesho DS, in the capsule shape the glass uses. */
+body.ui-ios .home-nudge {
+  bottom: calc(var(--glass-tab-bottom) + var(--glass-tab-h) + 10px);
+  width: calc(100% - 2 * var(--glass-inset-x));
+  max-width: calc(430px - 2 * var(--glass-inset-x));
+  min-height: 68px;
+  gap: 8px;
+  padding: 10px 6px 10px 10px;
+  border: none;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.86);
+  -webkit-backdrop-filter: blur(var(--glass-blur-bar));
+  backdrop-filter: blur(var(--glass-blur-bar));
+  box-shadow: var(--glass-shadow-capsule);
+}
+
+body.ui-ios .home-nudge-thumb {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+}
+
+body.ui-ios .home-nudge--rate {
+  min-height: 64px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+body.ui-ios .home-nudge-title {
+  font-size: 14px;
+}
+
+body.ui-ios .home-nudge-sub {
+  font-size: 12px;
+  line-height: 16px;
+}
+
+body.ui-ios .home-nudge-view {
+  height: 34px;
+  padding: 0 14px;
+  border-radius: var(--glass-radius);
+  background: transparent;
+}
+
+/* the close reads as a small tinted circle, like the system's close in a card, while its tap
+   area is a full 40px */
+body.ui-ios .home-nudge-close {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  margin: 0 -4px 0 -6px;
+  background: none;
+  color: var(--glass-ink);
+}
+
+body.ui-ios .home-nudge-close::before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.06);
+}
+
+body.ui-ios .home-nudge-close-icon {
+  position: relative;
+  width: 12px;
+  height: 12px;
+}
+
+/* ---------- iPhone Duo: as wide as its tab bar; with the side rail (no tab bar) it sits low in
+   the content column, clear of the rail (mirrored when the app is on the left of a split) ---------- */
+body.duo-device .app .home-nudge {
+  max-width: 560px;
+}
+
+body.layout-duo .home-nudge,
+body.duo-device.layout-duo .app .home-nudge {
+  left: 16px;
+  right: calc(var(--duo-rail-w) + 16px);
+  bottom: calc(16px + var(--safe-bottom, 0px));
+  width: auto;
+  max-width: 560px; /* centred in the column on the wide displays */
+  margin: 0 auto;
+}
+
+body.layout-duo .duo-stage[data-split='left'] .app .home-nudge {
+  left: calc(var(--duo-rail-w) + 16px);
+  right: 16px;
+}
+
+/* Book, full screen: stays on the left page instead of crossing the fold */
+body.layout-duo[data-posture='book'][data-split='full'] .app .home-nudge {
+  right: calc(50% + 16px);
+}
+
+/* ---------- room for the bar: the feed's bottom reserve and the floating skin control ----------
+   --home-nudge-h is the bar's measured height (HomeNudgeBar sets it on <body>) */
+.home.home--nudge {
+  padding-bottom: calc(56px + var(--home-nudge-h, 64px) + 12px + var(--safe-bottom, 0px)) !important;
+}
+
+body.ui-ios .home.home--nudge {
+  padding-bottom: calc(var(--glass-tab-bottom) + var(--glass-tab-h) + 10px + var(--home-nudge-h, 68px) + 12px) !important;
+}
+
+body.layout-duo .home.home--nudge {
+  padding-bottom: calc(16px + var(--home-nudge-h, 68px) + 12px + var(--safe-bottom, 0px)) !important;
+}
+
+body:has(.home-nudge) .ui-skin {
+  bottom: calc(56px + var(--home-nudge-h, 64px) + 12px + var(--safe-bottom, 0px));
+}
+
+body.ui-ios:has(.home-nudge) .ui-skin {
+  bottom: calc(var(--glass-tab-bottom) + var(--glass-tab-h) + 10px + var(--home-nudge-h, 68px) + 12px);
+}

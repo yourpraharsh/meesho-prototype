@@ -529,6 +529,11 @@ export default function OrderDetails() {
       !readAsked()[order.id],
   )
 
+  /* an order opens at its top (Home's bars and lists navigate here from deep in a feed) */
+  useEffect(() => {
+    scrollRootTo(0)
+  }, [id])
+
   useEffect(() => {
     if (!toast) return undefined
     const id2 = window.setTimeout(() => setToast(null), 3500)
@@ -552,6 +557,10 @@ export default function OrderDetails() {
 
   const isCod = order.paymentMethodId === 'cod'
   const isPickup = order.deliveryTypeId === DELIVERY_TYPE.PICKUP
+  /* Home's "Reached store" / "Last day" bars mark the pickup order as waiting at the store */
+  const atStore = isPickup && (order.pickupStage === 'at-store' || order.pickupStage === 'last-day')
+  /* the day it reached the store, from today: on the last day it arrived HOLD_DAYS - 1 days ago */
+  const reachedDayOffset = order.pickupStage === 'last-day' ? -(HOLD_DAYS - 1) : 0
   const store = getPickupStores().find((s) => s.id === order.storeId) ?? getPickupStores()[0]
   const savings = getPickupSavings({ orderTotal: order.payable, qty: order.qty })
   const eta = etaDay(order.etaLabel)
@@ -633,12 +642,25 @@ export default function OrderDetails() {
             <div className="odp-status-head">
               <StatusIcon />
               <div>
-                <p className="odp-status-title">Reaching Store</p>
-                <p className="odp-status-sub">Will reach store before {closeTime}</p>
+                {/* pickupStage: set when Home's "Reached store" / "Last day" bar talks about it */}
+                <p className="odp-status-title">
+                  {order.pickupStage === 'last-day'
+                    ? 'Last day to pickup'
+                    : order.pickupStage === 'at-store'
+                      ? 'Reached Store'
+                      : 'Reaching Store'}
+                </p>
+                <p className="odp-status-sub">
+                  {order.pickupStage === 'last-day'
+                    ? `Pick it up before ${closeTime} today`
+                    : order.pickupStage === 'at-store'
+                      ? `Ready for pickup · the store keeps it for ${HOLD_DAYS} days`
+                      : `Will reach store before ${closeTime}`}
+                </p>
               </div>
             </div>
 
-            <div className="odp-track odp-track--pickup">
+            <div className={`odp-track odp-track--pickup${atStore ? ' odp-track--at-store' : ''}`}>
               <span className="odp-tooltip odp-tooltip--pickup">
                 <span className="odp-tooltip-row">
                   <img className="odp-tooltip-dot" src={tooltipStatusSrc} alt="" aria-hidden />
@@ -653,22 +675,22 @@ export default function OrderDetails() {
               <span className="odp-line odp-line--done odp-line--done-pickup" aria-hidden />
               <span className="odp-node odp-node--p1"><CheckNode done /></span>
               <span className="odp-node odp-node--p2"><CheckNode done /></span>
-              <span className="odp-truck odp-truck--pickup" aria-hidden><TruckIcon /></span>
-              <span className="odp-node odp-node--p3"><CheckNode /></span>
+              {!atStore && <span className="odp-truck odp-truck--pickup" aria-hidden><TruckIcon /></span>}
+              <span className="odp-node odp-node--p3"><CheckNode done={atStore} /></span>
             </div>
 
             <div className="odp-steps odp-steps--pickup">
               <span className="odp-step odp-step--done">
                 <b>Ordered</b>
-                <span>{shortDate(order.placedAt)}</span>
+                <span>{atStore ? shortDate(Date.now(), reachedDayOffset - 3) : shortDate(order.placedAt)}</span>
               </span>
               <span className="odp-step odp-step--done">
                 <b>Shipped</b>
-                <span>{shortDate(order.placedAt, 2)}</span>
+                <span>{atStore ? shortDate(Date.now(), reachedDayOffset - 1) : shortDate(order.placedAt, 2)}</span>
               </span>
-              <span className="odp-step odp-step--end">
+              <span className={`odp-step odp-step--end${atStore ? ' odp-step--done' : ''}`}>
                 <b>Reached Store</b>
-                <span>{eta}</span>
+                <span>{atStore ? shortDate(Date.now(), reachedDayOffset) : eta}</span>
               </span>
             </div>
           </section>
@@ -687,7 +709,9 @@ export default function OrderDetails() {
                 Delivery Address (Store)
               </span>
             </div>
-            <p className="odp-store-sub">Pickup your order once it reaches this store</p>
+            <p className="odp-store-sub">
+              {atStore ? 'Your order is waiting at this store' : 'Pickup your order once it reaches this store'}
+            </p>
             <div className="odp-store">
               <StorePhoto src={store.photo} className="odp-store-photo" />
               <div className="odp-store-body">

@@ -357,11 +357,9 @@
   background: var(--jamun-t2);
 }
 
-/* Sort / Filter bar — sticks below header while scrolling the feed */
+/* Sort / Filter bar — scrolls with the feed (the parallel-feed row above it is the sticky one) */
 .home-toolbar {
-  position: sticky;
-  top: var(--home-sticky-header-h);
-  z-index: 10;
+  position: relative;
   display: flex;
   align-items: stretch;
   padding: 0;
@@ -861,4 +859,146 @@ body:not(.ui-ios) .home-location button {
 .home-cat-label {
   max-width: 64px;
   font: 400 13px/16px var(--font-mier);
+}
+
+/* =====================================================================
+   Parallel feeds — the feed row that replaced the category bar (every skin). "For You" (the
+   mixed feed) then one tile per feed; it sticks under the top bar while the feed scrolls.
+   Design: 68×84 tiles, r12, the product art sitting on the tile and spilling over its top
+   edge, the label inside at the bottom; the picked feed has a Jamun outline, a pink wash and
+   a tick badge riding its bottom edge.
+   ===================================================================== */
+.home {
+  /* 16 above the tiles (room for the art to spill) + 84 tile + 12 below (the tick badge) */
+  --home-feeds-h: 112px;
+}
+
+.home-feeds-anchor {
+  height: 0;
+}
+
+.home-categories.home-feeds {
+  position: sticky;
+  top: var(--home-sticky-header-h);
+  z-index: 10;
+  display: block;
+  box-sizing: border-box;
+  height: var(--home-feeds-h);
+  padding: 0;
+  border-bottom: 1px solid var(--grey-t3-divider);
+  background: var(--white);
+}
+
+.home-feeds-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  box-sizing: border-box;
+  height: 100%;
+  padding: 16px 16px 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+  scroll-padding-left: 16px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.home-feeds-row::-webkit-scrollbar {
+  display: none;
+}
+
+/* 62 × 84 with 12px gaps: four tiles and most of a fifth on a 360dp phone, as in the design */
+.home-feed-tile {
+  position: relative;
+  flex: 0 0 62px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  box-sizing: border-box;
+  height: 84px;
+  padding: 0 2px 8px;
+  border: 1px solid #e2e1ec;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #ffffff 0%, #e6e5f0 100%);
+  font: inherit;
+  color: var(--grey-base);
+  cursor: pointer;
+  scroll-snap-align: start;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* the art takes the height the label leaves and rises above the tile's top edge */
+.home-feed-tile-art {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  min-height: 0;
+  margin-top: -12px;
+  pointer-events: none;
+}
+
+.home-feed-tile-art img {
+  display: block;
+  width: auto;
+  height: 100%;
+  max-width: 58px;
+  max-height: 64px;
+  object-fit: contain;
+  object-position: 50% 100%;
+}
+
+/* a product photo on white: multiply drops its white onto the tile */
+.home-feed-tile--photo .home-feed-tile-art img {
+  height: 56px;
+  mix-blend-mode: multiply;
+  border-radius: 6px;
+}
+
+/* the For You bag is a vector: larger, lifted so it rides over the tile's edge */
+.home-feed-tile--icon .home-feed-tile-art img {
+  width: 52px;
+  height: 52px;
+  transform: translateY(-10px);
+}
+
+.home-feed-tile-label {
+  display: -webkit-box;
+  max-width: 100%;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  font: 400 13px/16px var(--font-mier);
+  text-align: center;
+  color: var(--grey-base);
+}
+
+.home-feed-tile--active {
+  border: 1.5px solid var(--jamun-base);
+  background: linear-gradient(180deg, #ffffff 0%, #fbdcf2 100%);
+}
+
+.home-feed-tile--active .home-feed-tile-label {
+  font-weight: 600;
+  color: var(--jamun-base);
+}
+
+.home-feed-tile-check {
+  position: absolute;
+  left: 50%;
+  bottom: -9px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--white);
+  transform: translateX(-50%);
+}
+
+/* a feed's tag chips (none today) sit under the sticky row and scroll away with the page */
+.home-feed-tags {
+  padding-top: 8px;
 }

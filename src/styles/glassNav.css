@@ -372,25 +372,24 @@ body.ui-ios .home-location {
   border-bottom: none;
 }
 
-/* collapsed: only the search row stays, on the same glass bar. The sort / filter row docks
+/* collapsed: only the search row stays, on the same glass bar. The parallel-feed row docks
    right under it — no see-through fade band between the two rows for the feed to show in */
 body.ui-ios .home-header--collapsed {
   padding-bottom: 16px;
 }
 
-/* ---- collapsed + docked: the search row and the sort / filter row share ONE glass ----
-   The bar's glass (and its pink wash) extends behind the filter chips (16px gap + the 48px
-   chip row) and the chip row's own strip turns clear, so the two rows read as a single
-   sheet of material instead of two stacked ones. Home sets home--toolbar-docked. */
-body.ui-ios .home.home--toolbar-docked .home-header.home-header--collapsed {
-  padding-bottom: calc(16px + 48px);
+/* ---- collapsed + docked: the search row and the parallel-feed row share ONE glass ----
+   The bar's glass (and its pink wash) extends behind the feed tiles (16px gap + the feed row)
+   and the row's own white strip turns clear, so the two rows read as a single sheet of
+   material instead of two stacked ones. Home sets home--feeds-docked. */
+body.ui-ios .home.home--feeds-docked .home-header.home-header--collapsed {
+  padding-bottom: calc(16px + var(--home-feeds-h));
 }
 
-body.ui-ios .home.home--toolbar-docked:has(.home-header--collapsed) .home-toolbar {
+body.ui-ios .home.home--feeds-docked:has(.home-header--collapsed) .home-feeds {
   z-index: 21; /* over the extended bar, which it now sits on */
+  border-bottom-color: transparent;
   background: transparent;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
 }
 
 body.ui-ios .home-header--collapsed .home-header-row {
@@ -757,4 +756,16 @@ body.ui-ios .payment-page-body {
     transition: none !important;
     animation: none !important;
   }
+}
+
+/* Duo with the side rail: the top bar is the search row at any scroll, so the docked feed row
+   joins its glass at once instead of waiting for a collapse that changes nothing */
+body.ui-ios.layout-duo .home.home--feeds-docked .home-header {
+  padding-bottom: calc(16px + var(--home-feeds-h));
+}
+
+body.ui-ios.layout-duo .home.home--feeds-docked .home-feeds {
+  z-index: 21;
+  border-bottom-color: transparent;
+  background: transparent;
 }

@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, useRef, useCallback } from 'react'
+import { useState, useMemo, useEffect, useLayoutEffect, useRef, useCallback } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 
 const HOME_SCROLL_KEY = 'homeScrollPosition'
@@ -11,8 +11,10 @@ import CartBadge, { cartAriaLabel } from '../components/cart/CartBadge'
 import ProductCardGrid from '../components/ProductCardGrid'
 import BottomNav from '../components/BottomNav'
 import OutForDeliveryBar from '../components/order/OutForDeliveryBar'
+import HomeNudgeBar from '../components/order/HomeNudgeBar'
 import { getOutForDeliveryOrder } from '../utils/orders'
-import { useCommittedPosture, useCommittedSplit, useUiLayout, useUiTheme } from '../utils/uiTheme'
+import { dismissHomeBar, getHomeBar, HOME_BAR_STORAGE_KEYS } from '../utils/homeBar'
+import { postureUsesRail, useCommittedPosture, useCommittedSplit, useUiLayout, useUiTheme } from '../utils/uiTheme'
 import { getScrollY, onRootScroll, scrollRootTo } from '../utils/scrollRoot'
 import { useScrollChrome } from '../hooks/useScrollChrome'
 import { useRailActions } from '../context/RailContext'
@@ -22,10 +24,8 @@ import { buildMixedFeed, buildCohortFeed } from '../utils/cohortFeed'
 import { rememberFeedPosition } from '../utils/pickupVariants'
 import { useCohort } from '../context/CohortContext'
 import { COHORT_TAGS } from '../constants/cohortNavigation'
-import {
-  CATEGORY_FALLBACK_IMG,
-  COHORT_NAV_ITEMS,
-} from '../constants/homeCategoryNav'
+import { CATEGORY_FALLBACK_IMG, PARALLEL_FEEDS } from '../constants/homeCategoryNav'
+import feedCheckIcon from '../assets/review-sot/check-on.svg'
 import './Home.css'
 import '../styles/cart-sot/badge.css'
 
@@ -147,6 +147,19 @@ export default function Home() {
   /* an order out for delivery today → sticky bar above the nav with its OTP */
   const ofdOrder = useMemo(() => getOutForDeliveryOrder(), [])
 
+  /* a post-order bar (rate · refund · reached store · last day), one at a time, outranking the
+     out-for-delivery bar (?homeBar=…, see utils/homeBar.js). It also follows a close made in
+     another copy of the app (the Duo cover screen shares this tab's storage). */
+  const [homeBar, setHomeBar] = useState(() => getHomeBar())
+  useEffect(() => {
+    const onStorage = (e) => {
+      if (e.key == null || HOME_BAR_STORAGE_KEYS.includes(e.key)) setHomeBar(getHomeBar())
+    }
+    window.addEventListener('storage', onStorage)
+    return () => window.removeEventListener('storage', onStorage)
+  }, [])
+  const showOfdBar = Boolean(ofdOrder) && !homeBar
+
   /* cart icon (header + Duo rail): opens the cart; the feed position comes back on return */
   const { count: cartCount } = useCart()
   const goToCart = () => {
@@ -168,25 +181,36 @@ export default function Home() {
       ? 4
       : 2
   const chrome = useScrollChrome({ enabled: isIos, rootKey: `${uiLayout}:${committedPosture ?? ''}` })
+  /* Duo with the side rail: the top bar is the search row only, the same height collapsed or not */
+  const railLayout = uiLayout === 'duo' && postureUsesRail(committedPosture)
 
-  /* iOS skin (phone and Duo): is the sort / filter row docked under the bar? Only then does
-     the collapsed bar's glass extend behind it (one sheet of glass), never as an empty band */
+  /* iOS skin (phone and Duo): is the parallel-feed row docked under the bar? Only then does
+     the collapsed bar's glass extend behind it (one sheet of glass), never as an empty band.
+     The anchor is a zero-height marker right above the sticky row, so its offsetTop is where
+     the row sits in the page (the row's own offsetTop includes its sticky shift). */
   const homeRef = useRef(null)
-  const toolbarRef = useRef(null)
-  const [toolbarDocked, setToolbarDocked] = useState(false)
+  const feedsRef = useRef(null)
+  const feedsAnchorRef = useRef(null)
+  const [feedsDocked, setFeedsDocked] = useState(false)
+  /* the scroll position at which the feed row docks under the top bar */
+  const feedsDockY = () => {
+    const anchor = feedsAnchorRef.current
+    const row = feedsRef.current
+    if (!anchor || !row) return null
+    return anchor.offsetTop - (parseFloat(getComputedStyle(row).top) || 0)
+  }
   useEffect(() => {
     if (!isIos) {
-      setToolbarDocked(false)
+      setFeedsDocked(false)
       return undefined
     }
     let raf = 0
     const check = () => {
       raf = 0
-      const el = toolbarRef.current
-      if (!el) return
-      /* offsetTop includes the sticky shift and ignores the device's 3D transforms */
-      const stickyTop = parseFloat(getComputedStyle(el).top) || 0
-      setToolbarDocked(el.offsetTop - getScrollY() <= stickyTop + 0.5)
+      const dockY = feedsDockY()
+      if (dockY == null) return
+      /* offsetTop ignores the device's 3D transforms */
+      setFeedsDocked(getScrollY() >= dockY - 0.5)
     }
     const schedule = () => {
       if (!raf) raf = requestAnimationFrame(check)
@@ -205,9 +229,39 @@ export default function Home() {
       if (raf) cancelAnimationFrame(raf)
     }
   }, [isIos, uiLayout, committedPosture])
+  /* The picked tile stays in view in the row: on mount (a deep link, Back from a PDP) and after
+     a pick, e.g. a tap on a tile that only peeks in at the edge. Only the row scrolls (never
+     scrollIntoView, which would also move the page). */
+  const feedPicked = useRef(false)
+  useLayoutEffect(() => {
+    const row = feedsRef.current?.querySelector('.home-feeds-row')
+    const tile = row?.querySelector('.home-feed-tile--active')
+    if (!row || !tile) return
+    const cs = getComputedStyle(row)
+    const padL = parseFloat(cs.paddingLeft) || 0
+    const padR = parseFloat(cs.paddingRight) || 0
+    const peek = 24 /* part of the next tile, so the row still reads as scrollable */
+    const left = tile.offsetLeft - row.offsetLeft
+    const right = left + tile.offsetWidth
+    let to = null
+    if (left - padL < row.scrollLeft) to = left - padL
+    else if (right + padR + peek > row.scrollLeft + row.clientWidth) to = right + padR + peek - row.clientWidth
+    if (to != null) row.scrollTo({ left: Math.max(0, to), behavior: feedPicked.current ? 'smooth' : 'auto' })
+    feedPicked.current = true
+  }, [cohortId, uiLayout, committedPosture, committedSplit])
+
+  /* Pick a parallel feed. Already scrolled into the feed: the new one starts at its top, right
+     under the docked row, instead of somewhere down a list that just changed under the user. */
+  const selectFeed = (id) => {
+    if ((cohortId ?? null) === id) return
+    setCohortId(id)
+    const dockY = feedsDockY()
+    if (dockY != null && getScrollY() > dockY) scrollRootTo(dockY)
+  }
+
   /* The bar takes 220ms to collapse (glassNav.css). A jump past the dock point (scroll
-     restore, fast flick) docks the chips in that same frame, so they only move onto the bar
-     once the search pill has risen clear of their row (~80ms in on the ease-out curve) */
+     restore, fast flick) docks the feed row in that same frame, so it only moves onto the bar
+     once the search pill has risen clear of its row (~80ms in on the ease-out curve) */
   const [collapseSettled, setCollapseSettled] = useState(false)
   useEffect(() => {
     if (!chrome.collapsed) {
@@ -241,7 +295,7 @@ export default function Home() {
   return (
     <div
       ref={homeRef}
-      className={`home has-bottom-nav${ofdOrder ? ' home--ofd' : ''}${toolbarDocked && collapseSettled ? ' home--toolbar-docked' : ''}`}
+      className={`home has-bottom-nav${showOfdBar ? ' home--ofd' : ''}${homeBar ? ' home--nudge' : ''}${feedsDocked && (collapseSettled || railLayout) ? ' home--feeds-docked' : ''}`}
     >
       {isListening && (
         <div className="voice-modal-overlay" onClick={() => recognitionRef.current?.stop()}>
@@ -307,21 +361,22 @@ export default function Home() {
         <button type="button"><ChevronRightIcon /></button>
       </div>
 
-      <div className="home-categories">
-        <div className="home-categories-row">
-          {COHORT_NAV_ITEMS.map((item) => {
-            const isActive = cohortId === item.cohortId
+      {/* Parallel feeds (in place of the category bar): sticks under the top bar on scroll */}
+      <div ref={feedsAnchorRef} className="home-feeds-anchor" aria-hidden="true" />
+      <nav ref={feedsRef} className="home-categories home-feeds" aria-label="Feeds">
+        <div className="home-feeds-row">
+          {PARALLEL_FEEDS.map((item) => {
+            const isActive = (cohortId ?? null) === item.cohortId
             return (
               <button
-                key={item.cohortId}
+                key={item.cohortId ?? 'for-you'}
                 type="button"
-                className={`home-cat-item${isActive ? ' home-cat-item--active' : ''}`}
-                aria-pressed={isActive}
-                onClick={() => setCohortId(isActive ? null : item.cohortId)}
+                className={`home-feed-tile${isActive ? ' home-feed-tile--active' : ''}${item.icon ? ' home-feed-tile--icon' : ''}${item.photo ? ' home-feed-tile--photo' : ''}`}
+                aria-current={isActive ? 'true' : undefined}
+                onClick={() => selectFeed(item.cohortId)}
               >
-                <div className="home-cat-icon-wrap">
+                <span className="home-feed-tile-art">
                   <img
-                    className="home-cat-icon"
                     src={item.image}
                     alt=""
                     onError={(e) => {
@@ -329,13 +384,18 @@ export default function Home() {
                       e.target.src = CATEGORY_FALLBACK_IMG
                     }}
                   />
-                </div>
-                <span className="home-cat-label">{item.label}</span>
+                </span>
+                <span className="home-feed-tile-label">{item.label}</span>
+                {isActive && <img className="home-feed-tile-check" src={feedCheckIcon} alt="" />}
               </button>
             )
           })}
         </div>
-        {cohort?.tags?.length > 0 && (
+      </nav>
+
+      {/* a feed's tag chips (no feed has tags today) scroll with the page, under the feed row */}
+      {cohort?.tags?.length > 0 && (
+        <div className="home-categories home-feed-tags">
           <div className="home-categories-row home-categories-row--tags">
             {cohort.tags.map((tagKey) => {
               const tag = COHORT_TAGS[tagKey]
@@ -353,10 +413,10 @@ export default function Home() {
               )
             })}
           </div>
-        )}
-      </div>
+        </div>
+      )}
 
-      <div ref={toolbarRef} className="home-toolbar">
+      <div className="home-toolbar">
         <button type="button" className="home-toolbar-btn">
           <SortIcon /> <span>Sort</span>
         </button>
@@ -388,7 +448,23 @@ export default function Home() {
       {wishlistOpen && (
         <WishlistDrawer returnTo={returnTo} onClose={() => setWishlistOpen(false)} />
       )}
-      {ofdOrder && (
+      {homeBar && (
+        <HomeNudgeBar
+          key={homeBar.kind}
+          kind={homeBar.kind}
+          order={homeBar.order}
+          storeName={homeBar.storeName}
+          amount={homeBar.amount}
+          onView={() => {
+            /* the order's Back returns here, to the same feed position */
+            saveHomeScroll()
+            navigate(`/orders/${homeBar.order.id}`, { state: { returnTo } })
+          }}
+          onSettle={() => dismissHomeBar(homeBar.kind)}
+          onDismiss={() => setHomeBar(null)}
+        />
+      )}
+      {showOfdBar && (
         <OutForDeliveryBar
           order={ofdOrder}
           onOpen={() => {

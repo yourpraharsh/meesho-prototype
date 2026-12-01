@@ -1,4 +1,5 @@
 import { publicUrl } from '../utils/publicUrl'
+import forYouBag from '../assets/home/for-you-bag.svg'
 /**
  * Home category icon nav — legacy browse chips + user-test cohort mapping.
  * Cohorts reuse the same home-cat-item visual; legacy rows kept for quick search jumps.
@@ -64,4 +65,21 @@ export const COHORT_NAV_ITEMS = [
     label: 'Home Dec..',
     image: categoryImage('Home Tex.png'),
   },
+]
+
+/* the old 56px tiles cut long names short; the feed tiles have room for the full ones */
+const FEED_LABELS = { 'western-tags': 'Western', 'home-decor': 'Home Decor' }
+
+/**
+ * Parallel feeds — Home's sticky feed row (it replaced the category bar): "For You" is the
+ * mixed feed (no cohort), then one feed per user-test cohort. Picking one swaps the feed below.
+ */
+export const PARALLEL_FEEDS = [
+  { cohortId: null, label: 'For You', image: forYouBag, icon: true },
+  ...COHORT_NAV_ITEMS.map((item) => ({
+    ...item,
+    label: FEED_LABELS[item.cohortId] ?? item.label,
+    /* a product photo on white (Shirts), not a cut-out: the tile blends its white away */
+    photo: !/\.png$/i.test(item.image),
+  })),
 ]
