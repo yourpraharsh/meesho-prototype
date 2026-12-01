@@ -53,6 +53,15 @@ body.layout-duo .home-feeds-row {
   padding-right: calc(16px + var(--duo-rail-w));
 }
 
+/* the shop-by-category band runs under the rail too */
+body.layout-duo .home-subcats {
+  margin-right: calc(-1 * var(--duo-rail-w));
+}
+
+body.layout-duo .home-subcats-row {
+  padding-right: calc(12px + var(--duo-rail-w));
+}
+
 /* top bars: the glass surface continues under the rail, the controls keep the margin */
 body.layout-duo .olp-header,
 body.layout-duo .odp-header,
@@ -411,6 +420,17 @@ body[data-posture='book'][data-split='full']
   padding-right: 16px;
   padding-left: calc(16px + var(--duo-rail-w));
   scroll-padding-left: calc(16px + var(--duo-rail-w));
+}
+
+.duo-stage[data-split='left'] .home-subcats {
+  margin-right: 0;
+  margin-left: calc(-1 * var(--duo-rail-w));
+}
+
+.duo-stage[data-split='left'] .home-subcats-row {
+  padding-right: 12px;
+  padding-left: calc(12px + var(--duo-rail-w));
+  scroll-padding-left: calc(12px + var(--duo-rail-w));
 }
 
 .duo-stage[data-split='left'] .olp-header,

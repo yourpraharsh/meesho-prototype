@@ -24,7 +24,7 @@ import { buildMixedFeed, buildCohortFeed } from '../utils/cohortFeed'
 import { rememberFeedPosition } from '../utils/pickupVariants'
 import { useCohort } from '../context/CohortContext'
 import { COHORT_TAGS } from '../constants/cohortNavigation'
-import { CATEGORY_FALLBACK_IMG, PARALLEL_FEEDS } from '../constants/homeCategoryNav'
+import { CATEGORY_FALLBACK_IMG, HOME_SUBCATEGORIES, PARALLEL_FEEDS } from '../constants/homeCategoryNav'
 import feedCheckIcon from '../assets/review-sot/check-on.svg'
 import './Home.css'
 import '../styles/cart-sot/badge.css'
@@ -48,15 +48,6 @@ const PinIcon = () => (
 )
 const ChevronRightIcon = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="14" height="14"><path d="m9 18 6-6-6-6"/></svg>
-)
-const SortIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="14" height="14"><path d="m7 15 5 5 5-5M7 9l5-5 5 5"/></svg>
-)
-const ChevronDownIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="14" height="14"><path d="m6 9 6 6 6-6"/></svg>
-)
-const FilterIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="14" height="14"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
 )
 
 export default function Home() {
@@ -135,6 +126,15 @@ export default function Home() {
   const { has, toggle } = useWishlist()
   const { cohortId, cohort, tagId, setCohortId, setTagId } = useCohort()
   const allProducts = getProductsForGrid()
+  /* shop-by-category row: each tile shows a real product photo of its category */
+  const subcategories = useMemo(
+    () =>
+      HOME_SUBCATEGORIES.map((item) => {
+        const product = allProducts.find((p) => p.categoryId === item.categoryId)
+        return { ...item, image: (product && (getHeroImageForProduct(product) || product.hero_image_url)) || CATEGORY_FALLBACK_IMG }
+      }),
+    [allProducts],
+  )
   const mixedFeed = useMemo(() => buildMixedFeed(allProducts), [allProducts])
   const cohortFeed = useMemo(
     () => (cohortId == null ? mixedFeed : buildCohortFeed(allProducts, cohortId)),
@@ -416,20 +416,27 @@ export default function Home() {
         </div>
       )}
 
-      <div className="home-toolbar">
-        <button type="button" className="home-toolbar-btn">
-          <SortIcon /> <span>Sort</span>
-        </button>
-        <button type="button" className="home-toolbar-btn">
-          <span>Category</span> <ChevronDownIcon />
-        </button>
-        <button type="button" className="home-toolbar-btn">
-          <span>Price</span> <ChevronDownIcon />
-        </button>
-        <button type="button" className="home-toolbar-btn">
-          <FilterIcon /> <span>Filters</span>
-        </button>
-      </div>
+      {/* shop by category: on the pink band under the feed row, scrolls away with the page */}
+      <section className="home-subcats" aria-label="Shop by category">
+        <div className="home-subcats-row">
+          {subcategories.map((item) => (
+            <button key={item.id} type="button" className="home-subcat" onClick={() => goToSearch(item.searchTerm)}>
+              <span className="home-subcat-img">
+                <img
+                  src={item.image}
+                  alt=""
+                  loading="lazy"
+                  onError={(e) => {
+                    e.target.onerror = null
+                    e.target.src = CATEGORY_FALLBACK_IMG
+                  }}
+                />
+              </span>
+              <span className="home-subcat-label">{item.label}</span>
+            </button>
+          ))}
+        </div>
+      </section>
 
       <ProductCardGrid
         columns={feedColumns}

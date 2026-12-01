@@ -357,7 +357,8 @@
   background: var(--jamun-t2);
 }
 
-/* Sort / Filter bar — scrolls with the feed (the parallel-feed row above it is the sticky one) */
+/* Sort / Filter bar — now only on the search results page (Home's was replaced by the
+   shop-by-category row), which keeps it inside its own sticky header */
 .home-toolbar {
   position: relative;
   display: flex;
@@ -871,6 +872,7 @@ body:not(.ui-ios) .home-location button {
 .home {
   /* 16 above the tiles (room for the art to spill) + 84 tile + 12 below (the tick badge) */
   --home-feeds-h: 112px;
+  --home-band-pink: #fde9f8;
 }
 
 .home-feeds-anchor {
@@ -885,7 +887,8 @@ body:not(.ui-ios) .home-location button {
   box-sizing: border-box;
   height: var(--home-feeds-h);
   padding: 0;
-  border-bottom: 1px solid var(--grey-t3-divider);
+  /* no divider: the picked feed's pink tab runs into the pink band below (design) */
+  border-bottom: none;
   background: var(--white);
 }
 
@@ -982,6 +985,21 @@ body:not(.ui-ios) .home-location button {
   background: linear-gradient(180deg, #ffffff 0%, #fbdcf2 100%);
 }
 
+/* the picked feed sits on a pale pink tab that runs down to the row's bottom edge, where the
+   pink band of the category row picks it up */
+.home-feed-tile--active::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: -7px;
+  right: -7px;
+  bottom: -14px;
+  left: -7px;
+  border-radius: 14px 14px 0 0;
+  background: var(--home-band-pink);
+  pointer-events: none;
+}
+
 .home-feed-tile--active .home-feed-tile-label {
   font-weight: 600;
   color: var(--jamun-base);
@@ -1002,3 +1020,77 @@ body:not(.ui-ios) .home-location button {
 .home-feed-tags {
   padding-top: 8px;
 }
+
+/* =====================================================================
+   Shop by category — under the parallel feeds on a pink band (it continues the picked feed's
+   tab), scrolling away with the page. Design: 56px rounded photo tiles with a white edge,
+   2-line labels under them.
+   ===================================================================== */
+.home-subcats {
+  background: linear-gradient(180deg, var(--home-band-pink) 0%, #fff5fc 100%);
+}
+
+.home-subcats-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 12px 12px 14px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+  scroll-padding-left: 12px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.home-subcats-row::-webkit-scrollbar {
+  display: none;
+}
+
+.home-subcat {
+  flex: 0 0 72px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  color: var(--grey-base);
+  cursor: pointer;
+  scroll-snap-align: start;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.home-subcat-img {
+  display: block;
+  box-sizing: border-box;
+  width: 60px;
+  height: 60px;
+  overflow: hidden;
+  border: 2px solid var(--white);
+  border-radius: 14px;
+  background: var(--white);
+  box-shadow: 0 1px 4px rgba(53, 53, 67, 0.12);
+}
+
+.home-subcat-img img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+.home-subcat-label {
+  display: -webkit-box;
+  max-width: 100%;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  font: 400 13px/16px var(--font-mier);
+  text-align: center;
+  color: var(--grey-base);
+}
+

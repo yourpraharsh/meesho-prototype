@@ -83,3 +83,19 @@ export const PARALLEL_FEEDS = [
     photo: !/\.png$/i.test(item.image),
   })),
 ]
+
+/**
+ * Shop-by-category row under the parallel feeds (scrolls with the page). Each opens the search
+ * results for its term; the tile shows a real product photo of that category (Home picks the
+ * first product of `categoryId`). Only categories the catalogue actually has.
+ */
+export const HOME_SUBCATEGORIES = [
+  { id: 'sarees', label: 'Sarees', categoryId: 'women_saree', searchTerm: 'saree' },
+  { id: 'bedsheets', label: 'Bedsheets', categoryId: 'home_bedsheets', searchTerm: 'bedsheet' },
+  { id: 'bottles', label: 'Water Bottles', categoryId: 'kitchen_water_bottle', searchTerm: 'bottle' },
+  { id: 'cookers', label: 'Pressure Cookers', categoryId: 'kitchen_cooker', searchTerm: 'cooker' },
+  { id: 'lipsticks', label: 'Lipsticks', categoryId: 'beauty_lipstick', searchTerm: 'lipstick' },
+  { id: 'diapers', label: 'Baby Diapers', categoryId: 'baby_diaper', searchTerm: 'diaper' },
+  { id: 'coords', label: 'Co-ord Sets', categoryId: 'lod_top_bottom_sets', searchTerm: 'co ord' },
+  { id: 'shoes', label: "Men's Shoes", categoryId: 'mens_shoes', searchTerm: 'shoe' },
+]
