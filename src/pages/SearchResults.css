@@ -89,43 +89,6 @@
   border-bottom: 1px solid var(--grey-t3-divider);
 }
 
-/* ---------- shelf (/shelf): the title with a sub-line under it ---------- */
-.srp-titles {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  justify-content: center;
-  min-width: 0;
-}
-
-.srp-sub {
-  margin: 0;
-  overflow: hidden;
-  font: 400 12px/16px var(--font-mier);
-  color: var(--grey-t1);
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-/* a section heading right under the bar: no grey band above it */
-.srp .srp-more--first {
-  border-top: none;
-}
-
-.srp-more-sub {
-  display: block;
-  font: 400 12px/16px var(--font-mier);
-  color: var(--grey-t1);
-}
-
-.srp-empty {
-  margin: 0;
-  padding: 24px 16px 16px;
-  font: 400 14px/20px var(--font-mier);
-  color: var(--grey-t1);
-  text-align: center;
-}
-
 /* the sort / filter row rides inside the sticky block, not on its own sticky offset */
 .srp .srp-toolbar {
   position: static;
@@ -192,10 +155,6 @@ body.ui-ios .srp-title {
   color: var(--glass-ink);
 }
 
-body.ui-ios .srp-sub {
-  font-size: 13px;
-}
-
 body.ui-ios .srp .srp-toolbar {
   background: transparent;
   -webkit-backdrop-filter: none;
@@ -216,9 +175,7 @@ body.layout-duo .srp .srp-toolbar {
 /* the bar may run beneath the glass rail; the products keep clear of it (as every page
    root does in duoLayout.css) */
 body.layout-duo .srp > .home-grid,
-body.layout-duo .srp-section > .home-grid,
-body.layout-duo .srp-more,
-body.layout-duo .srp-empty {
+body.layout-duo .srp-more {
   margin-right: var(--duo-rail-w);
 }
 

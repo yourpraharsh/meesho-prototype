@@ -1,6 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { getMonthlyOrders, monthlyOrdersLine } from '../components/review/monthlyOrders'
 import circleImg from '../assets/order-sot/confirmed-circle.svg'
 import shadowImg from '../assets/order-sot/confirmed-shadow.svg'
 import checkImg from '../assets/order-sot/confirmed-check.svg'
@@ -24,8 +23,6 @@ export default function OrderSuccess() {
   const navigate = useNavigate()
   const location = useLocation()
   const payload = location.state
-  /* retained: this month's order card, read once (the order is already recorded) */
-  const [monthly] = useState(getMonthlyOrders)
 
   useEffect(() => {
     if (payload?.payable == null) {
@@ -39,7 +36,7 @@ export default function OrderSuccess() {
   if (payload?.payable == null) return null
 
   return (
-    <div className={`order-success${monthly ? ' order-success--goal' : ''}`} role="status" aria-live="polite">
+    <div className="order-success" role="status" aria-live="polite">
       <div className="order-success-badge" aria-hidden>
         <img className="order-success-badge-shadow" src={shadowImg} alt="" />
         <img className="order-success-badge-circle" src={circleImg} alt="" />
@@ -58,7 +55,6 @@ export default function OrderSuccess() {
         </svg>
       </div>
       <h1 className="order-success-title">Order Confirmed!</h1>
-      {monthly && <p className="order-success-goal">{monthlyOrdersLine(monthly)}</p>}
     </div>
   )
 }

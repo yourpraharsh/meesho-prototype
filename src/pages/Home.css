@@ -682,35 +682,6 @@
   color: var(--grey-base);
 }
 
-/* pickup regulars: a saved product that got cheaper */
-.wishlist-drawer-item-price-row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.wishlist-drawer-item-drop {
-  padding: 0 6px;
-  border-radius: 4px;
-  background: var(--green-t2);
-  font: 600 11px/16px var(--font-mier);
-  color: var(--green-base);
-  white-space: nowrap;
-}
-
-.wishlist-drawer-item-was {
-  font: 400 12px/16px var(--font-mier);
-  color: var(--grey-t2);
-}
-
-.wishlist-drawer-item-was s {
-  color: var(--grey-t1);
-}
-
-body.ui-ios.shape-round .wishlist-drawer-item-drop {
-  border-radius: var(--sq-pill);
-}
-
 .wishlist-drawer-item-remove {
   flex-shrink: 0;
   width: 36px;
@@ -1122,58 +1093,6 @@ body:not(.ui-ios) .home-location button {
   font: 400 13px/16px var(--font-mier);
   text-align: center;
   color: var(--grey-base);
-}
-
-/* ---------- pickup regulars: budget tiles and "New for you" categories ---------- */
-/* budget tile: the price written large on the tile in place of a photo */
-.home-subcat-price {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(160deg, var(--white) 0%, var(--jamun-t2) 100%);
-  font: 700 18px/20px var(--font-mier);
-  color: var(--jamun-base);
-  letter-spacing: -0.2px;
-}
-
-.home-subcat-price-rupee {
-  margin-right: 1px;
-  font-size: 13px;
-}
-
-.home-subcat-nowrap {
-  white-space: nowrap;
-}
-
-/* "New for you": a sticker across the tile's top edge, "from ₹X" under the name */
-.home-subcat--new {
-  position: relative;
-}
-
-.home-subcat-tag {
-  position: absolute;
-  top: -6px;
-  left: 50%;
-  z-index: 1;
-  padding: 0 5px;
-  border: 1.5px solid var(--white);
-  border-radius: 6px;
-  background: var(--jamun-base);
-  font: 600 9px/13px var(--font-mier);
-  color: var(--white);
-  white-space: nowrap;
-  transform: translateX(-50%);
-}
-
-.home-subcat-from {
-  margin-top: -4px;
-  font: 500 11px/14px var(--font-mier);
-  color: var(--grey-t1);
-  white-space: nowrap;
-}
-
-body.ui-ios.shape-round .home-subcat-tag {
-  border-radius: var(--sq-pill);
 }
 
 

@@ -9,13 +9,10 @@ import { useWishlist } from '../context/WishlistContext'
 import { useCart } from '../context/CartContext'
 import CartBadge, { cartAriaLabel } from '../components/cart/CartBadge'
 import ProductCardGrid from '../components/ProductCardGrid'
-import PickupPriceSwitch from '../components/PickupPriceSwitch'
-import { useFeedPickupPrice } from '../utils/feedPrice'
 import BottomNav from '../components/BottomNav'
 import OutForDeliveryBar from '../components/order/OutForDeliveryBar'
 import HomeNudgeBar from '../components/order/HomeNudgeBar'
-import { getOutForDeliveryOrder, getPlacedOrders } from '../utils/orders'
-import { getPriceDrops, getRetainedProfile, isRetainedUser, shelfUrl } from '../utils/retained'
+import { getOutForDeliveryOrder } from '../utils/orders'
 import { dismissHomeBar, getHomeBar, HOME_BAR_STORAGE_KEYS } from '../utils/homeBar'
 import { postureUsesRail, useCommittedPosture, useCommittedSplit, useUiLayout, useUiTheme } from '../utils/uiTheme'
 import { getScrollY, onRootScroll, scrollRootTo } from '../utils/scrollRoot'
@@ -27,14 +24,7 @@ import { buildMixedFeed, buildCohortFeed } from '../utils/cohortFeed'
 import { rememberFeedPosition } from '../utils/pickupVariants'
 import { useCohort } from '../context/CohortContext'
 import { COHORT_TAGS } from '../constants/cohortNavigation'
-import {
-  BUDGET_BANDS,
-  CATEGORY_FALLBACK_IMG,
-  DISCOVERY_CATEGORIES,
-  HOME_SUBCATEGORIES,
-  PARALLEL_FEEDS,
-  budgetTitle,
-} from '../constants/homeCategoryNav'
+import { CATEGORY_FALLBACK_IMG, HOME_SUBCATEGORIES, PARALLEL_FEEDS } from '../constants/homeCategoryNav'
 import feedCheckIcon from '../assets/review-sot/check-on.svg'
 import './Home.css'
 import '../styles/cart-sot/badge.css'
@@ -75,31 +65,6 @@ const ChevronRightIcon = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="14" height="14"><path d="m9 18 6-6-6-6"/></svg>
 )
 
-const NEW_FOR_YOU_COUNT = 2
-/* an easy first order: a category whose cheapest product costs more never shows as new */
-const NEW_FOR_YOU_MAX_FROM = 499
-
-/* Pickup regulars: the categories they have never ordered from, cheapest first ("New for you") */
-function newForYouCategories(allProducts) {
-  const ordered = new Set(getRetainedProfile().orderedCategoryIds)
-  for (const order of getPlacedOrders()) {
-    const categoryId = getProductById(order.productId)?.categoryId
-    if (categoryId) ordered.add(categoryId)
-  }
-  return [...HOME_SUBCATEGORIES, ...DISCOVERY_CATEGORIES]
-    .filter((c) => !ordered.has(c.categoryId))
-    .map((c) => {
-      const prices = allProducts
-        .filter((p) => p.categoryId === c.categoryId)
-        .map((p) => p.price_summary?.price)
-        .filter((price) => price > 0)
-      return { ...c, fromPrice: prices.length ? Math.min(...prices) : null }
-    })
-    .filter((c) => c.fromPrice != null && c.fromPrice <= NEW_FOR_YOU_MAX_FROM)
-    .sort((a, b) => a.fromPrice - b.fromPrice)
-    .slice(0, NEW_FOR_YOU_COUNT)
-}
-
 export default function Home() {
   const location = useLocation()
   const navigate = useNavigate()
@@ -117,16 +82,10 @@ export default function Home() {
     sessionStorage.setItem(HOME_SCROLL_KEY, String(getScrollY()))
     navigate('/account', { state: { returnTo } })
   }
-  /* the shop-by-category row opens a category landing page (DCLP), not a search; a "New for
-     you" tile opens it on its popular first picks */
-  const openCategory = (id, firstPicks = false) => {
+  /* the shop-by-category row opens a category landing page (DCLP), not a search */
+  const openCategory = (id) => {
     sessionStorage.setItem(HOME_SCROLL_KEY, String(getScrollY()))
-    navigate(`/category/${encodeURIComponent(id)}${firstPicks ? '?first=1' : ''}`)
-  }
-  /* a budget tile (pickup regulars) opens its shelf */
-  const openBudget = (max) => {
-    sessionStorage.setItem(HOME_SCROLL_KEY, String(getScrollY()))
-    navigate(shelfUrl({ max, title: budgetTitle(max), sub: 'Your usual categories first', from: 'budget' }))
+    navigate(`/category/${encodeURIComponent(id)}`)
   }
   const [isListening, setIsListening] = useState(false)
   const [interimText, setInterimText] = useState('')
@@ -193,23 +152,14 @@ export default function Home() {
   const { cohortId, cohort, tagId, setCohortId, setTagId } = useCohort()
   const allProducts = getProductsForGrid()
   /* shop-by-category row: each tile shows a real product photo of its category */
-  /* pickup regulars: "New for you" categories lead the row, the rest keep their order */
-  const retained = isRetainedUser()
-  /* feedPrice drop / switch ON: a tile's "from ₹" is the lowest price its cards show */
-  const { showPickupPrice, pickupPrice } = useFeedPickupPrice()
-  const subcategories = useMemo(() => {
-    const fresh = retained ? newForYouCategories(allProducts) : []
-    const freshIds = new Set(fresh.map((c) => c.id))
-    const row = [...fresh, ...HOME_SUBCATEGORIES.filter((c) => !freshIds.has(c.id))]
-    return row.map((item) => {
-      const product = allProducts.find((p) => p.categoryId === item.categoryId)
-      return {
-        ...item,
-        isNew: freshIds.has(item.id),
-        image: (product && (getHeroImageForProduct(product) || product.hero_image_url)) || CATEGORY_FALLBACK_IMG,
-      }
-    })
-  }, [allProducts, retained])
+  const subcategories = useMemo(
+    () =>
+      HOME_SUBCATEGORIES.map((item) => {
+        const product = allProducts.find((p) => p.categoryId === item.categoryId)
+        return { ...item, image: (product && (getHeroImageForProduct(product) || product.hero_image_url)) || CATEGORY_FALLBACK_IMG }
+      }),
+    [allProducts],
+  )
   const mixedFeed = useMemo(() => buildMixedFeed(allProducts), [allProducts])
   const cohortFeed = useMemo(
     () => (cohortId == null ? mixedFeed : buildCohortFeed(allProducts, cohortId)),
@@ -439,8 +389,7 @@ export default function Home() {
 
       <div className="home-location">
         <span><PinIcon /> Delivering to <strong>{getSelectedPincode() ? `Nagpur - ${getSelectedPincode()}` : 'Bengaluru - 560068'}</strong></span>
-        {/* ?feedPrice=switch (Pickup regulars): "Self pickup" switch in the chevron's place */}
-        <PickupPriceSwitch fallback={<button type="button"><ChevronRightIcon /></button>} />
+        <button type="button"><ChevronRightIcon /></button>
       </div>
 
       {/* Parallel feeds (in place of the category bar): sticks under the top bar on scroll */}
@@ -501,32 +450,8 @@ export default function Home() {
       {/* shop by category: on the pink band under the feed row, scrolls away with the page */}
       <section className="home-subcats" aria-label="Shop by category">
         <div className="home-subcats-row">
-          {/* pickup regulars: budget tiles first, the price in place of a photo */}
-          {retained &&
-            BUDGET_BANDS.map((max) => (
-              <button
-                key={`budget-${max}`}
-                type="button"
-                className="home-subcat home-subcat--budget"
-                aria-label={budgetTitle(max)}
-                onClick={() => openBudget(max)}
-              >
-                <span className="home-subcat-img home-subcat-price" aria-hidden="true">
-                  <span className="home-subcat-price-rupee">₹</span>
-                  {max}
-                </span>
-                <span className="home-subcat-label" aria-hidden="true">
-                  ₹{max} <span className="home-subcat-nowrap">&amp; below</span>
-                </span>
-              </button>
-            ))}
           {subcategories.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className={`home-subcat${item.isNew ? ' home-subcat--new' : ''}`}
-              onClick={() => openCategory(item.id, item.isNew)}
-            >
+            <button key={item.id} type="button" className="home-subcat" onClick={() => openCategory(item.id)}>
               <span className="home-subcat-img">
                 <img
                   src={item.image}
@@ -538,13 +463,7 @@ export default function Home() {
                   }}
                 />
               </span>
-              {item.isNew && <span className="home-subcat-tag">New for you</span>}
               <span className="home-subcat-label">{item.label}</span>
-              {item.isNew && (
-                <span className="home-subcat-from">
-                  from ₹{showPickupPrice ? pickupPrice(item.fromPrice) : item.fromPrice}
-                </span>
-              )}
             </button>
           ))}
         </div>
@@ -602,13 +521,6 @@ export default function Home() {
 export function WishlistDrawer({ onClose, returnTo }) {
   const { wishlistIds, toggle, has } = useWishlist()
   const IMAGE_FALLBACK = 'https://placehold.co/400x400/e2e8f0/64748b?text=Product'
-  /* pickup regulars: saved products that got cheaper lead the list */
-  const drops = getPriceDrops(wishlistIds)
-  const dropById = new Map(drops.map((d) => [String(d.product.product_id), d]))
-  const listIds = [
-    ...wishlistIds.filter((id) => dropById.has(String(id))),
-    ...wishlistIds.filter((id) => !dropById.has(String(id))),
-  ]
   return (
     <div className="wishlist-drawer-backdrop" onClick={onClose} aria-hidden="true">
       <div className="wishlist-drawer" onClick={(e) => e.stopPropagation()}>
@@ -620,10 +532,9 @@ export function WishlistDrawer({ onClose, returnTo }) {
           {wishlistIds.length === 0 ? (
             <p className="wishlist-drawer-empty">Nothing in your wishlist yet.</p>
           ) : (
-            listIds.map((id) => {
+            wishlistIds.map((id) => {
               const p = getProductById(id)
               if (!p) return null
-              const drop = dropById.get(String(id))
               const fromJson = getHeroImageForProduct(p)
               const heroMedia = p.base_media?.hero_image
               const cardSrc = fromJson || (typeof heroMedia === 'string' ? heroMedia : '')
@@ -635,19 +546,7 @@ export function WishlistDrawer({ onClose, returnTo }) {
                     </div>
                     <div className="wishlist-drawer-item-body">
                       <span className="wishlist-drawer-item-title">{p.title}</span>
-                      {drop ? (
-                        <>
-                          <span className="wishlist-drawer-item-price-row">
-                            <span className="wishlist-drawer-item-price">₹{drop.price}</span>
-                            <span className="wishlist-drawer-item-drop">₹{drop.drop} less</span>
-                          </span>
-                          <span className="wishlist-drawer-item-was">
-                            <s>₹{drop.savedPrice}</s> when you saved it
-                          </span>
-                        </>
-                      ) : (
-                        <span className="wishlist-drawer-item-price">₹{p.price_summary?.price ?? '—'}</span>
-                      )}
+                      <span className="wishlist-drawer-item-price">₹{p.price_summary?.price ?? '—'}</span>
                     </div>
                   </Link>
                   <button type="button" className={`wishlist-drawer-item-remove ${has(id) ? 'selected' : ''}`} aria-label="Remove from wishlist" onClick={() => toggle(id)}><HeartFilledIcon /></button>

@@ -1,5 +1,5 @@
 import { getBuyNowFunctionalLayer, getFunctionalOptionLabel } from './pdpPricing'
-import { getTatForPincode, isRetainedUser } from './testPincode'
+import { getTatForPincode } from './testPincode'
 
 /**
  * Checkout placeholders (Figma-first) — return types, addresses, delivery copy.
@@ -98,13 +98,9 @@ const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Frid
 
 const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
-/** "Monday, 6 Jul" */
-export function formatDeliveryDate(date) {
+function formatDeliveryDate(date) {
   return `${DAY_NAMES[date.getDay()]}, ${date.getDate()} ${MONTH_NAMES[date.getMonth()]}`
 }
-
-/* Pickup regulars on a test pincode: the slowest PDP delivery promise (3–5 days) */
-const RETAINED_ETA_DAYS = 5
 
 /** Stable 5–7 day offset from pin so different addresses differ slightly. */
 function deliveryDaysForPin(pin) {
@@ -124,17 +120,11 @@ function deliveryDaysForPin(pin) {
  */
 export function getDeliveryEtaDateForPin(pin, now = new Date()) {
   /* User-testing pincodes: EDD pinned to 1 Sep 2026 for the post-UT round,
-     so every variant, eyebrow, and calendar tile reads off the same date.
-     Pickup regulars get a live date instead (their parcel-hold dates are live): the slowest
-     delivery promise, so "by" holds. */
+     so every variant, eyebrow, and calendar tile reads off the same date. */
   const tat = getTatForPincode(String(pin ?? ''))
+  if (tat != null) return new Date(2026, 8, 1, 12, 0, 0, 0)
   const eta = new Date(now)
   eta.setHours(12, 0, 0, 0)
-  if (tat != null) {
-    if (!isRetainedUser()) return new Date(2026, 8, 1, 12, 0, 0, 0)
-    eta.setDate(eta.getDate() + RETAINED_ETA_DAYS)
-    return eta
-  }
   eta.setDate(eta.getDate() + deliveryDaysForPin(pin))
   return eta
 }

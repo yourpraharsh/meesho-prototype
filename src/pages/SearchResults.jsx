@@ -1,6 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { getProductById, getProductsForGrid } from '../data/products'
+import { getProductsForGrid } from '../data/products'
 import { useWishlist } from '../context/WishlistContext'
 import { useCart } from '../context/CartContext'
 import CartBadge, { cartAriaLabel } from '../components/cart/CartBadge'
@@ -13,11 +13,7 @@ import { buildMixedFeed } from '../utils/cohortFeed'
 import { getScrollY, scrollRootTo } from '../utils/scrollRoot'
 import { rememberFeedPosition } from '../utils/pickupVariants'
 import { searchProducts } from '../utils/search'
-import { getOrdersForListing, getPlacedOrders } from '../utils/orders'
-import { getHoldArm, getRetainedProfile, getWaitingParcel, isRetainedUser } from '../utils/retained'
-import { feedPriceOf, useFeedPickupPrice } from '../utils/feedPrice'
-import { reachDays, tripEndOffset, tripProducts, weekdayIn } from '../components/order/odp/orderHelpers'
-import { CATEGORY_LABELS, budgetTitle, findHomeCategory } from '../constants/homeCategoryNav'
+import { HOME_SUBCATEGORIES } from '../constants/homeCategoryNav'
 import { WishlistDrawer } from './Home'
 import './Home.css'
 import './SearchResults.css'
@@ -47,58 +43,6 @@ const FilterIcon = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="14" height="14"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
 )
 
-const ratingOf = (p) => Number(p.rating?.value ?? 0)
-const priceOf = (p) => Number(p.price_summary?.price ?? 0)
-
-/** Each product once, first appearance wins. */
-const uniqueProducts = (list) => {
-  const seen = new Set()
-  return list.filter((p) => {
-    const id = String(p.product_id)
-    if (seen.has(id)) return false
-    seen.add(id)
-    return true
-  })
-}
-
-/* the size filter only applies to products that have sizes */
-const fitsSize = (p, size) => {
-  const layer = p.vsku?.layers?.find((l) => l.axis_id === 'size')
-  if (!layer?.options?.length) return true
-  return layer.options.some((o) => String(o.label).toLowerCase() === size.toLowerCase())
-}
-
-/** Pickup regulars: categories they have ordered from, latest first (seeded + this session). */
-function orderedCategoryIds() {
-  const placed = getPlacedOrders().map((o) => getProductById(o.productId)?.categoryId)
-  return [...new Set([...placed, ...getRetainedProfile().orderedCategoryIds].filter(Boolean))]
-}
-
-/**
- * /shelf products: the Home feed's products (then the rest of the catalogue), each once,
- * filtered by max (the UPI price on the card: `shownPrice`, the pickup price when the cards
- * show it), categoryId (comma list ok), minRating and size; `first` moves that product to the
- * front. `pool` replaces the starting list; `exclude` (ids) leaves products out.
- */
-function shelfProducts(allProducts, params, { pool = null, exclude = null, shownPrice = priceOf } = {}) {
-  const max = Number(params.get('max')) || null
-  const categoryIds = (params.get('categoryId') ?? '').split(',').filter(Boolean)
-  const minRating = Number(params.get('minRating')) || null
-  const size = params.get('size')
-  const first = params.get('first')
-  const list = (pool ?? uniqueProducts([...buildMixedFeed(allProducts), ...allProducts])).filter(
-    (p) =>
-      !exclude?.has(String(p.product_id)) &&
-      (max == null || shownPrice(p) <= max) &&
-      (!categoryIds.length || categoryIds.includes(p.categoryId)) &&
-      (minRating == null || ratingOf(p) >= minRating) &&
-      (!size || fitsSize(p, size)),
-  )
-  const firstIndex = first ? list.findIndex((p) => String(p.product_id) === String(first)) : -1
-  if (firstIndex > 0) list.unshift(...list.splice(firstIndex, 1))
-  return list
-}
-
 /**
  * Search results (/search?q=): the Home feed's layout without the tab bar. One row up top —
  * back · the keyword in the search bar · wishlist · cart — the sort / filter row under it,
@@ -107,96 +51,23 @@ function shelfProducts(allProducts, params, { pool = null, exclude = null, shown
  *
  * Category landing page (/category/:id, DCLP — from Home's shop-by-category row): the same
  * products for that category, but it isn't a search, so the top row is back · the category
- * name · wishlist · cart, with no search bar and no sort / filter pills. Pickup regulars
- * opening a "New for you" category (?first=1) see its popular first picks: best rated, then
- * lowest price.
- *
- * Shelf (/shelf?max=&title=&sub=&categoryId=&minRating=&size=&first=&from=, links from
- * shelfUrl() in utils/retained.js): the category page's layout with the title and a sub-line.
- * A pickup regular's budget shelf (from=budget) shows the categories they order from first,
- * one section each, then everything else.
+ * name · wishlist · cart, with no search bar and no sort / filter pills.
  */
-export default function SearchResults({ shelf = false }) {
+export default function SearchResults() {
   const location = useLocation()
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const { categoryId } = useParams()
   const category = categoryId
-    ? findHomeCategory(categoryId) ?? { label: categoryId, searchTerm: categoryId }
+    ? HOME_SUBCATEGORIES.find((c) => c.id === categoryId) ?? { label: categoryId, searchTerm: categoryId }
     : null
-  const query = shelf ? '' : category?.searchTerm ?? params.get('q') ?? ''
+  const query = category?.searchTerm ?? params.get('q') ?? ''
   const returnTo = location.pathname + location.search
-  const retained = isRetainedUser()
-  const firstPicks = Boolean(category) && params.get('first') === '1' && retained
 
   const allProducts = getProductsForGrid()
-  const searched = useMemo(
-    () => (shelf ? null : searchProducts(allProducts, query, buildMixedFeed(allProducts))),
-    [allProducts, query, shelf],
-  )
-  const matches = useMemo(() => {
-    const list = searched?.matches ?? []
-    /* popular first picks: best rated first, the lower price on a tie */
-    if (!firstPicks) return list
-    return [...list].sort((a, b) => ratingOf(b) - ratingOf(a) || priceOf(a) - priceOf(b))
-  }, [searched, firstPicks])
-  const others = searched?.others ?? []
-
-  /* the shelf: one grid, or (a pickup regular's budget shelf) one section per category they
-     order from, then the rest */
-  const shelfMax = Number(params.get('max')) || null
-  const shelfTitle = params.get('title') || (shelfMax ? budgetTitle(shelfMax) : 'Shop more')
-  const shelfSub = params.get('sub')
-  /* a pickup regular's trip shelf (from=trip, the order page's SEE ALL) is the strip's list:
-     never ordered before, the ones that reach before the parcel leaves first */
-  const shelfFrom = shelf && retained ? params.get('from') : null
-  const tripEnd = useMemo(
-    () => (shelfFrom === 'trip' ? tripEndOffset(getWaitingParcel(), getHoldArm()) : null),
-    [shelfFrom],
-  )
-  /* a budget shelf ("₹299 & below") filters on the price its cards show: the pickup price in
-     feedPrice drop / switch ON, so a ₹305 product shown at ₹295 is in */
-  const { showPickupPrice } = useFeedPickupPrice()
-  const shelfSections = useMemo(() => {
-    if (!shelf) return []
-    const list = shelfProducts(allProducts, params, {
-      shownPrice: (p) => Number(feedPriceOf(p, showPickupPrice) ?? 0),
-      pool: tripEnd != null ? tripProducts(tripEnd, Infinity) : null,
-      /* "Still need a kurti?" leaves out the one just returned */
-      exclude:
-        shelfFrom === 'refund'
-          ? new Set(getOrdersForListing().filter((o) => o.refunded).map((o) => String(o.productId)))
-          : null,
-    })
-    if (shelfFrom !== 'budget') return [{ key: 'all', products: list, offset: 0 }]
-    const sections = orderedCategoryIds().map((id) => ({
-      key: id,
-      label: CATEGORY_LABELS[id] ?? id,
-      products: list.filter((p) => p.categoryId === id),
-    }))
-    const grouped = new Set(sections.map((s) => s.key))
-    sections.push({ key: 'rest', label: 'Something new', products: list.filter((p) => !grouped.has(p.categoryId)) })
-    /* the two co-ord categories share one name: merge sections that read the same */
-    const merged = []
-    for (const section of sections) {
-      const same = merged.find((m) => m.label === section.label)
-      if (same) same.products = [...same.products, ...section.products]
-      else merged.push({ ...section })
-    }
-    /* each section's place in the shelf, for the cards' feed position */
-    let offset = 0
-    return merged
-      .filter((section) => section.products.length > 0)
-      .map((section) => {
-        const placed = { ...section, offset }
-        offset += section.products.length
-        return placed
-      })
-  }, [shelf, allProducts, params, shelfFrom, tripEnd, showPickupPrice])
-  const shelfEmpty = shelf && shelfSections.every((section) => section.products.length === 0)
-  const shelfFallback = useMemo(
-    () => (shelfEmpty ? uniqueProducts(buildMixedFeed(allProducts)) : []),
-    [shelfEmpty, allProducts],
+  const { matches, others } = useMemo(
+    () => searchProducts(allProducts, query, buildMixedFeed(allProducts)),
+    [allProducts, query],
   )
 
   const [uiLayout] = useUiLayout()
@@ -216,14 +87,13 @@ export default function SearchResults({ shelf = false }) {
   const sheetRef = useRef(null)
 
   /* Back opens Home, which puts its feed back where the search started (as the PDP's Back
-     does) — never a history step that could leave the app after a cold-opened link. A shelf
-     goes back to the page that linked it when that page passed state.returnTo. */
-  const goBack = () => navigate((shelf && location.state?.returnTo) || '/')
+     does) — never a history step that could leave the app after a cold-opened link */
+  const goBack = () => navigate('/')
   const goToCart = () => navigate('/cart', { state: { returnTo } })
   const runSearch = (term) => navigate(`/search?q=${encodeURIComponent(term)}`, { replace: true })
 
-  /* a new query (or page) starts at the top, so its real matches are in view; coming back
-     from a product of this page puts the list back where it was */
+  /* a new query starts at the top, so its real matches are in view; coming back from a
+     product of this search puts the list back where it was */
   useLayoutEffect(() => {
     let saved = null
     try {
@@ -232,12 +102,12 @@ export default function SearchResults({ shelf = false }) {
       saved = null
     }
     sessionStorage.removeItem(SRP_SCROLL_KEY)
-    const y = saved?.q === returnTo ? saved.y : 0
+    const y = saved?.q === query ? saved.y : 0
     scrollRootTo(y) /* before paint: no frame at Home's (or the last query's) depth */
     if (y) requestAnimationFrame(() => scrollRootTo(y)) /* again once images have sized */
-  }, [returnTo])
+  }, [query])
   const openProduct = (product, index) => {
-    sessionStorage.setItem(SRP_SCROLL_KEY, JSON.stringify({ q: returnTo, y: getScrollY() }))
+    sessionStorage.setItem(SRP_SCROLL_KEY, JSON.stringify({ q: query, y: getScrollY() }))
     rememberFeedPosition(product.product_id, index)
   }
 
@@ -255,28 +125,15 @@ export default function SearchResults({ shelf = false }) {
     isWishlisted: has,
     onWishlistToggle: toggle,
   }
-  /* the trip shelf's cards say when each reaches the store, as the order page's strip */
-  const tripNote =
-    tripEnd != null
-      ? (product) => {
-          const days = reachDays(product)
-          return { text: `Reaches by ${weekdayIn(days)}`, ok: days <= tripEnd }
-        }
-      : undefined
 
   return (
-    <div className={`srp${category || shelf ? ' srp--clp' : ''}${shelf ? ' srp--shelf' : ''}`}>
+    <div className={`srp${category ? ' srp--clp' : ''}`}>
       <div className="srp-top">
         <header className="srp-header">
           <button type="button" className="srp-back" aria-label="Back" onClick={goBack}>
             <BackIcon />
           </button>
-          {shelf ? (
-            <div className="srp-titles">
-              <h1 className="srp-title">{shelfTitle}</h1>
-              {shelfSub && <p className="srp-sub">{shelfSub}</p>}
-            </div>
-          ) : category ? (
+          {category ? (
             <h1 className="srp-title">{category.label}</h1>
           ) : (
             <button type="button" className="home-search srp-search" aria-label={`Search: ${query}`} onClick={() => sheetRef.current?.open(query)}>
@@ -292,7 +149,7 @@ export default function SearchResults({ shelf = false }) {
             </button>
           </div>
         </header>
-        {!category && !shelf && (
+        {!category && (
         <div className="home-toolbar srp-toolbar">
           <button type="button" className="home-toolbar-btn">
             <SortIcon /> <span>Sort</span>
@@ -310,36 +167,6 @@ export default function SearchResults({ shelf = false }) {
         )}
       </div>
 
-      {shelf &&
-        shelfSections.map((section, i) => (
-          <section key={section.key} className="srp-section">
-            {section.label && (
-              <h2 className={`srp-more${i === 0 ? ' srp-more--first' : ''}`}>
-                {section.label} · {shelfTitle}
-              </h2>
-            )}
-            <ProductCardGrid
-              {...gridProps}
-              products={section.products}
-              noteFor={tripNote}
-              onNavigate={(product, index) => openProduct(product, section.offset + index)}
-            />
-          </section>
-        ))}
-      {shelfEmpty && (
-        <>
-          <p className="srp-empty">Nothing on this shelf right now.</p>
-          <h2 className="srp-more">More products you may like</h2>
-          <ProductCardGrid {...gridProps} products={shelfFallback} onNavigate={openProduct} />
-        </>
-      )}
-
-      {firstPicks && matches.length > 0 && (
-        <h2 className="srp-more srp-more--first">
-          Popular first picks
-          <span className="srp-more-sub">Best rated, lowest price first</span>
-        </h2>
-      )}
       {matches.length > 0 && (
         <ProductCardGrid
           {...gridProps}
@@ -358,7 +185,7 @@ export default function SearchResults({ shelf = false }) {
         </>
       )}
 
-      {!category && !shelf && <SearchSheet ref={sheetRef} onSubmit={runSearch} />}
+      {!category && <SearchSheet ref={sheetRef} onSubmit={runSearch} />}
       {wishlistOpen && <WishlistDrawer returnTo={returnTo} onClose={() => setWishlistOpen(false)} />}
     </div>
   )

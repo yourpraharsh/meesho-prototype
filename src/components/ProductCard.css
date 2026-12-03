@@ -1216,32 +1216,6 @@
   font-weight: 700;
 }
 
-/* Pickup regulars, ?feedPrice=offer: the COD line's slot carries the pickup + UPI price as an
-   offer (the card's green discount tone). Same 16px line, so the card keeps its height. */
-.product-card-sot-cod--pickup {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  color: #0f926a;
-}
-
-/* a line under the card (Pickup regulars' trip shelf: "Reaches by Sun"), as the order page's strip */
-.product-card-note {
-  display: block;
-  padding: 4px 0 0;
-  font: 500 12px/16px var(--font-mier);
-  color: var(--grey-t2);
-}
-
-/* the non-tile cards: the body's own inset */
-.product-card-link > .product-card-note {
-  padding: 2px 8px 8px;
-}
-
-.product-card-note--ok {
-  font-weight: 600;
-  color: var(--green-base);
-}
-
 /* badges straddle the image's bottom edge: the fill sits 8px over and 8px under it, and the
    2px white ring (an OUTSIDE stroke in the SoT) adds 2px on every side */
 .product-card-sot-badges {

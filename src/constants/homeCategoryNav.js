@@ -99,34 +99,3 @@ export const HOME_SUBCATEGORIES = [
   { id: 'coords', label: 'Co-ord Sets', categoryId: 'lod_top_bottom_sets', searchTerm: 'co ord' },
   { id: 'shoes', label: "Men's Shoes", categoryId: 'mens_shoes', searchTerm: 'shoe' },
 ]
-
-/** Pickup regulars only: catalogue categories outside the Home row, offered as "New for you". */
-export const DISCOVERY_CATEGORIES = [
-  { id: 'shirts', label: "Men's Shirts", categoryId: 'mens_shirts', searchTerm: 'shirt' },
-  { id: 'kurtis', label: 'Kurtis', categoryId: 'women_kurti', searchTerm: 'kurti' },
-]
-
-/** A Home category (row or discovery) by its route id, for the category landing page. */
-export const findHomeCategory = (id) =>
-  [...HOME_SUBCATEGORIES, ...DISCOVERY_CATEGORIES].find((c) => c.id === id) ?? null
-
-/** Shelf section names per catalogue category (both cooker categories are one). */
-export const CATEGORY_LABELS = {
-  women_saree: 'Sarees',
-  home_bedsheets: 'Bedsheets',
-  kitchen_water_bottle: 'Water Bottles',
-  kitchen_cooker: 'Pressure Cookers',
-  kitchen_cooker_volume: 'Pressure Cookers',
-  beauty_lipstick: 'Lipsticks',
-  baby_diaper: 'Baby Diapers',
-  lod_top_bottom_sets: 'Co-ord Sets',
-  women_top_bottom_sets: 'Co-ord Sets',
-  /* the catalogue's mens_shoes holds women's and kids' footwear too */
-  mens_shoes: 'Footwear',
-  mens_shirts: "Men's Shirts",
-  women_kurti: 'Kurtis',
-}
-
-/** Pickup regulars' budget tiles (₹ caps on the UPI price). Each has stock: 61 / 336 / 448. */
-export const BUDGET_BANDS = [299, 499, 799]
-export const budgetTitle = (max) => `₹${max} & below`

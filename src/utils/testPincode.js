@@ -47,9 +47,9 @@ export function clearSelectedTestCohort() {
   }
 }
 
-/** 'open' | 'closed' — cart review pickup card. Always open now; ?card=closed is a hidden demo
- *  of Variant 2 (kept for the session under its own key, so old gate picks don't stick). */
-const CARD_KEY = 'meesho-demo-card'
+/** 'open' | 'closed' — cart review pickup card variant, asked in the gate after the cohort
+ *  (moderator's pick per participant). ?card=open|closed pre-selects it and skips the step. */
+const CARD_KEY = 'meesho-test-card'
 
 export function getSelectedCardVariant() {
   try {
@@ -65,6 +65,14 @@ export function getSelectedCardVariant() {
   }
 }
 
+export function setSelectedCardVariant(card) {
+  try {
+    window.sessionStorage.setItem(CARD_KEY, card)
+  } catch {
+    /* gate will re-ask */
+  }
+}
+
 export function clearSelectedCardVariant() {
   try {
     window.sessionStorage.removeItem(CARD_KEY)
@@ -73,46 +81,7 @@ export function clearSelectedCardVariant() {
   }
 }
 
-/** 'new' | 'retained' — shopper type, asked in the gate after the cohort (non-COD only).
- *  ?user=new|retained pre-selects it and skips the step. */
-const USER_TYPE_KEY = 'meesho-test-user'
-
-export function getSelectedUserType() {
-  try {
-    const urlUser = new URLSearchParams(window.location.search).get('user')
-    if (urlUser === 'new' || urlUser === 'retained') {
-      window.sessionStorage.setItem(USER_TYPE_KEY, urlUser)
-      return urlUser
-    }
-    const stored = window.sessionStorage.getItem(USER_TYPE_KEY)
-    return stored === 'new' || stored === 'retained' ? stored : null
-  } catch {
-    return null
-  }
-}
-
-export function setSelectedUserType(type) {
-  try {
-    window.sessionStorage.setItem(USER_TYPE_KEY, type)
-  } catch {
-    /* gate will re-ask */
-  }
-}
-
-export function clearSelectedUserType() {
-  try {
-    window.sessionStorage.removeItem(USER_TYPE_KEY)
-  } catch {
-    /* noop */
-  }
-}
-
-/** Pickup regular: shopper type 'retained' and not a COD tester (COD testers are always new). */
-export function isRetainedUser() {
-  return getSelectedUserType() === 'retained' && getSelectedTestCohort() !== 'cod'
-}
-
-/** Re-launch the gate flow (pincode → cohort → shopper type) from anywhere in the app. */
+/** Re-launch the gate flow (pincode → cohort → pickup card) from anywhere in the app. */
 export const OPEN_GATE_EVENT = 'meesho-open-gate'
 
 /** First-time-experience budgets (e.g. the review-page spotlight's 3 runs). */

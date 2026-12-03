@@ -118,13 +118,3 @@
   text-transform: uppercase;
   color: var(--grey-t2);
 }
-
-/* Step 3 (shopper type): the My Orders line icon in the steps' magenta, sized like their icons */
-.pincode-gate-icon-img {
-  display: block;
-  width: 22px;
-  height: 21px;
-  background: var(--jamun-base);
-  -webkit-mask: var(--icon) center / contain no-repeat;
-  mask: var(--icon) center / contain no-repeat;
-}

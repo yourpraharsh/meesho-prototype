@@ -32,7 +32,6 @@ import { KeepRatePillIcon } from './KeepRatePillIcon'
 import { MTrustedBadgeIcon } from './MTrustedBadgeIcon'
 import { getDeliveryPromiseForPdp } from '../utils/deliveryPromise'
 import { deriveCodPayable } from '../utils/pdpFlavour'
-import { pickupMrpOf, pickupPriceOf, useFeedPickupPrice, withPickupPrice } from '../utils/feedPrice'
 import sotMallIcon from '../assets/plp-sot/mall-icon.svg'
 import sotTimerIcon from '../assets/plp-sot/timer-icon.svg'
 import './ProductCard.css'
@@ -357,10 +356,8 @@ const HIDDEN_CARD_TAGS = new Set([
   'less_returned', /* "98% keep it" */
 ])
 
-/** PLP price block — row 1: floor + primary tag; row 2: deal timer.
- *  feedPrice (Pickup regulars): showPickupPrice re-prices the card at the pickup price;
- *  showPickupOffer puts the pickup + UPI price in the COD line's place. */
-function OptimizedTileContent({ flavour, productId, globalIndex, feedPrice }) {
+/** PLP price block — row 1: floor + primary tag; row 2: deal timer. */
+function OptimizedTileContent({ flavour, productId, globalIndex }) {
   /* product cards no longer show the "New" chip or any pink selection pill
      ("Best of 2026", "Top in Bengaluru", "#N in <category>", trend labels) */
   const chips = buildComprehensionChips(flavour).filter((chip) => chip.type !== 'new' && chip.type !== 'selection')
@@ -368,18 +365,9 @@ function OptimizedTileContent({ flavour, productId, globalIndex, feedPrice }) {
   const legacyTitle = getLegacyTitleDisplay(flavour)
   const showComprehension = shouldShowComprehensionBlock(flavour)
   const hasUpi = flavour.primaryPriceTag === 'upi'
-  const showPickupPrice = Boolean(feedPrice?.showPickupPrice)
-  const showPickupOffer = Boolean(feedPrice?.showPickupOffer)
-  const price = showPickupPrice ? pickupPriceOf(flavour.price) : flavour.price
-  /* a pickup price re-derives % off from the MRP (discountPct null), and only from an MRP that
-     was above today's price: one at or below it stays hidden, as without the pickup price */
-  const mrp = showPickupPrice ? pickupMrpOf(flavour.mrp, flavour.price) : flavour.mrp
-  const { showMrp, showPctOff, discountPct } = getOptimizedPriceFloor(
-    showPickupPrice ? { ...flavour, price, mrp, discountPct: null } : flavour,
-  )
-  const saleAmountOff =
-    showPickupPrice && mrp != null ? Math.max(mrp - price, 0) : flavour.saleAmountOff
-  const upiAmountOff = hasUpi && saleAmountOff != null ? Math.round(saleAmountOff) : null
+  const { showMrp, showPctOff, discountPct } = getOptimizedPriceFloor(flavour)
+  const upiAmountOff =
+    hasUpi && flavour.saleAmountOff != null ? Math.round(flavour.saleAmountOff) : null
 
   /* Design SoT card: one title line — the brand in bold, then what the product is
      (Mall moved onto the image as a badge; Ad stays as a small label) */
@@ -388,9 +376,7 @@ function OptimizedTileContent({ flavour, productId, globalIndex, feedPrice }) {
     [chips.find((c) => c.type === 'sscat')?.label, chips.find((c) => c.type === 'pack')?.label]
       .filter(Boolean)
       .join(' · ') || (brandLabel ? '' : legacyTitle ?? '')
-  /* COD keeps today's gap over the online price; the pickup saving comes off it too */
-  const codBase = deriveCodPayable(flavour.price)
-  const codPayable = codBase != null ? codBase - (flavour.price - price) : null
+  const codPayable = deriveCodPayable(flavour.price)
   void comprehensionRows
   void showComprehension
 
@@ -410,8 +396,8 @@ function OptimizedTileContent({ flavour, productId, globalIndex, feedPrice }) {
           {/* SoT: every card's price sits on the UPI strip (the shown price is the online
               price; "₹X with COD" follows underneath) */}
           <div className="product-card-price-floor product-card-price-floor--has-offer product-card-price-floor--upi">
-            <span className="product-card-price-final">₹{price}</span>
-            {showMrp && <span className="product-card-price-mrp">₹{mrp}</span>}
+            <span className="product-card-price-final">₹{flavour.price}</span>
+            {showMrp && <span className="product-card-price-mrp">₹{flavour.mrp}</span>}
             {showPctOff && (
               <span className="product-card-price-discount">{discountPct}% off</span>
             )}
@@ -421,16 +407,10 @@ function OptimizedTileContent({ flavour, productId, globalIndex, feedPrice }) {
             <span className="product-card-price-tag product-card-price-tag--upi">UPI</span>
           </div>
         </div>
-        {showPickupOffer ? (
-          <p className="product-card-sot-cod product-card-sot-cod--pickup">
-            <strong>₹{pickupPriceOf(flavour.price)}</strong> with Store pickup + UPI
+        {codPayable != null && (
+          <p className="product-card-sot-cod">
+            <strong>₹{codPayable}</strong> with COD
           </p>
-        ) : (
-          codPayable != null && (
-            <p className="product-card-sot-cod">
-              <strong>₹{codPayable}</strong> with COD
-            </p>
-          )
         )}
       </div>
 
@@ -711,13 +691,10 @@ export default function ProductCard({
   isWishlisted,
   onWishlistToggle,
   flavourOptions: flavourOptionsProp,
-  /* { text, ok } — a line under the card (the trip shelf's "Reaches by Sun") */
-  note = null,
 }) {
   const { variantId } = usePlpCardVariant()
   const { flavourOptions: cohortFlavourOptions } = useCohort()
   const flavourOptions = flavourOptionsProp ?? cohortFlavourOptions
-  const feedPrice = useFeedPickupPrice()
   const optimized = isOptimizedVariant(variantId)
   const simplify = isSimplifyCardVariant(variantId)
   const fromJson = getHeroImageForProduct(p)
@@ -725,9 +702,7 @@ export default function ProductCard({
   const cardSrc = fromJson || (typeof heroMedia === 'string' ? heroMedia : '')
   const imageWrapClass = getPlpImageWrapClassName(columnIndex, column, globalIndex, variantId)
   const staggerStyle = getPlpStaggerDepthStyle(columnIndex, column, globalIndex, variantId)
-  /* display-only copy at the pickup price; navigation and the wishlist keep the real product */
-  const shown = feedPrice.showPickupPrice ? withPickupPrice(p) : p
-  const price = shown.price_summary?.price
+  const price = p.price_summary?.price
   const showTimer = showDealTimer(variantId, globalIndex)
   const showTileBody = isTileBodyVariant(variantId)
   const showFloorBody = isFloorBodyVariant(variantId)
@@ -736,9 +711,6 @@ export default function ProductCard({
   const pdpNavState = { returnTo, plpIndex: globalIndex }
   /* the grid learns which card (and feed position) was opened */
   const handleNavigate = () => onNavigate?.(p, globalIndex)
-  const noteLine = note?.text ? (
-    <span className={`product-card-note${note.ok ? ' product-card-note--ok' : ''}`}>{note.text}</span>
-  ) : null
 
   if (optimized && flavour) {
     return (
@@ -785,13 +757,7 @@ export default function ProductCard({
             className="product-card-tile-link"
             onClick={handleNavigate}
           >
-            <OptimizedTileContent
-              flavour={flavour}
-              productId={p.product_id}
-              globalIndex={globalIndex}
-              feedPrice={feedPrice}
-            />
-            {noteLine}
+            <OptimizedTileContent flavour={flavour} productId={p.product_id} globalIndex={globalIndex} />
           </Link>
         </div>
       </article>
@@ -822,13 +788,12 @@ export default function ProductCard({
         />
 
         {showTileBody && (
-          <SimplifyCardBody product={shown} globalIndex={globalIndex} variantId={variantId} />
+          <SimplifyCardBody product={p} globalIndex={globalIndex} variantId={variantId} />
         )}
 
-        {showFloorBody && <FloorBodyRow product={shown} globalIndex={globalIndex} />}
+        {showFloorBody && <FloorBodyRow product={p} globalIndex={globalIndex} />}
 
-        {!simplify && <LegacyCardBody p={shown} globalIndex={globalIndex} />}
-        {noteLine}
+        {!simplify && <LegacyCardBody p={p} globalIndex={globalIndex} />}
       </Link>
     </div>
   )

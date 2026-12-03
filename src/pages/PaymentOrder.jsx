@@ -16,20 +16,11 @@ import {
   getOrderOfferLabel,
   getPaymentCtaLabel,
   getUnifiedCheckoutCtaLabel,
-  isExtendedPaymentSelection,
 } from '../utils/paymentMethods'
 import { goToOrderSuccess } from '../utils/orderSuccess'
 import { recordPlacedOrder } from '../utils/orders'
-import {
-  getHoldArm,
-  getRetainedProfile,
-  getWaitingParcel,
-  holdForNewOrder,
-  isRetainedUser,
-  rememberCheckout,
-} from '../utils/retained'
 import { getHeroImageForProduct } from '../data/categoryProductImages'
-import { applyDeliveryType, DELIVERY_TYPE, getPickupSavings, getPickupStores } from '../utils/deliveryTypes'
+import { applyDeliveryType, DELIVERY_TYPE, getPickupStores } from '../utils/deliveryTypes'
 import { CodSwitchConfirmSheet } from '../components/review/CodSwitchSheet'
 import { getDefaultPaymentMethod, getUserPaymentCohort } from '../utils/userPaymentProfile'
 import { REVIEW_VARIANT } from '../constants/reviewVariants'
@@ -43,8 +34,6 @@ import '../components/review/CheckoutAddressSection.css'
 
 /** Cart flow stepper (cart Figma 1:834): Cart · Review · Payment, Payment current. */
 const CART_STEPS = ['Cart', 'Review', 'Payment']
-/* the cart's two-step path (state.twoStep: retained pickup skips the review) */
-const CART_TWO_STEPS = ['Cart', 'Payment']
 
 /**
  * Payment step — step 2/2 for V1/V2/V3 prepaid (Figma 1766:17467) or V4 legacy default layout.
@@ -145,21 +134,12 @@ export default function PaymentOrder({ cart = false }) {
     [paymentOptions],
   )
 
-  /* Retained (Pickup regular) on the step-2 layout: their last UPI app is ticked on entry,
-     whatever the delivery type, so the pay button is never greyed out. */
-  const lastUpi = useMemo(
-    () => (useStep2PaymentLayout && isRetainedUser() ? getRetainedProfile().lastUpi : null),
-    [useStep2PaymentLayout],
-  )
-  const lastUpiId = lastUpi?.id ?? null
-
   /* Home-delivery entries start with no method selected — the user must choose. */
   const entryIsHomeDelivery =
     (location.state?.deliveryTypeId ?? null) === DELIVERY_TYPE.HOME
   const [paymentMethodId, setPaymentMethodId] = useState(
     () =>
       location.state?.paymentMethodId ??
-      lastUpiId ??
       (entryIsHomeDelivery ? null : getDefaultPaymentMethod(paymentCohort)),
   )
   const [showCodSwitch, setShowCodSwitch] = useState(false)
@@ -171,14 +151,7 @@ export default function PaymentOrder({ cart = false }) {
   const offerLabel = order ? getOrderOfferLabel(getEffectiveOrder(paymentMethodId)) : null
 
   /** Cash needs home delivery — COD after pickup selection asks for re-confirmation first. */
-  const handleSelectPaymentMethod = (rawMethodId) => {
-    /* retained: tapping the Pay Online card keeps an app ticked (no greyed-out button) */
-    const methodId =
-      lastUpiId && rawMethodId === 'pay_online'
-        ? isExtendedPaymentSelection(paymentMethodId, extendedRows)
-          ? paymentMethodId
-          : lastUpiId
-        : rawMethodId
+  const handleSelectPaymentMethod = (methodId) => {
     if (methodId === 'cod' && isPickup && paymentMethodId !== 'cod') {
       setShowCodSwitch(true)
       return
@@ -188,9 +161,9 @@ export default function PaymentOrder({ cart = false }) {
 
   useEffect(() => {
     if (location.state?.paymentMethodId) return
-    if (!lastUpiId && entryIsHomeDelivery) return
-    setPaymentMethodId(lastUpiId ?? getDefaultPaymentMethod(paymentCohort))
-  }, [paymentCohort, location.state?.paymentMethodId, entryIsHomeDelivery, lastUpiId])
+    if (entryIsHomeDelivery) return
+    setPaymentMethodId(getDefaultPaymentMethod(paymentCohort))
+  }, [paymentCohort, location.state?.paymentMethodId, entryIsHomeDelivery])
 
   const {
     address,
@@ -245,10 +218,6 @@ export default function PaymentOrder({ cart = false }) {
         navigate(-1)
         return
       }
-      if (location.state?.twoStep) {
-        navigate(`/cart${location.search}`, { replace: true })
-        return
-      }
       navigate(`/cart/review${location.search}`, {
         replace: true,
         state: { cohort: location.state?.cohort, paymentMethodId, deliveryTypeId, storeId, settled: true },
@@ -262,8 +231,6 @@ export default function PaymentOrder({ cart = false }) {
         cohort,
         paymentMethodId,
         deliveryTypeId,
-        /* the review reopens on the store chosen there */
-        ...(storeId ? { storeId } : {}),
       },
     })
   }
@@ -274,30 +241,14 @@ export default function PaymentOrder({ cart = false }) {
     : true
   const needsPayOnlineInstrument = useStep2PaymentLayout && paymentMethodId === 'pay_online'
   const qrSeed = cart ? `cart-${order.orderTotal}` : `${product.product_id ?? product.id}-${order.orderTotal}`
-  const selectedPayable = getPayableForSelection(paymentOptions, paymentMethodId)
-  /* retained paying with an app or card: one "Pay ₹X with <app>" button; COD / Pay Later keep the bar */
-  const quickPayRow = lastUpiId
-    ? [...extendedRows.lastUsed, ...extendedRows.upiApps, ...extendedRows.cards].find(
-        (row) => row.id === paymentMethodId,
-      ) ?? null
-    : null
 
   /**
    * Cart: one My Orders entry per line (OLP / ODP show one product per order). The payable
    * and savings split by each line's share of the cart total, the last line taking the
-   * remainder; method, delivery type, ETA (and the pickup store) are shared. A Pickup regular's
-   * pickup saving is per unit, so on pickup each line's share is its total less its own units'
-   * saving (a qty-2 line pays ₹20 less, not a slice of the cart's saving).
-   * Returns the first line's id.
+   * remainder; method, delivery type, ETA (and the pickup store) are shared.
    */
   const recordCartOrders = ({ payable, saved }) => {
-    const { lines } = baseOrder
-    const perUnitPickup = isPickup && paymentMethodId !== 'cod' && isRetainedUser()
-    const shareBase = (line) =>
-      perUnitPickup
-        ? Math.max(0, line.order.orderTotal - getPickupSavings({ orderTotal: line.order.orderTotal, qty: line.qty }))
-        : line.order.orderTotal
-    const orderTotal = lines.reduce((sum, line) => sum + shareBase(line), 0)
+    const { lines, orderTotal } = baseOrder
     const placedAt = Date.now()
     const cartOrderId = `ord-${placedAt}`
     const store = isPickup ? getPickupStores().find((s) => s.id === storeId) : null
@@ -305,7 +256,7 @@ export default function PaymentOrder({ cart = false }) {
     let savedLeft = saved
     const entries = lines.map((line, i) => {
       const isLast = i === lines.length - 1
-      const share = orderTotal > 0 ? shareBase(line) / orderTotal : 1 / lines.length
+      const share = orderTotal > 0 ? line.order.orderTotal / orderTotal : 1 / lines.length
       const linePayable = isLast ? payableLeft : Math.min(payableLeft, Math.round(payable * share))
       const lineSaved = isLast ? savedLeft : Math.min(savedLeft, Math.round(saved * share))
       payableLeft -= linePayable
@@ -330,18 +281,7 @@ export default function PaymentOrder({ cart = false }) {
       }
     })
     /* each record goes to the top of the list: record backwards so My Orders reads in cart order */
-    const firstId = entries[0]?.id ?? null
     entries.reverse().forEach((entry) => recordPlacedOrder(entry))
-    return firstId
-  }
-
-  /* retained: the next checkout starts on these choices; arm A holds a parcel waiting at the
-     same store until this order arrives */
-  const afterRetainedOrder = (newOrderId) => {
-    if (!isRetainedUser()) return
-    const placedTypeId = deliveryTypeId ?? DELIVERY_TYPE.HOME
-    rememberCheckout({ deliveryTypeId: placedTypeId, storeId: isPickup ? storeId : null, paymentMethodId })
-    if (isPickup && getHoldArm() === 'a' && getWaitingParcel(storeId)) holdForNewOrder(newOrderId)
   }
 
   const handlePlaceOrder = async () => {
@@ -355,13 +295,10 @@ export default function PaymentOrder({ cart = false }) {
     /* OLP / ODP (My Orders) list what was placed in this session */
     const payable = getPayableForSelection(paymentOptions, paymentMethodId)
     const saved = (successOrder.totalDiscount ?? 0) + Math.max(0, paymentOptions.cod.payable - payable)
-    let newOrderId
     if (cart) {
-      newOrderId = recordCartOrders({ payable, saved })
+      recordCartOrders({ payable, saved })
     } else {
-      /* a pickup store passed in (retained Quick Buy) rides on the order, as on cart orders */
-      const store = isPickup && storeId ? getPickupStores().find((s) => s.id === storeId) : null
-      newOrderId = recordPlacedOrder({
+      recordPlacedOrder({
         productId: String(product.product_id ?? product.id),
         title: product.title,
         image: getHeroImageForProduct(product) || product?.hero_image_url || '',
@@ -373,10 +310,8 @@ export default function PaymentOrder({ cart = false }) {
         paymentMethodId,
         deliveryTypeId: deliveryTypeId ?? DELIVERY_TYPE.HOME,
         etaLabel: deliveryEta,
-        ...(store ? { storeId: store.id, storeName: store.name } : {}),
-      }).id
+      })
     }
-    afterRetainedOrder(newOrderId)
     const placed = await goToOrderSuccess(navigate, { paymentMethodId, paymentOptions, order: successOrder })
     /* the cart is bought: empty it (after the success navigation, so this page never redirects) */
     if (cart && placed) {
@@ -402,53 +337,40 @@ export default function PaymentOrder({ cart = false }) {
         onChangeAddress={() => setShowPicker(true)}
         onBack={handleBack}
         qrSeed={qrSeed}
-        steps={cart ? (location.state?.twoStep ? CART_TWO_STEPS : CART_STEPS) : undefined}
+        steps={cart ? CART_STEPS : undefined}
         showSteps={cart}
-        lastUsedUpi={lastUpi}
-        footer={({ showAllMethods }) =>
-          quickPayRow ? (
-            <div className="pays-quickpay">
+        footer={
+          <>
+            {(needsPayOnlineInstrument || !paymentMethodId) && (
+              <p className="payment-page-footer-nudge" role="status">
+                Select a payment method to place order
+              </p>
+            )}
+            {/* Figma 167:26493 — Action bar / Info + 1 CTA */}
+            <div className="pays-actionbar">
+              <div className="pays-actionbar-info">
+                <span className="pays-actionbar-total">
+                  ₹{getPayableForSelection(paymentOptions, paymentMethodId)}
+                </span>
+                <button
+                  type="button"
+                  className="pays-actionbar-link"
+                  onClick={() =>
+                    document
+                      .getElementById('pays-price-details')
+                      ?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+                  }
+                >
+                  View Price Details
+                </button>
+              </div>
               <ReviewConfirmButton
-                label={`Pay ₹${selectedPayable} with ${quickPayRow.label}`}
+                label={ctaLabel}
+                disabled={!canPlaceOrder}
                 onClick={handlePlaceOrder}
               />
-              <button type="button" className="pays-actionbar-link pays-quickpay-change" onClick={showAllMethods}>
-                Change payment method
-              </button>
             </div>
-          ) : (
-            <>
-              {(needsPayOnlineInstrument || !paymentMethodId) && (
-                <p className="payment-page-footer-nudge" role="status">
-                  Select a payment method to place order
-                </p>
-              )}
-              {/* Figma 167:26493 — Action bar / Info + 1 CTA */}
-              <div className="pays-actionbar">
-                <div className="pays-actionbar-info">
-                  <span className="pays-actionbar-total">
-                    ₹{selectedPayable}
-                  </span>
-                  <button
-                    type="button"
-                    className="pays-actionbar-link"
-                    onClick={() =>
-                      document
-                        .getElementById('pays-price-details')
-                        ?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-                    }
-                  >
-                    View Price Details
-                  </button>
-                </div>
-                <ReviewConfirmButton
-                  label={ctaLabel}
-                  disabled={!canPlaceOrder}
-                  onClick={handlePlaceOrder}
-                />
-              </div>
-            </>
-          )
+          </>
         }
       />
       {showPicker && (

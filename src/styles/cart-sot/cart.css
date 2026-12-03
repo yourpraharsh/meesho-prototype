@@ -274,16 +274,6 @@ body.ui-ios .cart-page .cart-body {
   margin-top: 6px;
 }
 
-/* retained two-step cart: "Pickup at <store>" in the same strip, centred on one or two lines */
-.cart-page .cart-pickup {
-  align-items: center;
-}
-
-.cart-page .cart-pickup .cart-address-icon,
-.cart-page .cart-pickup .cart-address-change {
-  margin-top: 0;
-}
-
 /* ---------- Item cards (1:1301) ---------- */
 .cart-page .cart-items {
   display: flex;

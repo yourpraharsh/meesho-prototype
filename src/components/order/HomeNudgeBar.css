@@ -1,6 +1,5 @@
 /* =====================================================================
-   Home · post-order bars (rate · refund · reached store · last day to pick up · price drop;
-   a Pickup regular's bars can add a next-step row or the "Loved it?" picks).
+   Home · post-order bars (rate · refund · reached store · last day to pick up).
    Android (Meesho DS, as in the designs): a white strip sitting right on the bottom nav,
    full width. iOS Liquid Glass and iPhone Duo: a floating glass card above the tab bar (or
    low in the content column beside the Duo rail), exactly where the out-for-delivery bar goes.
@@ -118,16 +117,6 @@
   height: 16px;
 }
 
-.home-nudge-nowrap {
-  white-space: nowrap;
-}
-
-.home-nudge-badge--inline {
-  display: inline-block;
-  margin-left: 4px;
-  vertical-align: -3px;
-}
-
 /* outlined Jamun button (Meesho DS secondary) */
 .home-nudge-view {
   flex: none;
@@ -242,181 +231,10 @@
   white-space: nowrap;
 }
 
-/* ---- Pickup regulars: the bar plus a next-step row (reached · last day · refund), and the
-   "Loved it?" picks after a 4-5 star rating ---- */
-.home-nudge--stack {
-  flex-direction: column;
-  align-items: stretch;
-  gap: 8px;
-}
-
-.home-nudge-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-
-/* the ask lines up its button under View */
-.home-nudge-ask {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 38px 0 0;
-  border-top: 1px solid var(--grey-t3-divider);
-}
-
-.home-nudge-ask-text {
-  flex: 1 1 auto;
-  min-width: 0;
-  margin: 0;
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  font: 500 13px/18px var(--font-mier);
-  color: var(--grey-base);
-}
-
-.home-nudge-ask-strong {
-  font-weight: 600;
-}
-
-/* filled Jamun button (Meesho DS primary) */
-.home-nudge-cta {
-  flex: none;
-  height: 32px;
-  padding: 0 14px;
-  border: none;
-  border-radius: 4px;
-  background: var(--jamun-base);
-  font: 600 14px/20px var(--font-mier);
-  color: var(--white);
-  white-space: nowrap;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-/* "Loved it?": header, then strips that scroll sideways edge to edge */
-.home-nudge--rate.home-nudge--loved {
-  padding-top: 10px;
-  padding-bottom: 12px;
-}
-
-.home-nudge--loved .home-nudge-strip,
-.home-nudge--loved .home-nudge-strip-head {
-  animation: home-nudge-in 240ms ease both;
-}
-
-.home-nudge-strip {
-  display: flex;
-  gap: 10px;
-  margin: 0 -6px 0 -12px;
-  padding: 0 6px 0 12px;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-padding-left: 12px;
-  scroll-snap-type: x proximity;
-  scrollbar-width: none;
-  list-style: none;
-}
-
-.home-nudge-strip::-webkit-scrollbar {
-  display: none;
-}
-
-.home-nudge-tile-item {
-  flex: none;
-  scroll-snap-align: start;
-}
-
-.home-nudge-tile {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-  width: 60px;
-  padding: 0;
-  border: none;
-  background: none;
-  text-align: left;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.home-nudge-tile-img {
-  display: block;
-  width: 60px;
-  height: 60px;
-  box-sizing: border-box;
-  border: 1px solid var(--grey-t3-divider);
-  border-radius: 4px;
-  object-fit: cover;
-  object-position: center top;
-  background: var(--grey-t4-bg);
-}
-
-.home-nudge-tile-label,
-.home-nudge-tile-price {
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font: 500 12px/16px var(--font-mier);
-  color: var(--grey-t1);
-}
-
-.home-nudge-tile-price {
-  font-weight: 600;
-  font-size: 13px;
-  color: var(--grey-base);
-}
-
-.home-nudge-strip-head {
-  margin: 2px 0 -2px;
-  font: 600 13px/18px var(--font-mier);
-  color: var(--grey-base);
-}
-
-/* ---- price drop: "<title> ₹was → ₹now" on one line; the name gives way, the prices never do ---- */
-.home-nudge-drop {
-  display: flex;
-  align-items: baseline;
-  gap: 4px;
-}
-
-.home-nudge-drop-name {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.home-nudge-drop-was,
-.home-nudge-drop-arrow,
-.home-nudge-drop-now {
-  flex: none;
-  white-space: nowrap;
-}
-
-.home-nudge-drop-was {
-  margin-left: 2px;
-  color: var(--grey-t2);
-  text-decoration: line-through;
-}
-
-.home-nudge-drop-now {
-  font-weight: 600;
-  color: var(--green-base);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .home-nudge,
   .home-nudge--leaving,
-  .home-nudge-thanks,
-  .home-nudge--loved .home-nudge-strip,
-  .home-nudge--loved .home-nudge-strip-head {
+  .home-nudge-thanks {
     animation: none;
   }
 
@@ -495,51 +313,6 @@ body.ui-ios .home-nudge-close-icon {
   position: relative;
   width: 12px;
   height: 12px;
-}
-
-body.ui-ios .home-nudge-row {
-  gap: 8px;
-}
-
-body.ui-ios .home-nudge-ask {
-  gap: 8px;
-  padding-right: 36px;
-  border-top-color: rgba(0, 0, 0, 0.08);
-}
-
-body.ui-ios .home-nudge-ask-text {
-  font-size: 12px;
-  line-height: 16px;
-}
-
-body.ui-ios .home-nudge-cta {
-  height: 34px;
-  border-radius: var(--glass-radius);
-}
-
-body.ui-ios .home-nudge--rate.home-nudge--loved {
-  padding-top: 10px;
-  padding-bottom: 12px;
-}
-
-body.ui-ios .home-nudge-strip {
-  margin: 0 -6px 0 -10px;
-  padding: 0 6px 0 10px;
-  scroll-padding-left: 10px;
-}
-
-body.ui-ios .home-nudge-tile-img {
-  border: none;
-  border-radius: 14px;
-}
-
-body.ui-ios.shape-round .home-nudge-cta {
-  border-radius: var(--sq-pill);
-}
-
-body.ui-ios.shape-round .home-nudge-tile-img {
-  border-radius: var(--sq-tile);
-  corner-shape: var(--sq-shape);
 }
 
 /* ---------- iPhone Duo: as wide as its tab bar; with the side rail (no tab bar) it sits low in

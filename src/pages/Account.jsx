@@ -1,10 +1,6 @@
 import { useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useCart } from '../context/CartContext'
-import { useWishlist } from '../context/WishlistContext'
-import { getPriceDrops } from '../utils/retained'
-import { daysLeftLabel, getMonthlyOrders } from '../components/review/monthlyOrders'
-import stampIcon from '../assets/review-sot/check-on.svg'
 import CartBadge, { cartAriaLabel } from '../components/cart/CartBadge'
 import SearchSheet from '../components/search/SearchSheet'
 import { HeartFilledIcon } from '../components/ProductCard'
@@ -63,49 +59,6 @@ const GiftIcon = () => (
   </svg>
 )
 
-const SLOT_LABELS = ['Welcome', 'Order 2', 'Order 3', 'Order 4']
-
-/** Retained: this month's order card. Slot 1 is the welcome stamp, one more per order; the
- *  last empty slot shows the reward gift. */
-function MonthlyOrdersCard({ monthly }) {
-  const { done, goal, left, unlocked, daysLeft, reward } = monthly
-  return (
-    <section className="acc-monthly" aria-label="Your monthly orders">
-      <div className="acc-monthly-head">
-        <h2 className="acc-monthly-title">Your monthly orders</h2>
-        <span className="acc-monthly-count">
-          {done} of {goal}
-        </span>
-      </div>
-      <p className="acc-monthly-sub">{daysLeftLabel(daysLeft)} · New card every month</p>
-      <ol className="acc-monthly-slots">
-        {Array.from({ length: goal }, (_, i) => {
-          const filled = i < done
-          return (
-            <li key={i} className={`acc-monthly-slot${filled ? ' acc-monthly-slot--filled' : ''}`}>
-              <span className="acc-monthly-stamp" aria-hidden>
-                {filled ? <img src={stampIcon} alt="" /> : i === goal - 1 ? <GiftIcon /> : null}
-              </span>
-              <span className="acc-monthly-slot-label">{SLOT_LABELS[i] ?? `Order ${i + 1}`}</span>
-            </li>
-          )
-        })}
-      </ol>
-      <div className={`acc-monthly-reward${unlocked ? ' acc-monthly-reward--unlocked' : ''}`}>
-        <span className="acc-monthly-reward-icon" aria-hidden>
-          <GiftIcon />
-        </span>
-        <span className="acc-monthly-reward-text">
-          <span className="acc-monthly-reward-lead">
-            {unlocked ? 'Reward unlocked!' : `${left} more ${left === 1 ? 'order unlocks' : 'orders unlock'}`}
-          </span>
-          {reward}
-        </span>
-      </div>
-    </section>
-  )
-}
-
 /**
  * Account (opens from the profile picture on Home) — Meesho's Account screen: Creator Club
  * banner, notifications switch, profile row, Help Centre · Refer & Earn, then My Payments
@@ -117,10 +70,6 @@ export default function Account() {
   const location = useLocation()
   const returnTo = location.state?.returnTo ?? '/'
   const { count: cartCount } = useCart()
-  const { wishlistIds } = useWishlist()
-  /* retained only (both are null / [] for a new shopper) */
-  const [monthly] = useState(getMonthlyOrders)
-  const priceDrops = getPriceDrops(wishlistIds).length
   const [notify, setNotify] = useState(false)
   const [wishlistOpen, setWishlistOpen] = useState(false)
   const sheetRef = useRef(null)
@@ -144,13 +93,7 @@ export default function Account() {
   ]
   const activity = [
     { id: 'language', icon: languageIcon, label: 'Change language' },
-    {
-      id: 'wishlist',
-      heart: true,
-      label: 'Wishlisted Products',
-      note: priceDrops > 0 ? `${priceDrops} price ${priceDrops === 1 ? 'drop' : 'drops'}` : null,
-      onClick: () => setWishlistOpen(true),
-    },
+    { id: 'wishlist', heart: true, label: 'Wishlisted Products', onClick: () => setWishlistOpen(true) },
     { id: 'shared', icon: shareIcon, iconTint: true, label: 'My Shared Products' },
   ]
   const row = (item) => (
@@ -159,11 +102,8 @@ export default function Account() {
         <span className={`acc-row-icon${item.iconTint ? ' acc-row-icon--tint' : ''}`} aria-hidden>
           {item.heart ? <HeartFilledIcon /> : <img src={item.icon} alt="" />}
         </span>
-        <span className="acc-row-label">
-          {item.label}
-          {item.note && <span className="acc-row-note"> · {item.note}</span>}
-        </span>
-        {item.tag &&<span className={`acc-tag acc-tag--${item.tagTone}`}>{item.tag}</span>}
+        <span className="acc-row-label">{item.label}</span>
+        {item.tag && <span className={`acc-tag acc-tag--${item.tagTone}`}>{item.tag}</span>}
       </button>
     </li>
   )
@@ -226,8 +166,6 @@ export default function Account() {
           Refer &amp; Earn
         </button>
       </div>
-
-      {monthly && <MonthlyOrdersCard monthly={monthly} />}
 
       <section className="acc-group">
         <h2 className="acc-group-title">My Payments</h2>
