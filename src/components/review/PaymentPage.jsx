@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useRailActions } from '../../context/RailContext'
+import { scrollRootTo } from '../../utils/scrollRoot'
 import SkinText from '../SkinText'
 import CartStepPill from '../cart/CartStepPill'
 import {
@@ -191,8 +192,14 @@ const PAYS_UPI_APPS = [
 /** Brands with an exported SoT logo (src/assets/payment-sot/online); others keep PaymentBrandIcon. */
 const PAYS_SOT_LOGOS = ['gpay', 'phonepe', 'paytm']
 
-/** SoT "UPI Cards" 167:26636 — lead tick, 28px logo, label (+ offer), radio. */
-function PaysInstrumentCard({ id, brand, label, offer, selected, onSelect }) {
+/** The retained shopper's last UPI app ({ id, brand, label }) as a list entry; its id is the tap id. */
+function lastUsedUpiApp({ id, brand, label }) {
+  const app = PAYS_UPI_APPS.find((a) => a.brand === brand)
+  return { ...app, ids: [id, ...(app?.ids ?? []).filter((x) => x !== id)], brand, label }
+}
+
+/** SoT "UPI Cards" 167:26636 — lead tick, 28px logo, label (+ note, offer), radio. */
+function PaysInstrumentCard({ id, brand, label, note, offer, selected, onSelect }) {
   return (
     <button
       type="button"
@@ -207,7 +214,10 @@ function PaysInstrumentCard({ id, brand, label, offer, selected, onSelect }) {
         <PaymentBrandIcon brand={brand} />
       )}
       <span className="pays-upi-card-body">
-        <span className="pays-upi-card-label">{label}</span>
+        <span className="pays-upi-card-label">
+          {label}
+          {note && <span className="pays-upi-card-note"> · {note}</span>}
+        </span>
         {offer && <span className="pays-upi-card-offer">{offer}</span>}
       </span>
       <span className={`pays-radio${selected ? ' pays-radio--on' : ''}`} aria-hidden />
@@ -255,6 +265,7 @@ function PaysOnlineExpanded({
   selectedId,
   onSelect,
   needsInstrument,
+  lastUsedUpi,
   upiOpen,
   onToggleUpi,
   cardOpen,
@@ -269,8 +280,13 @@ function PaysOnlineExpanded({
   const [payLaterOpen, setPayLaterOpen] = useState(false)
 
   const allRows = [...extendedRows.lastUsed, ...extendedRows.upiApps, ...extendedRows.cards]
-  const upiApps = PAYS_UPI_APPS.filter((app) => allRows.some((row) => row.id === app.ids[0]))
-  const sotIds = PAYS_UPI_APPS.flatMap((app) => app.ids)
+  /* retained: the last-used app leads the list, tagged "Last used"; the others follow */
+  const lastApp = lastUsedUpi ? lastUsedUpiApp(lastUsedUpi) : null
+  const listedApps = lastApp
+    ? [lastApp, ...PAYS_UPI_APPS.filter((app) => app.brand !== lastApp.brand)]
+    : PAYS_UPI_APPS
+  const upiApps = listedApps.filter((app) => allRows.some((row) => row.id === app.ids[0]))
+  const sotIds = listedApps.flatMap((app) => app.ids)
   /* "Pay by any UPI app" (existing upiOpen) lists the remaining UPI rows, e.g. Amazon Pay */
   const moreUpiRows = extendedRows.upiApps.filter((row) => !sotIds.includes(row.id))
   /* the saved Axis card from Last Used joins the Debit/Credit Card rows */
@@ -300,6 +316,7 @@ function PaysOnlineExpanded({
                 id={app.ids[0]}
                 brand={app.brand}
                 label={app.label}
+                note={app === lastApp ? 'Last used' : null}
                 offer={app.offer}
                 selected={app.ids.includes(selectedId)}
                 onSelect={onSelect}
@@ -387,6 +404,8 @@ export default function PaymentPage({
   /* step progress (Android stepper row, iOS glass stepper, Duo STEP pill): cart flow only
      (Cart · Review · Payment); Buy Now shows none */
   showSteps = false,
+  /* retained shopper's last UPI app ({ id, brand, label }): Pay Online leads, that app on top */
+  lastUsedUpi = null,
 }) {
   useRailActions([{ id: 'back', icon: 'back', label: 'Back', onClick: onBack }])
   const isPrepaidV3 = layout === 'prepaid-v3'
@@ -398,7 +417,16 @@ export default function PaymentPage({
   const [walletsOpen, setWalletsOpen] = useState(false)
 
   const methodIds = getPaymentMethodIdsForCohort(cohort)
-  const primaryIds = methodIds
+  const primaryIds =
+    lastUsedUpi && methodIds.includes('pay_online')
+      ? ['pay_online', ...methodIds.filter((id) => id !== 'pay_online')]
+      : methodIds
+
+  /* footer "Change payment method": back to the list with every UPI app shown */
+  const showAllMethods = () => {
+    setUpiOpen(true)
+    scrollRootTo(0, 'smooth')
+  }
   const needsPayOnlineInstrument = isPrepaidV3 && selectedId === 'pay_online'
 
   const offerParts = parseOfferLabel(offerLabel)
@@ -476,6 +504,7 @@ export default function PaymentPage({
                           selectedId={selectedId}
                           onSelect={onSelect}
                           needsInstrument={needsPayOnlineInstrument}
+                          lastUsedUpi={lastUsedUpi}
                           upiOpen={upiOpen}
                           onToggleUpi={() => setUpiOpen((v) => !v)}
                           cardOpen={cardOpen}
@@ -584,7 +613,11 @@ export default function PaymentPage({
         </div>
       </div>
 
-      {footer && <footer className="payment-page-footer">{footer}</footer>}
+      {footer && (
+        <footer className="payment-page-footer">
+          {typeof footer === 'function' ? footer({ showAllMethods }) : footer}
+        </footer>
+      )}
 
       {showOffers && (
         <div className="payment-offers-backdrop" onClick={() => setShowOffers(false)} aria-hidden="true">

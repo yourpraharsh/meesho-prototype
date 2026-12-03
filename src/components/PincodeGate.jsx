@@ -7,12 +7,18 @@ import {
   getSelectedTestCohort,
   setSelectedTestCohort,
   clearSelectedTestCohort,
-  getSelectedCardVariant,
-  setSelectedCardVariant,
   clearSelectedCardVariant,
+  getSelectedUserType,
+  setSelectedUserType,
+  clearSelectedUserType,
   getStoreCountForPincode,
   OPEN_GATE_EVENT,
 } from '../utils/testPincode'
+import { resetRetainedSession, syncRetainedWishlist } from '../utils/retained'
+import { RETAINED_PICKUP_SAVINGS } from '../utils/deliveryTypes'
+import { useWishlist } from '../context/WishlistContext'
+import { IS_DUO_COVER } from '../utils/duoCoverEmbed'
+import ordersIconSrc from '../assets/bottom-nav/orders.svg'
 import './PincodeGate.css'
 
 const PinIcon = () => (
@@ -33,12 +39,10 @@ const CashIcon = () => (
   </svg>
 )
 
-const CardIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" width="22" height="22" aria-hidden>
-    <rect x="3" y="5" width="18" height="15" rx="2.5" stroke="var(--jamun-base)" strokeWidth="1.8" />
-    <path d="M3 9.5h18" stroke="var(--jamun-base)" strokeWidth="1.8" />
-    <path d="M7 13.5h6M7 16.5h4" stroke="var(--jamun-base)" strokeWidth="1.8" strokeLinecap="round" />
-  </svg>
+/* My Orders icon (bottom nav, line version): the shopper type is their order history. Painted
+   magenta like the other steps' icons. */
+const ShopperIcon = () => (
+  <span className="pincode-gate-icon-img" style={{ '--icon': `url(${ordersIconSrc})` }} aria-hidden />
 )
 
 const ChevronIcon = () => (
@@ -52,39 +56,49 @@ const COHORT_OPTIONS = [
   { value: 'non-cod', label: 'UPI / Online payment', meta: 'I usually pay online while ordering' },
 ]
 
-/* Moderator's pick: how the store pickup card shows on the cart Review (Figma self-pickup v3) */
-const CARD_OPTIONS = [
-  { value: 'open', label: 'Card always open', meta: 'Variant 1 · store details always show' },
-  { value: 'closed', label: 'Card closed until tapped', meta: 'Variant 2 · band + header only; tapping opens it' },
+/* Moderator's pick: the participant's pickup history (non-COD only; COD testers are new) */
+const USER_OPTIONS = [
+  { value: 'new', label: 'New to pickup', meta: 'Not activated · ₹40 off, sees pickup education' },
+  { value: 'retained', label: 'Pickup regular', meta: `Retained · 4+ orders, mostly pickup · ₹${RETAINED_PICKUP_SAVINGS} off per item` },
 ]
 
 /**
  * User-testing gate — pincode, then payment habit (COD vs non-COD cohort), then
- * (non-COD only) the cart pickup card variant, shown before any app UI on first
- * launch. The home-header "Meesho User" chip re-launches the same flow via
- * OPEN_GATE_EVENT so the researcher can switch pincode/cohort/card between
- * participants. Choices are session-scoped; ?pin= / ?cohort= / ?card= pre-select
- * and skip. COD testers see the plain pickup card, so they skip the card step.
+ * (non-COD only) the shopper type (new to pickup / pickup regular), shown before any app UI
+ * on first launch. The home-header heart re-launches the same flow via OPEN_GATE_EVENT so
+ * the researcher can switch between participants. Choices are session-scoped; ?pin= /
+ * ?cohort= / ?user= pre-select and skip. (The cart pickup card is always open now; ?card=closed
+ * is a hidden demo.)
  */
 export default function PincodeGate({ children }) {
   const [pin, setPin] = useState(getSelectedPincode)
   const [cohort, setCohort] = useState(getSelectedTestCohort)
-  const [card, setCard] = useState(getSelectedCardVariant)
+  const [userType, setUserType] = useState(getSelectedUserType)
+  const { wishlistIds, toggle } = useWishlist()
 
   useEffect(() => {
     const reopen = () => {
       clearSelectedPincode()
       clearSelectedTestCohort()
       clearSelectedCardVariant()
+      clearSelectedUserType()
+      resetRetainedSession()
       setPin(null)
       setCohort(null)
-      setCard(null)
+      setUserType(null)
     }
     window.addEventListener(OPEN_GATE_EVENT, reopen)
     return () => window.removeEventListener(OPEN_GATE_EVENT, reopen)
   }, [])
 
-  if (pin && cohort && (card || cohort === 'cod')) return children
+  /* a Pickup regular has two saved products whose price dropped; a new shopper loses them */
+  useEffect(() => {
+    if (IS_DUO_COVER) return
+    const { add, remove } = syncRetainedWishlist(wishlistIds)
+    ;[...add, ...remove].forEach((id) => toggle(id))
+  }, [pin, cohort, userType, wishlistIds, toggle])
+
+  if (pin && cohort && (userType || cohort === 'cod')) return children
 
   const choosePin = (value) => {
     setSelectedPincode(value)
@@ -96,39 +110,39 @@ export default function PincodeGate({ children }) {
     setCohort(value)
   }
 
-  const chooseCard = (value) => {
-    setSelectedCardVariant(value)
-    setCard(value)
+  const chooseUserType = (value) => {
+    setSelectedUserType(value)
+    setUserType(value)
   }
 
-  const askingCard = Boolean(pin && cohort)
-  const askingCohort = Boolean(pin) && !askingCard
+  const askingUser = Boolean(pin && cohort)
+  const askingCohort = Boolean(pin) && !askingUser
 
   return (
     <div className="pincode-gate">
       <div className="pincode-gate-card">
         <span className="pincode-gate-icon">
-          {askingCard ? <CardIcon /> : askingCohort ? <CashIcon /> : <PinIcon />}
+          {askingUser ? <ShopperIcon /> : askingCohort ? <CashIcon /> : <PinIcon />}
         </span>
         <h1 className="pincode-gate-title">
-          {askingCard ? 'Pickup card on cart Review' : askingCohort ? 'How do you usually pay?' : 'Where should we deliver?'}
+          {askingUser ? 'Which shopper is this?' : askingCohort ? 'How do you usually pay?' : 'Where should we deliver?'}
         </h1>
         <p className="pincode-gate-sub">
-          {askingCard
-            ? 'For the moderator: pick the variant for this participant'
+          {askingUser
+            ? "For the moderator: pick this participant's pickup history"
             : askingCohort
               ? 'Pick what you do most often on Meesho'
               : 'Select your area PIN code to continue'}
         </p>
 
-        {askingCard ? (
-          <div className="pincode-gate-list" role="listbox" aria-label="Pickup card variant">
-            {CARD_OPTIONS.map((option) => (
+        {askingUser ? (
+          <div className="pincode-gate-list" role="listbox" aria-label="Shopper type">
+            {USER_OPTIONS.map((option) => (
               <button
                 key={option.value}
                 type="button"
                 className="pincode-gate-option"
-                onClick={() => chooseCard(option.value)}
+                onClick={() => chooseUserType(option.value)}
               >
                 <span className="pincode-gate-cohort">
                   <span className="pincode-gate-pin">{option.label}</span>

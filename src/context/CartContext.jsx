@@ -13,9 +13,17 @@ const MAX_QTY = 10
 /** useCheckoutAddress persistKey shared by the cart flow's pages (cart, review, payment). */
 export const CART_ADDRESS_KEY = 'meesho-cart-address'
 /* Home delivery vs store pickup (and the store) for the whole cart, chosen on the cart review
-   (step 2) and remembered, so leaving for the cart and coming back keeps it. */
+   (step 2) and remembered, so leaving for the cart and coming back keeps it. `chosen` turns true
+   on the first setDelivery of a cart. */
 const DELIVERY_KEY = 'meesho-cart-delivery'
-const DEFAULT_DELIVERY = { deliveryTypeId: DELIVERY_TYPE.HOME, storeId: null }
+const DEFAULT_DELIVERY = { deliveryTypeId: DELIVERY_TYPE.HOME, storeId: null, chosen: false }
+
+/** The cart's delivery choice; until one is made in this cart, `fallback` (a retained shopper's
+ *  last checkout: { deliveryTypeId, storeId }) when given. */
+export function resolveCartDelivery(delivery, fallback = null) {
+  if (delivery.chosen || !fallback) return delivery
+  return { ...delivery, ...fallback }
+}
 
 const CartContext = createContext(null)
 
@@ -71,7 +79,7 @@ export function CartProvider({ children }) {
     }
   }, [delivery])
   /** Merge { deliveryTypeId?, storeId? } into the cart's delivery choice. */
-  const setDelivery = useCallback((patch) => setDeliveryState((prev) => ({ ...prev, ...patch })), [])
+  const setDelivery = useCallback((patch) => setDeliveryState((prev) => ({ ...prev, ...patch, chosen: true })), [])
 
   /** Add a product (checkout state from buildCheckoutState + productId). Returns the line key. */
   const addItem = useCallback(({ productId, selectedOptions = {}, returnTypeId = 'all_easy', sizeLabel = null, returnTypeLabel = null, qty = 1 }) => {

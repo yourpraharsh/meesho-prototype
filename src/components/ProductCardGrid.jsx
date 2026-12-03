@@ -17,6 +17,8 @@ export default function ProductCardGrid({
   isWishlisted,
   onWishlistToggle,
   columns = 2,
+  /* optional (product) => { text, ok } line under a card (the trip shelf's "Reaches by Sun") */
+  noteFor,
 }) {
   const { variantId } = usePlpCardVariant()
   const { flavourOptions } = useCohort()
@@ -49,6 +51,7 @@ export default function ProductCardGrid({
             isWishlisted={isWishlisted?.(product.product_id)}
             onWishlistToggle={onWishlistToggle}
             flavourOptions={flavourOptions}
+            note={noteFor?.(product)}
           />
         ))}
       </div>
@@ -72,6 +75,7 @@ export default function ProductCardGrid({
           isWishlisted={isWishlisted?.(product.product_id)}
           onWishlistToggle={onWishlistToggle}
           flavourOptions={flavourOptions}
+          note={noteFor?.(product)}
         />
       ))}
     </div>

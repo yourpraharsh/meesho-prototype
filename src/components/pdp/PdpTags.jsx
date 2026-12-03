@@ -217,7 +217,8 @@ export function PdpTitleRow({ title, isMall, flavour, actions }) {
   )
 }
 
-export function PdpPriceTags({ flavour, productId }) {
+/** `buyAgainLess` (Pickup regulars): ₹ today's price is below their last order of this product. */
+export function PdpPriceTags({ flavour, productId, buyAgainLess = 0 }) {
   const hasUpi = SHOW_PLP_UPI_PRIMARY_TAG && flavour.primaryPriceTag === 'upi'
   const hasSale = flavour.primaryPriceTag === 'sale'
   const hasCombo = flavour.primaryPriceTag === 'combo_offer'
@@ -258,6 +259,16 @@ export function PdpPriceTags({ flavour, productId }) {
             <span className="pdps-upi-offer-title">UPI Offer</span>
             <span className="pdps-upi-offer-sub">applied for you!</span>
           </span>
+        </div>
+      )}
+
+      {/* under the UPI pill, so the pill's tail keeps pointing at the price */}
+      {buyAgainLess > 0 && (
+        <div className="pdp-tags-price-row2 pdp-tags-less-today-row pdps-buy-again">
+          <span className="product-card-less-today-icon" aria-hidden>
+            <PriceDropShrinkIcon />
+          </span>
+          <span className="pdps-buy-again-label">Buy again · ₹{buyAgainLess} less than your last order</span>
         </div>
       )}
 

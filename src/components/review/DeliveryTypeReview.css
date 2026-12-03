@@ -1867,3 +1867,127 @@ body.layout-duo[data-posture='stand'] .app .dtr-faq-list--scene .dtr-faq-status-
   }
 
 }
+
+/* ── Retained shopper ("Pickup regular"): last choice, last store, waiting parcel ── */
+/* "Using your last choice": Book 12/16 Grey T1 under the heading; fades (space kept) once changed */
+.dtr .dtr-delivery > .dtr-last-choice {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: -7px 0 -3px;
+  font: 400 12px/16px var(--font-mier);
+  letter-spacing: 0.03px;
+  color: var(--grey-t1);
+  transition: opacity 0.2s ease;
+}
+
+.dtr .dtr-last-choice > img {
+  flex: none;
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+
+.dtr .dtr-delivery > .dtr-last-choice--off {
+  opacity: 0;
+}
+
+/* the m-store badge with the "Your last store" tag beside it */
+.dtr-store-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+}
+
+.dtr-store-last {
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--grey-t4-bg);
+  font: 600 11px/16px var(--font-mier);
+  letter-spacing: 0.02px;
+  color: var(--grey-base);
+  white-space: nowrap;
+}
+
+body.ui-ios.shape-round .dtr-store-last {
+  border-radius: var(--sq-pill);
+}
+
+/* a parcel already waiting at this store: one boxed line under the store row */
+.dtr .dtr-delivery .dtr-waiting {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 13px 2px;
+  padding: 8px 10px;
+  border: 1px solid var(--grey-t4-bg);
+  border-radius: 8px;
+  background: var(--grey-t5-subdued);
+  font: 500 12px/16px var(--font-mier);
+  letter-spacing: 0.03px;
+  color: var(--grey-base);
+}
+
+.dtr .dtr-waiting > img {
+  flex: none;
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+
+body.ui-ios.shape-round .dtr .dtr-delivery .dtr-waiting {
+  border-radius: var(--sq-tile);
+  corner-shape: var(--sq-shape);
+}
+
+/* "Continue · Pickup at <store>": Continue over the store icon + name (the icon stands for
+   "Pickup at"). The price side keeps its width; the button takes the rest (up to 200px). A name
+   too long for one line wraps to a second (then clamps), and the leading is tight enough that
+   even two lines stay inside the 44px button, so the footer never grows. */
+.dtr .dtr-footer:has(.dtr-footer-continue--store) .dtr-footer-left {
+  flex: none;
+}
+
+.dtr .dtr-footer-continue.dtr-footer-continue--store {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 0 1 200px;
+  min-width: 0;
+  /* 8px sides; 1px block: Continue (16) + 1px + two name lines (24) + 1px fit in 44px */
+  padding: 1px 8px;
+  overflow: hidden;
+}
+
+.dtr-footer-continue-main {
+  font: 600 15px/16px var(--font-mier);
+}
+
+.dtr-footer-continue-sub {
+  display: -webkit-box;
+  max-width: 100%;
+  margin-top: 1px;
+  padding-bottom: 1px;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  font: 500 11px/12px var(--font-mier);
+  letter-spacing: 0.02px;
+  text-align: center;
+  overflow-wrap: anywhere;
+  /* two even lines rather than a lone last word */
+  text-wrap: balance;
+  opacity: 0.92;
+}
+
+/* inline at the start of the first line, so one line or two stay centred under Continue */
+.dtr-footer-continue-store-icon {
+  display: inline-block;
+  width: 12px;
+  height: 11px;
+  margin-right: 4px;
+  vertical-align: -1px;
+}

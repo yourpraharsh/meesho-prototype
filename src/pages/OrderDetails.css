@@ -1182,3 +1182,30 @@
   text-align: right;
   color: var(--jamun-base);
 }
+
+/* ================= collected / refunded pickup (Pickup regular history) ================= */
+
+/* no bubble over the track: it sits right under the status */
+.odp .odp-track.odp-track--complete {
+  /* no bubble above: the 32px track's dots sit ~16px under the subtitle */
+  margin-top: 8px;
+}
+
+.odp .odp-return-note b {
+  font-weight: 600;
+  color: var(--grey-base);
+}
+
+/* refunded order: the refund under the payment, in green */
+.odp .odp-refund-row {
+  border-top: 1px solid var(--grey-t4-bg);
+}
+
+/* label lines up with "Prepaid" after its 16px icon + 8px gap */
+.odp .odp-refund-row .odp-pay-label {
+  padding-left: 24px;
+}
+
+.odp .odp-refund-amount {
+  color: var(--green-base);
+}

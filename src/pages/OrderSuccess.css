@@ -76,6 +76,20 @@
   animation: order-success-title-in 360ms cubic-bezier(0.22, 1, 0.36, 1) 560ms both;
 }
 
+/* retained: "<n> of 4 orders this month · …" under the title. The bottom padding gives back
+   the line's 28px so the badge and title stay where they were. */
+.order-success--goal {
+  padding-bottom: 52px;
+}
+
+.order-success-goal {
+  max-width: 312px;
+  margin: 8px 0 0;
+  font: 400 13px/20px var(--font-mier, system-ui, sans-serif);
+  color: rgba(255, 255, 255, 0.92);
+  animation: order-success-title-in 360ms cubic-bezier(0.22, 1, 0.36, 1) 680ms both;
+}
+
 @keyframes order-success-badge-pop {
   from {
     opacity: 0;
@@ -128,7 +142,8 @@
   .order-success-badge,
   .order-success-badge-shadow,
   .order-success-badge-check,
-  .order-success-title {
+  .order-success-title,
+  .order-success-goal {
     animation: none;
   }
 

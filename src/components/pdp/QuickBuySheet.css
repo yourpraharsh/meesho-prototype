@@ -1,0 +1,285 @@
+/* Quick Buy ("Your order") for Pickup regulars. The sheet shell is the Buy Now sheet's
+   (.buy-now-sheet*), so phone, iOS and every Duo posture keep their sheet rules; only the
+   content below is new. Plain DS content, no glass. */
+
+.quick-buy-sheet .buy-now-sheet-header {
+  margin-bottom: 12px;
+}
+
+/* ---------- item ---------- */
+.qb-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.qb-item-img {
+  flex: none;
+  width: 48px;
+  height: 64px;
+  border: 1px solid var(--grey-t3-divider);
+  border-radius: 4px;
+  object-fit: cover;
+  background: var(--grey-t5-subdued);
+}
+
+.qb-item-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.qb-item-title {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  font: 400 15px/20px var(--font-mier);
+  color: var(--grey-t1);
+}
+
+.qb-item-meta {
+  margin: 0;
+  font: 600 13px/16px var(--font-mier);
+  color: var(--grey-base);
+}
+
+/* ---------- sections ---------- */
+.qb-section {
+  padding-top: 16px;
+  border-top: 1px solid var(--grey-t3-divider);
+  margin-bottom: 16px;
+}
+
+.quick-buy-sheet .qb-section .buy-now-sheet-section-label {
+  margin: 0 0 12px;
+}
+
+.quick-buy-sheet .qb-section .buy-now-sheet-size-options {
+  margin-bottom: 0;
+}
+
+.qb-size-nudge {
+  margin: 8px 0 0;
+  font: 600 13px/16px var(--font-mier);
+  color: var(--red-base);
+}
+
+/* ---------- delivery rows ---------- */
+.qb-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.qb-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 12px;
+  border: 1px solid var(--grey-t3-divider);
+  border-radius: 8px;
+  background: var(--white);
+}
+
+.qb-option--selected {
+  border-color: var(--jamun-base);
+  box-shadow: inset 0 0 0 0.5px var(--jamun-base);
+}
+
+.qb-option-main {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px 0 12px 12px;
+  border: none;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.qb-radio {
+  display: block;
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+.qb-option-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.qb-option-title {
+  font: 600 15px/20px var(--font-mier);
+  letter-spacing: 0.015px;
+  color: var(--grey-base);
+  overflow-wrap: break-word;
+}
+
+.qb-option-sub {
+  font: 400 13px/16px var(--font-mier);
+  color: var(--grey-t1);
+}
+
+.qb-option-price {
+  flex: none;
+  font: 700 15px/20px var(--font-mier);
+  color: var(--grey-base);
+}
+
+/* ---------- text links (Change store / Change) ---------- */
+.qb-link {
+  flex: none;
+  padding: 8px 0;
+  border: none;
+  background: none;
+  font: 700 13px/16px var(--font-mier);
+  color: var(--jamun-base);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* ---------- pay with ---------- */
+.qb-pay {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--grey-t3-divider);
+  margin-bottom: 8px;
+}
+
+.qb-pay-mark {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 0.5px solid var(--grey-t4-bg);
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--white);
+}
+
+.qb-pay-mark-fallback {
+  font: 700 13px/1 var(--font-mier);
+  color: var(--grey-base);
+}
+
+.qb-pay-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  font: 600 15px/20px var(--font-mier);
+  letter-spacing: 0.015px;
+  color: var(--grey-base);
+}
+
+/* ---------- open price lines ---------- */
+.qb-price {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--grey-t5-subdued);
+}
+
+.qb-price-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font: 400 15px/20px var(--font-mier);
+  color: var(--grey-t1);
+}
+
+.qb-price-row > span:last-child {
+  color: var(--grey-base);
+}
+
+.qb-price-row--save,
+.qb-price-row--save > span:last-child {
+  color: var(--green-base);
+}
+
+.qb-price-row--total {
+  padding-top: 8px;
+  border-top: 1px dashed var(--grey-t3-divider);
+  font-weight: 700;
+}
+
+.qb-price-row--total > span:first-child {
+  color: var(--grey-base);
+}
+
+/* ---------- Pay: stays in view when the sheet scrolls (short phones); looks inactive until a
+   size is picked (a tap then asks for it) ---------- */
+.quick-buy-sheet .qb-cta {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  /* a white band below covers the content scrolling under it (down to the sheet's foot,
+     safe area included) */
+  box-shadow: 0 28px 0 12px var(--white), 0 56px 0 12px var(--white);
+}
+
+/* above it, content fades out instead of a hard white band cutting a row in half (Duo Book) */
+.quick-buy-sheet .qb-cta::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 28px;
+  background: linear-gradient(to top, var(--white) 8px, color-mix(in srgb, var(--white) 0%, transparent));
+  pointer-events: none;
+}
+
+.quick-buy-sheet .qb-cta[aria-disabled='true'] {
+  /* solid (not opacity): the sticky button sits over scrolling content */
+  background: color-mix(in srgb, var(--jamun-base) 45%, var(--white));
+}
+
+/* ---------- rounded variant ---------- */
+body.ui-ios.shape-round .quick-buy-sheet :is(.qb-option, .qb-price) {
+  border-radius: var(--sq-tile);
+  corner-shape: var(--sq-shape);
+}
+
+body.ui-ios.shape-round .quick-buy-sheet .qb-item-img {
+  border-radius: calc(var(--sq-tile) * 0.67);
+  corner-shape: var(--sq-shape);
+}
+
+/* "optimise selection" ?sel=hide: the home row slides in once the pickup row's Change is tapped */
+.qb-option--revealed {
+  animation: qb-option-reveal 0.2s ease-out;
+}
+
+@keyframes qb-option-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qb-option--revealed {
+    animation: none;
+  }
+}

@@ -2,6 +2,8 @@ import { useNavigate } from 'react-router-dom'
 import BottomNav from '../components/BottomNav'
 import { deliveryOtp, getOrdersForListing, isOutForDelivery, shortEta } from '../utils/orders'
 import { DELIVERY_TYPE } from '../utils/deliveryTypes'
+import { isRetainedUser } from '../utils/retained'
+import { listingStatus } from '../components/order/odp/orderHelpers.js'
 import './OrderListing.css'
 
 const IMAGE_FALLBACK = 'https://placehold.co/400x400/e2e8f0/64748b?text=Product'
@@ -36,6 +38,8 @@ const MallBadgeIcon = () => (
 export default function OrderListing() {
   const navigate = useNavigate()
   const orders = getOrdersForListing()
+  /* Pickup regular: at the store / picked up / refunded read as they do on the order page */
+  const retained = isRetainedUser()
 
   return (
     <div className="olp has-bottom-nav">
@@ -57,6 +61,7 @@ export default function OrderListing() {
         {orders.map((order) => {
           const isPickup = order.deliveryTypeId === DELIVERY_TYPE.PICKUP
           const outForDelivery = isOutForDelivery(order)
+          const pickupText = retained && isPickup ? listingStatus(order) : null
           return (
             <li key={order.id}>
               <button
@@ -74,8 +79,12 @@ export default function OrderListing() {
                   }}
                 />
                 <span className="olp-card-body">
-                  <span className="olp-card-status">{outForDelivery ? 'Out for Delivery' : 'Order Placed'}</span>
-                  {outForDelivery ? (
+                  <span className="olp-card-status">
+                    {pickupText?.status ?? (outForDelivery ? 'Out for Delivery' : 'Order Placed')}
+                  </span>
+                  {pickupText ? (
+                    <span className="olp-card-eta">{pickupText.line}</span>
+                  ) : outForDelivery ? (
                     /* the OTP to give the delivery partner, right on the card */
                     <span className="olp-card-eta">
                       Delivery OTP <b className="olp-otp">{deliveryOtp(order)}</b>

@@ -239,6 +239,133 @@
   height: 24px;
 }
 
+/* ---------- Your monthly orders (retained): 4-slot order card + its reward ---------- */
+.acc-monthly {
+  margin: 0 16px 4px;
+  padding: 12px 12px 0;
+  border: 1px solid #cecede;
+  border-radius: 12px;
+  background: var(--white);
+  overflow: hidden;
+}
+
+.acc-monthly-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.acc-monthly-title {
+  margin: 0;
+  font: 600 16px/20px var(--font-mier);
+  color: var(--grey-base);
+}
+
+.acc-monthly-count {
+  flex: none;
+  font: 600 13px/16px var(--font-mier);
+  color: var(--jamun-base);
+}
+
+.acc-monthly-sub {
+  margin: 2px 0 0;
+  font: 400 13px/16px var(--font-mier);
+  color: var(--grey-t2);
+}
+
+.acc-monthly-slots {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.acc-monthly-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+/* empty: dashed ring; filled: the jamun check stamp */
+.acc-monthly-stamp {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1.5px dashed #cecede;
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+
+.acc-monthly-slot--filled .acc-monthly-stamp {
+  border: none;
+}
+
+.acc-monthly-stamp img {
+  display: block;
+  width: 40px;
+  height: 40px;
+}
+
+.acc-monthly-stamp svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+
+.acc-monthly-slot-label {
+  max-width: 100%;
+  overflow: hidden;
+  font: 400 11px/16px var(--font-mier);
+  color: var(--grey-t2);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.acc-monthly-slot--filled .acc-monthly-slot-label {
+  color: var(--grey-base);
+}
+
+/* reward band across the card's foot */
+.acc-monthly-reward {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px -12px 0;
+  padding: 10px 12px;
+  background: var(--grey-t5-subdued);
+  border-top: 1px solid var(--grey-t3-divider);
+}
+
+.acc-monthly-reward--unlocked {
+  background: var(--jamun-t2);
+}
+
+.acc-monthly-reward-icon svg {
+  display: block;
+  width: 24px;
+  height: 24px;
+}
+
+.acc-monthly-reward-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font: 400 13px/16px var(--font-mier);
+  color: var(--grey-base);
+}
+
+.acc-monthly-reward-lead {
+  font: 600 12px/16px var(--font-mier);
+  color: var(--jamun-base);
+}
+
 /* ---------- My Payments / My Activity ---------- */
 .acc-group {
   padding: 12px 16px 0;
@@ -311,6 +438,12 @@
   min-width: 0;
   font: 400 15px/20px var(--font-mier);
   color: var(--grey-base);
+}
+
+/* " · 2 price drops" after Wishlisted Products (retained) */
+.acc-row-note {
+  font: 600 13px/20px var(--font-mier);
+  color: var(--green-base);
 }
 
 .acc-tag {
@@ -410,6 +543,18 @@ body.duo-device:is([data-posture='landscape'], [data-posture='book'])[data-split
   max-width: 560px;
 }
 
+/* the monthly card's 16px side margins sit inside that column, not past its right edge */
+body.duo-device:is([data-posture='landscape'], [data-posture='book'])[data-split='full'] .acc > .acc-monthly {
+  max-width: calc(560px - 32px);
+}
+
+/* Rounded: every inset card does the same */
+body.ui-ios.shape-round.duo-device:is([data-posture='landscape'], [data-posture='book'])[data-split='full']
+  .acc
+  > :is(.acc-creator, .acc-notify, .acc-profile, .acc-monthly, .acc-group) {
+  max-width: calc(560px - 2 * var(--sq-inset));
+}
+
 /* ---------- Rounded variant: squircle cards, capsule buttons, cards on a light page ---------- */
 body.ui-ios.shape-round .acc {
   background: var(--sq-page-bg);
@@ -418,6 +563,7 @@ body.ui-ios.shape-round .acc {
 body.ui-ios.shape-round .acc-creator,
 body.ui-ios.shape-round .acc-notify,
 body.ui-ios.shape-round .acc-profile,
+body.ui-ios.shape-round .acc-monthly,
 body.ui-ios.shape-round .acc-group {
   width: auto;
   margin: var(--sq-gap) var(--sq-inset) 0;
@@ -451,4 +597,8 @@ body.ui-ios.shape-round .acc-group {
 
 body.ui-ios.shape-round .acc-creator-open {
   border-radius: var(--sq-pill);
+}
+
+body.ui-ios.shape-round .acc-monthly {
+  border-color: transparent;
 }

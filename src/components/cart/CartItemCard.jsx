@@ -38,6 +38,8 @@ export default function CartItemCard({
   line,
   sizeAxisLabel,
   deliveryEta,
+  /* a Pickup regular's two-step cart: "Reaches the store by" + a weekday */
+  deliveryLead = 'Free Delivery by',
   onOpenProduct,
   onEditSize,
   onEditQty,
@@ -88,7 +90,7 @@ export default function CartItemCard({
               <span className="cart-item-truck" aria-hidden>
                 <img src={truckIcon} alt="" />
               </span>
-              <span>Free Delivery by</span>
+              <span>{deliveryLead}</span>
               <strong>{deliveryEta}</strong>
             </p>
           )}

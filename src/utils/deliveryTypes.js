@@ -3,6 +3,8 @@
  * Pickup savings derive from computeOrder() totals; components never hold literal prices.
  */
 
+import { getStoresForSelectedPincode, isRetainedUser } from './testPincode'
+
 export const DELIVERY_TYPE = {
   HOME: 'home',
   PICKUP: 'pickup',
@@ -16,6 +18,10 @@ export const PICKUP_HOLD_DAYS = 3
 const PICKUP_SAVINGS_FIXED = 30
 const PICKUP_SAVINGS_PER_UNIT = 10
 
+/** Pickup regulars (retained testers): ₹10 off every unit of a pickup order, with no fixed part
+ *  (1 unit → ₹10, 2 units → ₹20, qty 3 → ₹30). Also the per-unit drop on their feed prices. */
+export const RETAINED_PICKUP_SAVINGS = 10
+
 /** Units in an order: a cart order's total quantity, a placed order's qty, else 1. */
 function getOrderUnits(order) {
   return Math.max(1, order?.qtyTotal ?? order?.qty ?? 1)
@@ -23,11 +29,12 @@ function getOrderUnits(order) {
 
 /**
  * Pickup discount for an order ({ orderTotal } plus qtyTotal / qty when more than one unit),
- * never more than the order itself.
+ * never more than the order itself. Retained testers get RETAINED_PICKUP_SAVINGS per unit.
  */
 export function getPickupSavings(order) {
   const total = order?.orderTotal
   if (!total || total <= 0) return 0
+  if (isRetainedUser()) return Math.min(total, RETAINED_PICKUP_SAVINGS * getOrderUnits(order))
   return Math.min(total, PICKUP_SAVINGS_FIXED + PICKUP_SAVINGS_PER_UNIT * getOrderUnits(order))
 }
 
@@ -54,8 +61,6 @@ export function applyDeliveryType(order, deliveryTypeId) {
     youSaveLabel: totalDiscount > 0 ? `You'll save ₹${totalDiscount}` : null,
   }
 }
-
-import { getStoresForSelectedPincode } from './testPincode'
 
 /**
  * Pickup stores for the session — real stores (<1km, closest first) for the

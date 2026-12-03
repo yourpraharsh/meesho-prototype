@@ -192,6 +192,107 @@ body:not(.ui-ios) .dtr .review-shell-back > svg {
   padding-bottom: 7.5px;
 }
 
+/* pickup listed first (retained "optimise selection", ?sel=top|hide): each card keeps its own
+   head and resting stroke, whatever its place */
+.dtr .dtr-delivery--pickup-first > .dtr-card--pickup:first-of-type > .dtr-card-head {
+  padding-top: 20.5px;
+  padding-bottom: 16px;
+}
+
+.dtr .dtr-delivery--pickup-first > .dtr-card--home > .dtr-card-head {
+  padding-top: 13.5px;
+  padding-bottom: 7.5px;
+}
+
+:where(.dtr .dtr-delivery--pickup-first) > .dtr-card--pickup:where(:first-of-type:not(.dtr-card--selected)) {
+  border-color: #cecede;
+}
+
+:where(.dtr .dtr-delivery--pickup-first) > .dtr-card--home:where(:not(.dtr-card--selected)) {
+  border-color: var(--grey-t4-bg);
+}
+
+/* ?sel=hide: the two cards fade in when Change reveals them */
+.dtr .dtr-delivery--revealed > .dtr-card {
+  animation: dtr-choice-reveal 0.2s ease-out;
+}
+
+@keyframes dtr-choice-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dtr .dtr-delivery--revealed > .dtr-card {
+    animation: none;
+  }
+}
+
+/* ?sel=hide "Delivery to" block: heading + Change on one row, then the chosen option as a
+   resting card (no radio, neutral stroke) */
+.dtr .dtr-deliver-to-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.dtr .dtr-deliver-to-head + .dtr-delivery-eta {
+  margin-top: -7px;
+}
+
+.dtr .dtr-deliver-to-change {
+  min-height: 24px;
+  padding: 4px 0;
+}
+
+.dtr .dtr-delivery > .dtr-card.dtr-deliver-to-card {
+  border: 1px solid var(--grey-t4-bg);
+  cursor: default;
+}
+
+/* head without a radio: same row as the pickup card's, label to the right edge */
+.dtr .dtr-deliver-to-card > .dtr-card-head {
+  padding: 14px 14px 12px 11px;
+}
+
+.dtr .dtr-deliver-to-card > .dtr-card-head > .dtr-card-price:not(.dtr-card-price--pickup) {
+  min-height: 24px;
+}
+
+.dtr .dtr-deliver-to-card > .dtr-card-head > .dtr-card-price:not(.dtr-card-price--pickup)::after {
+  height: 24px;
+}
+
+/* the block ends 12px under the store row, or under the waiting-parcel line (beats the store
+   block's own 4px bottom, set further down) */
+.dtr .dtr-delivery > .dtr-deliver-to-card > .dtr-store:last-child {
+  padding-bottom: 12px;
+}
+
+.dtr .dtr-delivery > .dtr-deliver-to-card > .dtr-waiting {
+  margin-bottom: 12px;
+}
+
+/* the home address: up to two lines (no Change of its own: the block's Change covers it) */
+.dtr .dtr-deliver-to-card .dtr-deliver-to-address {
+  display: -webkit-box;
+  white-space: normal;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.dtr .dtr-deliver-to-card > .dtr-card-address {
+  padding-top: 10px;
+  padding-bottom: 12px;
+}
+
 /* price column: 12px to the dashed 35.45px divider (Vector 941, #CECEDE) at x73 */
 .dtr .dtr-card-price {
   position: relative;

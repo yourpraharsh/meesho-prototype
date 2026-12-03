@@ -2,8 +2,33 @@ import { useEffect, useState } from 'react'
 import { useRailActions } from '../context/RailContext'
 import { scrollRootTo } from '../utils/scrollRoot'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
-import { deliveryOtp, etaDay, getOrderById, isOutForDelivery, orderNumber, shortDate, shortEta, updateOrder } from '../utils/orders'
+import {
+  deliveryOtp,
+  etaDay,
+  getOrderById,
+  isOutForDelivery,
+  ORDER_STATUS,
+  orderNumber,
+  shortDate,
+  shortEta,
+  updateOrder,
+} from '../utils/orders'
 import { DELIVERY_TYPE, getPickupSavings, getPickupStores, PICKUP_HOLD_DAYS } from '../utils/deliveryTypes'
+import { getHoldArm, isRetainedUser } from '../utils/retained'
+import {
+  CompleteTheLook,
+  CounterCheck,
+  HeldCard,
+  ShareLinkCard,
+  TripCard,
+} from '../components/order/odp/RetainedOdp.jsx'
+import {
+  canReturnAtStore,
+  dayDate,
+  holdEndOffset,
+  refundTarget,
+  scrollToSection,
+} from '../components/order/odp/orderHelpers.js'
 import { getReturnTypeById } from '../utils/checkoutConfig'
 import { parseHoursRange } from '../utils/pickupVariants'
 import { getProductById } from '../data/products'
@@ -510,8 +535,11 @@ function CompareVisual({ store, savings, onOpen }) {
 export default function OrderDetails() {
   const { id } = useParams()
   const navigate = useNavigate()
+  const location = useLocation()
   /* opened from My Orders → back to it; from Home's out-for-delivery bar → back to Home */
-  const returnTo = useLocation().state?.returnTo ?? '/orders'
+  const returnTo = location.state?.returnTo ?? '/orders'
+  /* "Shop for this trip" links land on the trip card */
+  const focusTrip = location.state?.focus === 'trip'
   const backLabel = returnTo === '/orders' ? 'Back to My Orders' : 'Back'
   const goBack = () => navigate(returnTo)
   useRailActions([{ id: 'back', icon: 'back', label: backLabel, onClick: goBack }])
@@ -529,10 +557,13 @@ export default function OrderDetails() {
       !readAsked()[order.id],
   )
 
-  /* an order opens at its top (Home's bars and lists navigate here from deep in a feed) */
+  /* an order opens at its top (Home's bars and lists navigate here from deep in a feed),
+     or at the trip card when asked */
   useEffect(() => {
-    scrollRootTo(0)
-  }, [id])
+    const trip = focusTrip ? document.getElementById('odp-trip') : null
+    if (trip) scrollToSection(trip, 'auto')
+    else scrollRootTo(0)
+  }, [id, focusTrip])
 
   useEffect(() => {
     if (!toast) return undefined
@@ -562,6 +593,26 @@ export default function OrderDetails() {
   /* the day it reached the store, from today: on the last day it arrived HOLD_DAYS - 1 days ago */
   const reachedDayOffset = order.pickupStage === 'last-day' ? -(HOLD_DAYS - 1) : 0
   const store = getPickupStores().find((s) => s.id === order.storeId) ?? getPickupStores()[0]
+  const storeName = order.storeName ?? store.name
+  /* Pickup regular: picked up / returned history, and a parcel at the store to add to */
+  const retained = isRetainedUser()
+  const pickedUp = isPickup && order.status === ORDER_STATUS.PICKED_UP
+  const returned = isPickup && order.status === ORDER_STATUS.RETURNED
+  const collected = pickedUp || returned
+  const held = retained && atStore && Boolean(order.holdExtended)
+  const holdEnd = holdEndOffset(order)
+  const refundAmount = order.refundAmount ?? order.payable
+  const collectedSteps = returned
+    ? [
+        ['Picked up', order.pickedUpAt],
+        ['Returned', order.returnedAt],
+        ['Refunded', order.refundedAt],
+      ]
+    : [
+        ['Ordered', order.placedAt],
+        ['Reached Store', order.arrivedAt],
+        ['Picked up', order.pickedUpAt],
+      ]
   const savings = getPickupSavings({ orderTotal: order.payable, qty: order.qty })
   const eta = etaDay(order.etaLabel)
   const returnLabel = getReturnTypeById(order.returnTypeId ?? 'all_easy').reviewLabel
@@ -644,63 +695,125 @@ export default function OrderDetails() {
               <div>
                 {/* pickupStage: set when Home's "Reached store" / "Last day" bar talks about it */}
                 <p className="odp-status-title">
-                  {order.pickupStage === 'last-day'
-                    ? 'Last day to pickup'
-                    : order.pickupStage === 'at-store'
-                      ? 'Reached Store'
-                      : 'Reaching Store'}
+                  {returned
+                    ? 'Refund successful'
+                    : pickedUp
+                      ? `Picked up from ${storeName}`
+                      : held
+                        ? 'Reached Store'
+                        : order.pickupStage === 'last-day'
+                          ? 'Last day to pickup'
+                          : order.pickupStage === 'at-store'
+                            ? 'Reached Store'
+                            : 'Reaching Store'}
                 </p>
                 <p className="odp-status-sub">
-                  {order.pickupStage === 'last-day'
-                    ? `Pick it up before ${closeTime} today`
-                    : order.pickupStage === 'at-store'
-                      ? `Ready for pickup · the store keeps it for ${HOLD_DAYS} days`
-                      : `Will reach store before ${closeTime}`}
+                  {returned
+                    ? `₹${refundAmount} refunded to ${refundTarget(order)}${order.refundedAt ? ` on ${dayDate(order.refundedAt)}` : ''}`
+                    : pickedUp
+                      ? order.pickedUpAt
+                        ? `Collected on ${dayDate(order.pickedUpAt)}`
+                        : 'Collected from the store'
+                      : held
+                        ? 'Holding till your new order arrives'
+                        : order.pickupStage === 'last-day'
+                          ? `Pick it up before ${closeTime} today`
+                          : order.pickupStage === 'at-store'
+                            ? `Ready for pickup · the store keeps it for ${HOLD_DAYS} days`
+                            : `Will reach store before ${closeTime}`}
                 </p>
               </div>
             </div>
 
-            <div className={`odp-track odp-track--pickup${atStore ? ' odp-track--at-store' : ''}`}>
-              <span className="odp-tooltip odp-tooltip--pickup">
-                <span className="odp-tooltip-row">
-                  <img className="odp-tooltip-dot" src={tooltipStatusSrc} alt="" aria-hidden />
-                  {address?.city ?? 'Nagpur'}
+            {/* collected / refunded: every stop done, no bubble and no lorry */}
+            <div
+              className={`odp-track odp-track--pickup${atStore || collected ? ' odp-track--at-store' : ''}${
+                collected ? ' odp-track--complete' : ''
+              }`}
+            >
+              {!collected && (
+                <span className="odp-tooltip odp-tooltip--pickup">
+                  <span className="odp-tooltip-row">
+                    <img className="odp-tooltip-dot" src={tooltipStatusSrc} alt="" aria-hidden />
+                    {address?.city ?? 'Nagpur'}
+                  </span>
+                  <span className="odp-tooltip-link">
+                    <span className="odp-tooltip-link-text">View Details</span>
+                    <img src={tooltipChevronSrc} alt="" />
+                  </span>
                 </span>
-                <span className="odp-tooltip-link">
-                  <span className="odp-tooltip-link-text">View Details</span>
-                  <img src={tooltipChevronSrc} alt="" />
-                </span>
-              </span>
+              )}
               <span className="odp-line" aria-hidden />
               <span className="odp-line odp-line--done odp-line--done-pickup" aria-hidden />
               <span className="odp-node odp-node--p1"><CheckNode done /></span>
               <span className="odp-node odp-node--p2"><CheckNode done /></span>
-              {!atStore && <span className="odp-truck odp-truck--pickup" aria-hidden><TruckIcon /></span>}
-              <span className="odp-node odp-node--p3"><CheckNode done={atStore} /></span>
+              {!atStore && !collected && <span className="odp-truck odp-truck--pickup" aria-hidden><TruckIcon /></span>}
+              <span className="odp-node odp-node--p3"><CheckNode done={atStore || collected} /></span>
             </div>
 
-            <div className="odp-steps odp-steps--pickup">
-              <span className="odp-step odp-step--done">
-                <b>Ordered</b>
-                <span>{atStore ? shortDate(Date.now(), reachedDayOffset - 3) : shortDate(order.placedAt)}</span>
-              </span>
-              <span className="odp-step odp-step--done">
-                <b>Shipped</b>
-                <span>{atStore ? shortDate(Date.now(), reachedDayOffset - 1) : shortDate(order.placedAt, 2)}</span>
-              </span>
-              <span className={`odp-step odp-step--end${atStore ? ' odp-step--done' : ''}`}>
-                <b>Reached Store</b>
-                <span>{atStore ? shortDate(Date.now(), reachedDayOffset) : eta}</span>
-              </span>
-            </div>
+            {collected ? (
+              <div className="odp-steps odp-steps--pickup">
+                {collectedSteps.map(([label, ts], i) => (
+                  <span key={label} className={`odp-step odp-step--done${i === collectedSteps.length - 1 ? ' odp-step--end' : ''}`}>
+                    <b>{label}</b>
+                    <span>{ts ? shortDate(ts) : '----'}</span>
+                  </span>
+                ))}
+              </div>
+            ) : (
+              <div className="odp-steps odp-steps--pickup">
+                <span className="odp-step odp-step--done">
+                  <b>Ordered</b>
+                  <span>{atStore ? shortDate(Date.now(), reachedDayOffset - 3) : shortDate(order.placedAt)}</span>
+                </span>
+                <span className="odp-step odp-step--done">
+                  <b>Shipped</b>
+                  <span>{atStore ? shortDate(Date.now(), reachedDayOffset - 1) : shortDate(order.placedAt, 2)}</span>
+                </span>
+                <span className={`odp-step odp-step--end${atStore ? ' odp-step--done' : ''}`}>
+                  <b>Reached Store</b>
+                  <span>{atStore ? shortDate(Date.now(), reachedDayOffset) : eta}</span>
+                </span>
+              </div>
+            )}
           </section>
 
-          <section className="odp-section odp-cancel">
-            <span className="odp-cancel-text">Cancellation not available post shipping</span>
-            <button type="button" className="odp-link">
-              Know More
-            </button>
-          </section>
+          {collected ? (
+            /* the status card's footer: a collected order goes back at the store */
+            retained &&
+            canReturnAtStore(order) && (
+              <section className="odp-section odp-cancel odp-return-note">
+                <span className="odp-cancel-text">
+                  Changed your mind? Return it at <b>{storeName}</b> on your next visit. No need to wait at home for a
+                  pickup.
+                </span>
+              </section>
+            )
+          ) : (
+            <section className="odp-section odp-cancel">
+              <span className="odp-cancel-text">Cancellation not available post shipping</span>
+              <button type="button" className="odp-link">
+                Know More
+              </button>
+            </section>
+          )}
+
+          {/* Pickup regular, parcel at the store: shop more and collect both in one visit */}
+          {retained &&
+            atStore &&
+            (held ? (
+              <HeldCard
+                storeName={storeName}
+                holdEnd={holdEnd}
+                newOrderId={getOrderById(order.heldForOrderId) ? order.heldForOrderId : null}
+                onOpenOrder={() => navigate(`/orders/${order.heldForOrderId}`, { state: { returnTo: `/orders/${order.id}` } })}
+              />
+            ) : (
+              <TripCard order={order} arm={getHoldArm()} holdEnd={holdEnd} />
+            ))}
+
+          {retained && pickedUp && <CompleteTheLook order={order} />}
+          {retained && pickedUp && <ShareLinkCard />}
 
           <section className="odp-section odp-store-section" aria-label="Pickup store">
             <div className="odp-address-head">
@@ -710,12 +823,18 @@ export default function OrderDetails() {
               </span>
             </div>
             <p className="odp-store-sub">
-              {atStore ? 'Your order is waiting at this store' : 'Pickup your order once it reaches this store'}
+              {returned
+                ? 'You returned this order here'
+                : pickedUp
+                  ? 'You picked up this order here'
+                  : atStore
+                    ? 'Your order is waiting at this store'
+                    : 'Pickup your order once it reaches this store'}
             </p>
             <div className="odp-store">
               <StorePhoto src={store.photo} className="odp-store-photo" />
               <div className="odp-store-body">
-                <p className="odp-store-name">{order.storeName ?? store.name}</p>
+                <p className="odp-store-name">{storeName}</p>
                 <p className="odp-store-meta">
                   <span className="odp-meta-icon">
                     <img src={metaPinSrc} alt="" />
@@ -740,12 +859,15 @@ export default function OrderDetails() {
                 </div>
               </div>
             </div>
-            <div className="odp-howto">
-              <span className="odp-cancel-text">See how to pickup your order</span>
-              <button type="button" className="odp-link">
-                View Details
-              </button>
-            </div>
+            {retained && atStore && <CounterCheck />}
+            {!collected && (
+              <div className="odp-howto">
+                <span className="odp-cancel-text">See how to pickup your order</span>
+                <button type="button" className="odp-link">
+                  View Details
+                </button>
+              </div>
+            )}
           </section>
         </>
       ) : (
@@ -871,6 +993,12 @@ export default function OrderDetails() {
             </span>
             <span className="odp-pay-amount">₹{order.payable}</span>
           </div>
+          {returned && (
+            <div className="odp-pay-row odp-refund-row">
+              <span className="odp-pay-label">Refunded to {refundTarget(order)}</span>
+              <span className="odp-pay-amount odp-refund-amount">₹{refundAmount}</span>
+            </div>
+          )}
         </div>
       </section>
 

@@ -3,6 +3,7 @@ import { useRailActions } from '../../context/RailContext'
 import { getHeroImageForProduct } from '../../data/categoryProductImages'
 import { ReviewDiscountMarker } from '../plp/PlpPriceMarkers'
 import { buildOrderDiscountLines, getPlpIndexForProduct } from '../../utils/orderDiscountLines'
+import { reachDays, weekdayIn } from '../order/odp/orderHelpers'
 import CartStepPill from '../cart/CartStepPill'
 import { getStoreFaqVariantForProduct } from '../../utils/pickupVariants'
 import {
@@ -38,6 +39,13 @@ const BackIcon = () => (
   </svg>
 )
 
+/* the footer CTA's store glyph (the pickup strip's store icon, soldby-store.svg), in the
+   button's text colour: it stands for "Pickup at" so the store name gets the room */
+const CtaStoreIcon = () => (
+  <svg className="dtr-footer-continue-store-icon" viewBox="0 0 16.1 14.1" width="12" height="11" fill="currentColor" aria-hidden>
+    <path d="M16.035 4.429L15.035 0.429C14.98 0.206 14.779 0.05 14.55 0.05H1.55C1.321 0.05 1.12 0.206 1.065 0.429L0.065 4.429C0.055 4.468 0.05 4.509 0.05 4.55C0.05 5.388 0.447 6.127 1.05 6.581V13.55C1.05 13.826 1.274 14.05 1.55 14.05H6.55C6.826 14.05 7.05 13.826 7.05 13.55V10.05H9.05V13.55C9.05 13.826 9.274 14.05 9.55 14.05H14.55C14.826 14.05 15.05 13.826 15.05 13.55V6.581C15.653 6.127 16.05 5.388 16.05 4.55C16.05 4.509 16.045 4.468 16.035 4.429ZM14.05 13.05H10.05V9.55C10.05 9.274 9.826 9.05 9.55 9.05H6.55C6.274 9.05 6.05 9.274 6.05 9.55V13.05H2.05V7.01C2.173 7.031 2.297 7.05 2.425 7.05C3.187 7.05 3.865 6.671 4.3 6.083C4.735 6.671 5.413 7.05 6.175 7.05C6.937 7.05 7.615 6.671 8.05 6.083C8.485 6.671 9.163 7.05 9.925 7.05C10.687 7.05 11.365 6.671 11.8 6.083C12.235 6.671 12.913 7.05 13.675 7.05C13.803 7.05 13.927 7.031 14.05 7.01V13.05ZM13.675 6.05C12.917 6.05 12.3 5.377 12.3 4.55C12.3 4.274 12.076 4.05 11.8 4.05C11.524 4.05 11.3 4.274 11.3 4.55C11.3 5.377 10.683 6.05 9.925 6.05C9.167 6.05 8.55 5.377 8.55 4.55C8.55 4.274 8.326 4.05 8.05 4.05C7.774 4.05 7.55 4.274 7.55 4.55C7.55 5.377 6.933 6.05 6.175 6.05C5.417 6.05 4.8 5.377 4.8 4.55C4.8 4.274 4.576 4.05 4.3 4.05C4.024 4.05 3.8 4.274 3.8 4.55C3.8 5.377 3.183 6.05 2.425 6.05C1.685 6.05 1.079 5.408 1.051 4.608L1.941 1.05H14.16L15.05 4.608C15.021 5.408 14.415 6.05 13.675 6.05Z" />
+  </svg>
+)
 
 const ChevronDownIcon = ({ expanded }) => (
   <svg
@@ -53,8 +61,9 @@ const ChevronDownIcon = ({ expanded }) => (
 )
 
 
-/** Compact cart item row (cart 1:1097): image | title, price, rating · Size / Qty, ETA. */
-function CartItemRow({ line, deliveryEta }) {
+/** Compact cart item row (cart 1:1097): image | title, price, rating · Size / Qty, ETA.
+ *  `pickupReach` (a Pickup regular on pickup): the product's reach day, never a date. */
+function CartItemRow({ line, deliveryEta, pickupReach = false }) {
   const { product } = line
   const rating = getLineRating(product)
   return (
@@ -85,13 +94,22 @@ function CartItemRow({ line, deliveryEta }) {
               </span>
             </span>
           </div>
-          {deliveryEta && (
+          {pickupReach ? (
             <p className="dtr-citem-eta">
               <span className="dtr-citem-truck" aria-hidden />
               <span className="dtr-citem-eta-text">
-                Free Delivery by <strong>{deliveryEta}</strong>
+                Reaches the store by <strong>{weekdayIn(reachDays(product))}</strong>
               </span>
             </p>
+          ) : (
+            deliveryEta && (
+              <p className="dtr-citem-eta">
+                <span className="dtr-citem-truck" aria-hidden />
+                <span className="dtr-citem-eta-text">
+                  Free Delivery by <strong>{deliveryEta}</strong>
+                </span>
+              </p>
+            )
           )}
         </div>
       </div>
@@ -105,11 +123,16 @@ function CartItemRow({ line, deliveryEta }) {
  *
  * Cart mode (`items` = computeCartOrder(...).lines, `order` = that cart total): step 2/3 header
  * with the cart stepper, Select Delivery Type at the top, then one compact row per line, a static "Price Details (N Products)" block
- * with one Total Discount row and the savings banner, and Continue calls onContinue({ storeId }).
- * Without `items` (Buy Now) everything renders and behaves as before.
+ * with one Total Discount row and the savings banner.
+ * Without `items` (Buy Now) everything renders and behaves as before. Continue calls
+ * onContinue({ storeId }) in both modes.
  * The Select Delivery Type section itself is DeliveryTypeSection (shared with the cart);
  * `onStoreChange` reports a store change, `autoOpenEdu` false skips a variant's education
- * sheet on landing.
+ * sheet on landing. `lastChoice` (retained only, { deliveryTypeId, storeId }): the section's
+ * last-choice treatment, and the CTA names the store while pickup is chosen.
+ * `selection` (retained only, utils/pickupSelection): 'top' lists pickup first; 'hide' puts a
+ * "Delivery to" block at the top of the body (Buy Now too) that Change opens into both options;
+ * `choiceOpenAtStart` lands with them open.
  */
 export default function DeliveryTypeReview({
   product,
@@ -128,6 +151,13 @@ export default function DeliveryTypeReview({
   initialStoreId = null,
   onStoreChange = null,
   autoOpenEdu = true,
+  lastChoice = null,
+  selection = null,
+  choiceOpenAtStart = false,
+  storeSheetAtStart = false,
+  /* the cart's step pill; the retained two-step cart's Change keeps its 2-step count */
+  step = 2,
+  stepTotal = 3,
 }) {
   useRailActions([{ id: 'back', icon: 'back', label: 'Back', onClick: onBack }])
   const isCart = items != null
@@ -152,8 +182,14 @@ export default function DeliveryTypeReview({
     faqVariant: getStoreFaqVariantForProduct(
       product?.product_id ?? product?.productId ?? product?.id ?? items?.[0]?.productId,
     ),
+    lastChoice,
+    selection,
+    choiceOpenAtStart,
+    storeSheetAtStart,
   })
   const { activeStore, isPickup, pickupSavings, effectiveOrder, treatment, variantProps } = choice
+  /* retained: "Continue · Pickup at <store>" (the store icon and name on a second line) */
+  const ctaStore = lastChoice && isPickup ? activeStore?.name : null
 
   const heroSrc = isCart
     ? null
@@ -180,7 +216,7 @@ export default function DeliveryTypeReview({
           <h1 className="review-shell-title">Review Your Order</h1>
           {/* cart: a STEP 2/3 pill at the right of the nav (no stepper, not in the app);
               Buy Now shows no step progress on any skin */}
-          {isCart ? <CartStepPill current={2} /> : <span className="glass-nav-spacer" aria-hidden />}
+          {isCart ? <CartStepPill current={step} total={stepTotal} /> : <span className="glass-nav-spacer" aria-hidden />}
         </div>
         {!isCart && <span className="review-shell-step-spacer" aria-hidden />}
       </header>
@@ -200,10 +236,16 @@ export default function DeliveryTypeReview({
         {/* Cart: Select Delivery Type comes first — home vs store pickup for the whole cart;
             no "Order will reach by" line (each row already shows its delivery date) */}
         {isCart && <DeliveryTypeSection choice={choice} onChangeAddress={onChangeAddress} />}
+        {/* 'hide': Buy Now's delivery choice is the "Delivery to" area, at the top */}
+        {!isCart && selection === 'hide' && (
+          <DeliveryTypeSection choice={choice} deliveryEta={deliveryEta} onChangeAddress={onChangeAddress} />
+        )}
 
         {/* Item card(s) */}
         {isCart ? (
-          items.map((line) => <CartItemRow key={line.key} line={line} deliveryEta={deliveryEta} />)
+          items.map((line) => (
+            <CartItemRow key={line.key} line={line} deliveryEta={deliveryEta} pickupReach={Boolean(lastChoice) && isPickup} />
+          ))
         ) : (
         <button type="button" className="review-shell-section dtr-item" onClick={onBack}>
           <img className="dtr-item-img" src={heroSrc} alt="" />
@@ -227,7 +269,7 @@ export default function DeliveryTypeReview({
         )}
 
         {/* Buy Now: Select Delivery Type under the item */}
-        {!isCart && (
+        {!isCart && selection !== 'hide' && (
           <DeliveryTypeSection choice={choice} deliveryEta={deliveryEta} onChangeAddress={onChangeAddress} />
         )}
 
@@ -332,10 +374,22 @@ export default function DeliveryTypeReview({
         </div>
         <button
           type="button"
-          className="dtr-footer-continue"
-          onClick={isCart ? () => onContinue?.({ storeId: activeStore?.id ?? null }) : onContinue}
+          className={`dtr-footer-continue${ctaStore ? ' dtr-footer-continue--store' : ''}`}
+          aria-label={ctaStore ? `Continue · Pickup at ${ctaStore}` : undefined}
+          onClick={() => onContinue?.({ storeId: activeStore?.id ?? null })}
         >
-          Continue
+          {ctaStore ? (
+            <>
+              <span className="dtr-footer-continue-main">Continue</span>
+              {/* the store icon in place of "Pickup at"; a long name wraps to a 2nd line */}
+              <span className="dtr-footer-continue-sub">
+                <CtaStoreIcon />
+                {ctaStore}
+              </span>
+            </>
+          ) : (
+            'Continue'
+          )}
         </button>
       </footer>
 

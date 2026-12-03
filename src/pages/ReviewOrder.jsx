@@ -20,6 +20,8 @@ import SkinText from '../components/SkinText'
 import { DELIVERY_TYPE } from '../utils/deliveryTypes'
 import { getPickupVariantById, getPickupVariantForProduct } from '../utils/pickupVariants'
 import { isCodTestUser } from '../utils/testPincode'
+import { getRetainedProfile, isRetainedUser } from '../utils/retained'
+import { getPickupSelectionVariant, pickupFirst } from '../utils/pickupSelection'
 import AddressPicker from '../components/review/AddressPicker'
 import PaymentMethodSection from '../components/review/PaymentMethodSection'
 import UnifiedCheckoutV4 from '../components/review/UnifiedCheckoutV4'
@@ -77,9 +79,26 @@ export default function ReviewOrder() {
     () => location.state?.paymentMethodId ?? getDefaultPaymentMethod(cohort),
   )
 
+  /* Retained: opens on the last checkout's choice (pickup at their last store); no first-time
+     pickup treatment */
+  const [retained] = useState(isRetainedUser)
+  const [lastChoice] = useState(() => {
+    if (!retained) return null
+    const profile = getRetainedProfile()
+    return { deliveryTypeId: profile.lastDeliveryTypeId, storeId: profile.lastStoreId }
+  })
+
+  /* "optimise selection" lab (retained only, ?sel=): 'top' / 'hide' start on pickup at the last
+     store even after a home order; 'last' starts on the last choice */
+  const [selection] = useState(getPickupSelectionVariant)
   const [deliveryTypeId, setDeliveryTypeId] = useState(
-    () => location.state?.deliveryTypeId ?? DELIVERY_TYPE.HOME,
+    () =>
+      location.state?.deliveryTypeId ??
+      (lastChoice && pickupFirst(selection) ? DELIVERY_TYPE.PICKUP : lastChoice?.deliveryTypeId) ??
+      DELIVERY_TYPE.HOME,
   )
+  /* the store chosen before (payment's Back), else the retained shopper's last store */
+  const initialStoreId = location.state?.storeId ?? lastChoice?.storeId ?? null
 
   useEffect(() => {
     if (location.state?.paymentMethodId) {
@@ -128,6 +147,21 @@ export default function ReviewOrder() {
   }
 
   const goToPaymentStep = (extraState = {}) => {
+    /* Back from payment (the browser's / system Back too) returns to this entry: it reopens on
+       the choice made here, not on what it opened with (Quick Buy's "Change store": pickup at
+       the last store, both options revealed, the store list open), as CartReview's `settled` */
+    const chosen = extraState.deliveryTypeId
+      ? { deliveryTypeId: extraState.deliveryTypeId, storeId: extraState.storeId ?? null }
+      : null
+    if (chosen || location.state?.openStores || location.state?.revealDelivery) {
+      navigate(
+        { pathname: location.pathname, search: location.search },
+        {
+          replace: true,
+          state: { ...location.state, ...chosen, openStores: false, revealDelivery: false },
+        },
+      )
+    }
     const isLegacyV3OrV4 =
       variant === REVIEW_VARIANT.PAYMENT_INLINE || variant === REVIEW_VARIANT.PAYMENT_STEP
     navigate(`/product/${id}/payment`, {
@@ -298,11 +332,12 @@ export default function ReviewOrder() {
   /* Default — Self-pickup v2 delivery-type review (Figma 779:50287).
      Pickup-anytime lab (Figma 2146:110053): first 8 feed products each carry
      one education variant; ?pv=1..8 overrides for demos. COD-cohort testers
-     see the plain card instead — their education is the UPI-only strip. */
+     see the plain card instead — their education is the UPI-only strip — and
+     so do retained shoppers unless ?pv= forces an arm. */
   const pickupVariant = isCodTestUser()
     ? null
     : getPickupVariantById(searchParams.get('pv')) ??
-      getPickupVariantForProduct(product.product_id ?? product.id)
+      (retained ? null : getPickupVariantForProduct(product.product_id ?? product.id))
 
   return (
     <div className="review-page">
@@ -317,8 +352,15 @@ export default function ReviewOrder() {
         onSelectDeliveryType={setDeliveryTypeId}
         onBack={handleBack}
         onChangeAddress={() => setShowPicker(true)}
-        onContinue={() => goToPaymentStep({ deliveryTypeId })}
+        /* the chosen store rides to payment, so the placed order and ODP name it */
+        onContinue={({ storeId = null } = {}) => goToPaymentStep({ deliveryTypeId, storeId })}
         pickupVariant={pickupVariant}
+        initialStoreId={initialStoreId}
+        lastChoice={lastChoice}
+        selection={selection}
+        /* Quick Buy's "Change store" lands with both options open ('hide') */
+        choiceOpenAtStart={Boolean(location.state?.revealDelivery)}
+        storeSheetAtStart={Boolean(location.state?.openStores)}
       />
       {showPicker && (
         <AddressPicker

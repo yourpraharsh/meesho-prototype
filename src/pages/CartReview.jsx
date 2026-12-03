@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom'
-import { CART_ADDRESS_KEY, useCart } from '../context/CartContext'
+import { CART_ADDRESS_KEY, resolveCartDelivery, useCart } from '../context/CartContext'
 import { computeCartOrder } from '../utils/computeCartOrder'
 import { scrollRootTo } from '../utils/scrollRoot'
 import { getDeliveryEtaForPin } from '../utils/checkoutConfig'
@@ -10,6 +10,8 @@ import DeliveryTypeReview from '../components/review/DeliveryTypeReview'
 import { DELIVERY_TYPE } from '../utils/deliveryTypes'
 import { STEADY_CLOSED_VARIANT, STEADY_STATE_VARIANT, getPickupVariantById } from '../utils/pickupVariants'
 import { getSelectedCardVariant, isCodTestUser } from '../utils/testPincode'
+import { getRetainedProfile, isRetainedUser } from '../utils/retained'
+import { getPickupSelectionVariant, pickupFirst } from '../utils/pickupSelection'
 import AddressPicker from '../components/review/AddressPicker'
 import { useCheckoutAddress } from '../components/review/useCheckoutAddress'
 import '../components/review/ReviewShell.css'
@@ -37,17 +39,44 @@ export default function CartReview() {
   const firstProduct = lines[0]?.product ?? null
 
   const cohort = getUserPaymentCohort(searchParams.get('cohort'), firstProduct?.categoryId)
+  /* opened by the retained two-step cart's Change: still step 1 of 2 (payment is 2/2) */
+  const twoStep = Boolean(location.state?.twoStep)
+
+  /* Retained: opens on the last checkout's choice (pickup at their last store) until this cart
+     makes its own; no first-time pickup treatment */
+  const [retained] = useState(isRetainedUser)
+  const [lastChoice] = useState(() => {
+    if (!retained) return null
+    const profile = getRetainedProfile()
+    return { deliveryTypeId: profile.lastDeliveryTypeId, storeId: profile.lastStoreId }
+  })
+  /* "optimise selection" lab (retained only, ?sel=): 'top' / 'hide' start on pickup at the last
+     store even after a home order; 'last' starts on the last choice */
+  const [selection] = useState(getPickupSelectionVariant)
+  const startChoice =
+    lastChoice && pickupFirst(selection) ? { ...lastChoice, deliveryTypeId: DELIVERY_TYPE.PICKUP } : lastChoice
+  const cartDelivery = resolveCartDelivery(delivery, startChoice)
+  /* 'hide': the two-step cart's "Pickup at <store> · Change" lands with both options open (that
+     cart goes straight to payment, so only its Change leads here). The cart is two-step on the
+     same start choice (pickup first, Cart.jsx) */
+  const [choiceOpenAtStart] = useState(
+    () =>
+      selection === 'hide' &&
+      Boolean(location.state?.fromCart) &&
+      !location.state?.settled &&
+      cartDelivery.deliveryTypeId === DELIVERY_TYPE.PICKUP,
+  )
 
   /* starts on the choice made here before (back to the cart and in again, or payment's Back);
      every change is remembered with the cart */
   const [deliveryTypeId, setDeliveryTypeIdState] = useState(
-    () => location.state?.deliveryTypeId ?? delivery.deliveryTypeId ?? DELIVERY_TYPE.HOME,
+    () => location.state?.deliveryTypeId ?? cartDelivery.deliveryTypeId ?? DELIVERY_TYPE.HOME,
   )
   const setDeliveryTypeId = (id) => {
     setDeliveryTypeIdState(id)
     setDelivery({ deliveryTypeId: id })
   }
-  const initialStoreId = location.state?.storeId ?? delivery.storeId ?? null
+  const initialStoreId = location.state?.storeId ?? cartDelivery.storeId ?? lastChoice?.storeId ?? null
   /* payment's Back can bring a different choice (its COD switch moves pickup to home): the
      remembered choice follows it */
   useEffect(() => {
@@ -106,21 +135,22 @@ export default function CartReview() {
           paymentMethodId: null,
           deliveryTypeId,
           storeId,
+          ...(twoStep ? { twoStep: true } : {}),
         },
       },
     )
   }
 
-  /* Pickup card, two variants (Figma self-pickup v3 · self pickup at cart), picked by the moderator
-     in the test gate (or ?card=open|closed): Variant 1 card always open (also the default);
-     Variant 2 card closed until pickup is chosen (tapping it opens it). Both play the first-visit
-     FTUX on the first 3 landings (?spot=reset replays it), then the Self-pickup v2 "Steady State"
-     (band grows in, mint flash, rest). ?pv=1..3 still demos a lab arm; COD-cohort testers see the
-     plain card (their education is the UPI-only strip). */
+  /* Pickup card (Figma self-pickup v3 · self pickup at cart): Variant 1, always open, for everyone.
+     ?card=closed is a hidden demo of Variant 2 (closed until pickup is chosen; the gate no longer
+     asks). Both play the first-visit FTUX on the first 3 landings (?spot=reset replays it), then
+     the Self-pickup v2 "Steady State" (band grows in, mint flash, rest). ?pv=1..3 still demos a lab
+     arm; COD-cohort testers see the plain card (their education is the UPI-only strip), and
+     retained shoppers the plain card unless ?pv= forces an arm. */
   const cardVariant = getSelectedCardVariant() === 'closed' ? STEADY_CLOSED_VARIANT : STEADY_STATE_VARIANT
   const pickupVariant = isCodTestUser()
     ? null
-    : getPickupVariantById(searchParams.get('pv')) ?? cardVariant
+    : getPickupVariantById(searchParams.get('pv')) ?? (retained ? null : cardVariant)
 
   return (
     <div className="review-page">
@@ -137,6 +167,11 @@ export default function CartReview() {
         pickupVariant={pickupVariant}
         initialStoreId={initialStoreId}
         onStoreChange={(id) => setDelivery({ storeId: id })}
+        lastChoice={lastChoice}
+        selection={selection}
+        choiceOpenAtStart={choiceOpenAtStart}
+        step={twoStep ? 1 : 2}
+        stepTotal={twoStep ? 2 : 3}
       />
       {showPicker && (
         <AddressPicker

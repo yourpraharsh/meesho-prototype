@@ -10,6 +10,10 @@ import { useRailActions } from '../context/RailContext'
 import { scrollRootTo } from '../utils/scrollRoot'
 import { useCommittedPosture, useCommittedSplit, useUiLayout } from '../utils/uiTheme'
 import PdpSimilarStrip from '../components/pdp/PdpSimilarStrip'
+import QuickBuySheet from '../components/pdp/QuickBuySheet'
+import { getLastOrderPrice, getLastOrderSizeLabel, getRetainedProfile, isRetainedUser } from '../utils/retained'
+import { useFeedPickupPrice, withPickupPrice } from '../utils/feedPrice'
+import { isFashionProduct } from '../utils/plpCardAttributes'
 import sotBackIcon from '../assets/pdp-sot/top/appbar-back.svg'
 import sotLanguageIcon from '../assets/pdp-sot/top/appbar-language.svg'
 import sotSearchIcon from '../assets/pdp-sot/top/appbar-search.svg'
@@ -72,6 +76,7 @@ import '../styles/pdp-sot/highlights.css'
 import '../styles/pdp-sot/reviews.css'
 import '../styles/pdp-sot/bottom.css'
 import '../styles/cart-sot/badge.css'
+import '../components/pdp/PdpRetained.css'
 import pdpsFavoriteIcon from '../assets/pdp-sot/info/favorite.svg'
 import pdpsShareIcon from '../assets/pdp-sot/info/share.svg'
 
@@ -120,7 +125,7 @@ const ThumbsUpIcon = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="14" height="14"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>
 )
 
-function getInitialSelectedOptions(layers, categoryId) {
+function getInitialSelectedOptions(layers, categoryId, preselect = null) {
   const out = {}
   layers?.forEach((layer) => {
     // Shoes — no color axis; size/pack optional on PDP
@@ -134,8 +139,32 @@ function getInitialSelectedOptions(layers, categoryId) {
       : layer.options?.[0]
     if (option) out[layer.axis_id] = option.option_id
   })
+  return applyPreselect(out, layers, preselect)
+}
+
+/* location.state.preselectColor / preselectSize (a label or an option id) pick that colour
+   variant and size on load */
+function applyPreselect(selected, layers, preselect) {
+  if (!preselect?.color && !preselect?.size) return selected
+  const out = { ...selected }
+  const pick = (layer, wanted) => {
+    if (!layer || wanted == null || wanted === '') return
+    const key = String(wanted).toLowerCase()
+    const option = layer.options?.find(
+      (o) => String(o.option_id).toLowerCase() === key || String(o.label ?? '').toLowerCase() === key,
+    )
+    if (option) out[layer.axis_id] = option.option_id
+  }
+  pick(layers?.find((l) => l.layer_type === 'VISUAL' && !isGalleryLookLayer(l)), preselect.color)
+  pick(
+    layers?.find((l) => l.axis_id === 'size') ?? getBuyNowFunctionalLayer(layers ?? []),
+    preselect.size,
+  )
   return out
 }
+
+/* apparel and footwear: where "wrong size" returns happen */
+const isWearable = (product) => isFashionProduct(product) || product?.categoryId === 'mens_shoes'
 
 /** Hero image priority: VALUE.selected.image.asset_ref → VISUAL.selected.image.asset_ref → base_media.hero_image. */
 function resolveHeroAssetRef(product, selectedOptions) {
@@ -183,9 +212,11 @@ export default function ProductDetails() {
   const location = useLocation()
   const product = getProductById(id)
 
-  /* Back opens the page the product came from when that was a search (it restores its own
-     scroll), otherwise Home; checkout's Back carries the same returnTo through */
-  const searchReturn = location.state?.returnTo?.startsWith('/search') ? location.state.returnTo : null
+  /* Back opens the page the product came from when that was a search, a shelf or an order page
+     (a Pickup regular's category page too; each restores its own scroll), otherwise Home;
+     checkout's Back carries the same returnTo through */
+  const backPages = isRetainedUser() ? /^\/(search|shelf|category\/|orders\/)/ : /^\/(search|shelf|orders\/)/
+  const searchReturn = backPages.test(location.state?.returnTo ?? '') ? location.state.returnTo : null
   const handleBack = useCallback(() => {
     navigate(searchReturn ?? '/')
   }, [navigate, searchReturn])
@@ -208,11 +239,23 @@ export default function ProductDetails() {
       ),
     [layers, product],
   )
+  const preselect = { color: location.state?.preselectColor, size: location.state?.preselectSize }
   const [selectedOptions, setSelectedOptions] = useState(() =>
-    getInitialSelectedOptions(layers, product?.categoryId),
+    getInitialSelectedOptions(layers, product?.categoryId, preselect),
   )
   const [heroIndex, setHeroIndex] = useState(0)
   const [showBuyNowSheet, setShowBuyNowSheet] = useState(false)
+  /* Pickup regulars: Buy Now opens Quick Buy ("Your order") instead of the review */
+  const [showQuickBuy, setShowQuickBuy] = useState(false)
+  const retained = isRetainedUser()
+  const retainedProfile = useMemo(() => (retained ? getRetainedProfile() : null), [retained])
+  /* Pickup regulars, feedPrice drop / switch ON: product rails price as the feed cards do */
+  const { showPickupPrice: feedPickupPrice } = useFeedPickupPrice()
+  const usualSize = retainedProfile && product ? retainedProfile.usualSizeFor(product) : null
+  const lastOrderPrice = useMemo(
+    () => (retained ? getLastOrderPrice(id) : null),
+    [retained, id],
+  )
   /* which CTA opened the size sheet: 'buy' (Buy Now → review) or 'cart' (Add to Cart) */
   const [sheetCta, setSheetCta] = useState('buy')
   const { items: cartItems, count: cartCount, addItem: addCartItem } = useCart()
@@ -236,7 +279,8 @@ export default function ProductDetails() {
 
   useEffect(() => {
     scrollRootTo(0)
-    setSelectedOptions(getInitialSelectedOptions(layers, product?.categoryId))
+    setSelectedOptions(getInitialSelectedOptions(layers, product?.categoryId, preselect))
+    setShowQuickBuy(false)
     setHeroIndex(0)
     setSectionShimmerLayer(null)
     setSectionOosLabel(null)
@@ -271,6 +315,17 @@ export default function ProductDetails() {
 
   const handleBuyNow = useCallback(() => {
     if (!product) return
+    if (retained) {
+      /* Quick Buy opens on what they bought last time (a buy-again item), else their usual size */
+      const layer = buyNowFunctionalLayer
+      if (layer && !selectedOptions[layer.axis_id]) {
+        const wanted = getLastOrderSizeLabel(product.product_id) ?? usualSize
+        const option = layer.options?.find((o) => o.label === wanted && !buyNowOosIds?.has(o.option_id))
+        if (option) setOption(layer.axis_id, option.option_id, layers)
+      }
+      setShowQuickBuy(true)
+      return
+    }
     if (isBuyNowSizeSelectionValid(buyNowFunctionalLayer, selectedOptions, buyNowOosIds)) {
       goToReview(
         buildCheckoutState(product, layers, selectedOptions, 'all_easy', buyNowFunctionalLayer),
@@ -279,7 +334,7 @@ export default function ProductDetails() {
     }
     setSheetCta('buy')
     setShowBuyNowSheet(true)
-  }, [product, buyNowFunctionalLayer, selectedOptions, buyNowOosIds, goToReview, layers])
+  }, [product, retained, buyNowFunctionalLayer, selectedOptions, buyNowOosIds, goToReview, layers, usualSize, setOption])
 
   /* Cart icons (app bar, Duo rail) and the toast's "View Cart" */
   const goToCart = useCallback(() => {
@@ -589,6 +644,11 @@ export default function ProductDetails() {
   }
 
   const soldBy = getSoldByInfo(product)
+  /* Pickup regulars: today's price under their last order of this product */
+  const buyAgainLess =
+    lastOrderPrice != null && pdpFlavour ? Math.max(0, Math.round(lastOrderPrice - pdpFlavour.price)) : 0
+  const similarCompare = retained ? { price: pdpFlavour?.price ?? displayPrice, rating: ratingValue } : null
+  const showStoreReturn = retained && isWearable(product)
   const productDetailRows = getProductDetailRows(product, productDetailGlobalIndex(product.product_id))
 
   const heroBlock = (
@@ -634,7 +694,7 @@ export default function ProductDetails() {
         />
         {pdpFlavour && (
           <>
-            <PdpPriceTags flavour={pdpFlavour} productId={product.product_id} />
+            <PdpPriceTags flavour={pdpFlavour} productId={product.product_id} buyAgainLess={buyAgainLess} />
             <PdpQualityRow flavour={pdpFlavour} />
           </>
         )}
@@ -655,10 +715,15 @@ export default function ProductDetails() {
               return (
                 <div key={layer.axis_id} className={`pdp-vsku-block ${isShimmerSection ? 'pdp-vsku-block--shimmer' : ''}`}>
                   <div className="pdp-vsku-title">Select {layer.axis_label}</div>
-                  <div className="pdp-vsku-options-wrap">
+                  <div
+                    className={`pdp-vsku-options-wrap${
+                      usualSize && layer.axis_id === 'size' ? ' pdps-usual-wrap' : ''
+                    }`}
+                  >
                     <div className="pdp-vsku-options">
                       {layer.options?.map((opt) => {
                         const isSelected = opt.option_id === selectedId
+                        const isUsual = usualSize != null && layer.axis_id === 'size' && opt.label === usualSize
                         const isOos = oosSet.has(opt.option_id)
                         const price = getOptionPrice(product, selectedOptions, layer, opt)
                         /* SoT: a size unavailable in this selection but sold in other options reads "N Options"; one sold nowhere is crossed out */
@@ -675,9 +740,11 @@ export default function ProductDetails() {
                               type="button"
                               className={`pdp-vsku-pill ${isSelected ? 'selected' : ''} ${isOos ? 'oos' : ''} ${isOos && otherOptionsCount === 0 ? 'pdps-pill--crossed' : ''}`}
                               aria-pressed={isSelected}
+                              aria-label={isUsual && !opt.value_badge ? `${opt.label}, you usually buy` : undefined}
                               onClick={() => handleVskuOptionClick(layer, opt, isOos)}
                             >
                               {opt.value_badge && <span className="badge">{opt.value_badge}</span>}
+                              {isUsual && !opt.value_badge && <span className="pdps-usual-tag">You usually buy</span>}
                               {opt.label}
                             </button>
                             {!isOos && <span className="pdp-vsku-pill-price">₹{price}</span>}
@@ -733,7 +800,10 @@ export default function ProductDetails() {
         </div>
   )
   const valueMarkersBlock = (
-    <section className="pdps-value-markers" aria-label="Meesho promises">
+    <section
+      className={`pdps-value-markers${showStoreReturn ? ' pdps-value-markers--store' : ''}`}
+      aria-label="Meesho promises"
+    >
       <div className="pdps-value-marker">
         <span className="pdps-value-marker__icon" aria-hidden="true">
           <img className="pdps-value-marker__img pdps-value-marker__img--cod" src={pdpsMarkerCod} alt="" />
@@ -754,6 +824,16 @@ export default function ProductDetails() {
         </span>
         <span className="pdps-value-marker__label">Lowest Price Guaranteed</span>
       </div>
+      {showStoreReturn && (
+        <p className="pdps-store-return">
+          <span className="pdps-store-return__icon" aria-hidden="true">
+            <img src={pdpsSoldByStoreIcon} alt="" />
+          </span>
+          <span>
+            <strong>Wrong size?</strong> Return it on your next store visit.
+          </span>
+        </p>
+      )}
     </section>
   )
   const detailBlocks = (
@@ -816,9 +896,11 @@ export default function ProductDetails() {
             {alsoViewed.slice(0, 8).map((p) => {
               const heroMedia = p.base_media?.hero_image
               const cardSrc = getHeroImageForProduct(p) || (typeof heroMedia === 'string' ? heroMedia : '') || IMAGE_FALLBACK
-              const cardPrice = p.price_summary?.price
-              const cardMrp = p.price_summary?.mrp
-              const cardOff = p.price_summary?.discount_percent
+              /* the price the feed card shows (the pickup price in feedPrice drop / switch ON) */
+              const cardSummary = (feedPickupPrice ? withPickupPrice(p) : p).price_summary
+              const cardPrice = cardSummary?.price
+              const cardMrp = cardSummary?.mrp
+              const cardOff = cardSummary?.discount_percent
               const showCardMrp = cardMrp != null && cardMrp > (cardPrice ?? 0)
               const cardRatingCount = p.rating?.count
               const wished = has(p.product_id)
@@ -1083,7 +1165,7 @@ export default function ProductDetails() {
           {/* right half opens with the style (similar products) and size choice */}
           <div className="pdp-web-right">
             <section className="pdp-web-choose" aria-label="Style and size">
-              <PdpSimilarStrip product={product} products={alsoViewed} returnTo={location.pathname} onSeeAll={scrollToAlsoViewed} />
+              <PdpSimilarStrip product={product} products={alsoViewed} returnTo={location.pathname} onSeeAll={scrollToAlsoViewed} compare={similarCompare} />
               <div className="pdp-web-variants">{variantBlocks}</div>
             </section>
             {detailBlocks}
@@ -1092,7 +1174,7 @@ export default function ProductDetails() {
       ) : (
         <>
           {heroBlock}
-          <PdpSimilarStrip product={product} products={alsoViewed} returnTo={location.pathname} onNext={scrollToAlsoViewed} />
+          <PdpSimilarStrip product={product} products={alsoViewed} returnTo={location.pathname} onNext={scrollToAlsoViewed} compare={similarCompare} />
           <section className="pdp-info">
             {infoHeadBlock}
             {variantBlocks}
@@ -1114,6 +1196,20 @@ export default function ProductDetails() {
           onClose={() => setShowBuyNowSheet(false)}
           onConfirm={sheetCta === 'cart' ? addToCart : goToReview}
           ctaLabel={sheetCta === 'cart' ? 'Add to Cart' : 'Buy Now'}
+          usualSize={usualSize}
+        />
+      )}
+
+      {showQuickBuy && retained && (
+        <QuickBuySheet
+          product={product}
+          functionalLayer={buyNowFunctionalLayer}
+          selectedOptions={selectedOptions}
+          onSelectOption={(axisId, optionId) => setOption(axisId, optionId, layers)}
+          oosOptionIds={buyNowOosIds}
+          usualSize={usualSize}
+          image={heroImg}
+          onClose={() => setShowQuickBuy(false)}
         />
       )}
 

@@ -4,6 +4,7 @@ import { computeOrder } from '../utils/computeOrder'
 import '../components/VskuPills.css'
 import './BuyNowSheet.css'
 import '../styles/pdp-sot/buy-now-sheet.css'
+import './pdp/PdpRetained.css'
 
 function getOutOfStockIds(product, selectedOptions) {
   const oos = new Set()
@@ -49,7 +50,8 @@ const OfferIcon = () => (
 /**
  * Figma 1766:14540 — size + return type bottom sheet on Buy Now.
  * Add to Cart opens the same sheet with `ctaLabel="Add to Cart"`; `onConfirm` gets the
- * checkout state (buildCheckoutState) either way.
+ * checkout state (buildCheckoutState) either way. `usualSize` (Pickup regulars) tags that
+ * size's pill "You usually buy" without selecting it.
  */
 export default function BuyNowSheet({
   product,
@@ -60,6 +62,7 @@ export default function BuyNowSheet({
   onClose,
   onConfirm,
   ctaLabel = 'Buy Now',
+  usualSize = null,
 }) {
   const [returnTypeId, setReturnTypeId] = useState('all_easy')
 
@@ -126,7 +129,9 @@ export default function BuyNowSheet({
 
         {functionalLayer && (
           <>
-            <div className="pdp-vsku-options-wrap buy-now-sheet-size-options">
+            <div
+              className={`pdp-vsku-options-wrap buy-now-sheet-size-options${usualSize ? ' pdps-usual-wrap' : ''}`}
+            >
               <div className="pdp-vsku-options">
                 {functionalLayer.options?.map((opt) => {
                   const isSelected = opt.option_id === sizeOptionId
@@ -137,8 +142,12 @@ export default function BuyNowSheet({
                         type="button"
                         disabled={isOos}
                         className={`pdp-vsku-pill${isSelected ? ' selected' : ''}${isOos ? ' oos' : ''}`}
+                        aria-label={usualSize != null && opt.label === usualSize ? `${opt.label}, you usually buy` : undefined}
                         onClick={() => onSelectOption(functionalLayer.axis_id, opt.option_id)}
                       >
+                        {usualSize != null && opt.label === usualSize && (
+                          <span className="pdps-usual-tag">You usually buy</span>
+                        )}
                         {opt.label}
                       </button>
                       {sizePrices && !isOos && (

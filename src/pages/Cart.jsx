@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { CART_ADDRESS_KEY, useCart } from '../context/CartContext'
+import { CART_ADDRESS_KEY, resolveCartDelivery, useCart } from '../context/CartContext'
 import { useToast } from '../context/ToastContext'
 import { useWishlist } from '../context/WishlistContext'
 import { useRailActions } from '../context/RailContext'
@@ -9,6 +9,12 @@ import { scrollRootTo } from '../utils/scrollRoot'
 import { getDeliveryEtaForPin } from '../utils/checkoutConfig'
 import { getBuyNowFunctionalLayer } from '../utils/pdpPricing'
 import { getOutOfStockIds } from '../components/BuyNowSheet'
+import { DELIVERY_TYPE, applyDeliveryType, getPickupStores } from '../utils/deliveryTypes'
+import { reachDays, weekdayIn } from '../components/order/odp/orderHelpers'
+import { getRetainedProfile, isRetainedUser } from '../utils/retained'
+import { getPickupSelectionVariant, pickupFirst } from '../utils/pickupSelection'
+import { getUserPaymentCohort } from '../utils/userPaymentProfile'
+import { REVIEW_VARIANT } from '../constants/reviewVariants'
 import SkinText from '../components/SkinText'
 import CartStepPill from '../components/cart/CartStepPill'
 import AddressPicker from '../components/review/AddressPicker'
@@ -20,6 +26,7 @@ import locationPin from '../assets/cart-sot/cart-location-pin.svg'
 import wishlistHeart from '../assets/cart-sot/cart-heart-outline-24.svg'
 import rowChevron from '../assets/cart-sot/cart-row-chevron-right.svg'
 import savingsConfetti from '../assets/cart-sot/savings-confetti.svg'
+import storeIcon from '../assets/pdp-sot/size/soldby-store.svg'
 import emptyCartIcon from '../assets/pdp-sot/top/appbar-cart.svg'
 /* review-shell header base + its iOS glass / Duo rules (glassNav.css, duoLayout.css) */
 import '../components/review/ReviewShell.css'
@@ -70,11 +77,14 @@ const BackIcon = () => (
  * App bar with a STEP 1/3 pill → Delivery at strip → one card per cart line →
  * Wishlist row → Price Details → sticky footer. Continue goes to /cart/review, where home
  * delivery vs store pickup is chosen for the whole cart.
+ * Retained shoppers on pickup (their last choice, or what this cart chose) get two steps: a
+ * "Pickup at <store>" strip (Change opens the review), the pickup price, STEP 1/2, and Continue
+ * goes straight to payment.
  */
 export default function Cart() {
   const navigate = useNavigate()
   const location = useLocation()
-  const { items, removeItem, setQty, updateItem } = useCart()
+  const { items, removeItem, setQty, updateItem, delivery } = useCart()
   const { has, toggle } = useWishlist()
   const { show } = useToast()
   /* the snackbar's "Add to Wishlist" can run after a re-render: read the latest list */
@@ -87,6 +97,26 @@ export default function Cart() {
   const order = useMemo(() => computeCartOrder(items), [items])
   const { lines } = order
   const isEmpty = lines.length === 0
+
+  /* Retained two-step cart: pickup at the last store (or the one this cart chose on review).
+     The "optimise selection" lab's pickup-first variants ('top' / 'hide') start on pickup even
+     after a home checkout, as the review does (CartReview startChoice); 'last' keeps the last
+     choice */
+  const [lastChoice] = useState(() => {
+    if (!isRetainedUser()) return null
+    const profile = getRetainedProfile()
+    const deliveryTypeId = pickupFirst(getPickupSelectionVariant()) ? DELIVERY_TYPE.PICKUP : profile.lastDeliveryTypeId
+    return { deliveryTypeId, storeId: profile.lastStoreId }
+  })
+  const cartDelivery = resolveCartDelivery(delivery, lastChoice)
+  const pickupStore =
+    lastChoice && cartDelivery.deliveryTypeId === DELIVERY_TYPE.PICKUP
+      ? getPickupStores().find((s) => s.id === (cartDelivery.storeId ?? lastChoice.storeId)) ?? null
+      : null
+  const twoStep = pickupStore != null
+  /* pickup prices the whole cart once: the store pickup saving (getPickupSavings, per unit for
+     a Pickup regular) comes off its total */
+  const payOrder = twoStep ? applyDeliveryType(order, DELIVERY_TYPE.PICKUP) : order
 
   const {
     address,
@@ -170,10 +200,39 @@ export default function Cart() {
     priceRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
   }
 
-  /* fromCart: the review's Back can then pop back here instead of stacking a new cart page */
-  const handleContinue = () => {
-    navigate({ pathname: '/cart/review', search: location.search }, { state: { fromCart: true } })
+  /* fromCart: the review's Back can then pop back here instead of stacking a new cart page;
+     twoStep: the two-step cart's Change keeps the 2-step count (review 1/2, payment 2/2) */
+  const goToReview = () => {
+    navigate(
+      { pathname: '/cart/review', search: location.search },
+      { state: { fromCart: true, ...(twoStep ? { twoStep: true } : {}) } },
+    )
   }
+
+  /* two-step: straight to payment with the state the review's Continue sends (CartReview
+     goToPaymentStep); twoStep tells payment it is step 2 of 2 */
+  const goToPayment = () => {
+    const cohort = getUserPaymentCohort(
+      new URLSearchParams(location.search).get('cohort'),
+      lines[0]?.product?.categoryId,
+    )
+    navigate(
+      { pathname: '/cart/payment', search: location.search },
+      {
+        state: {
+          fromReview: true,
+          cohort,
+          reviewVariant: REVIEW_VARIANT.CLARITY,
+          paymentMethodId: null,
+          deliveryTypeId: DELIVERY_TYPE.PICKUP,
+          storeId: pickupStore.id,
+          twoStep: true,
+        },
+      },
+    )
+  }
+
+  const handleContinue = twoStep ? goToPayment : goToReview
 
   const goShopping = (state) => {
     navigate({ pathname: '/', search: location.search }, state ? { state } : undefined)
@@ -230,7 +289,7 @@ export default function Cart() {
           </button>
           <h1 className="review-shell-title cart-title">Cart</h1>
           {/* no stepper (not in the app): a STEP pill at the right of the nav */}
-          {isEmpty ? <span className="glass-nav-spacer" aria-hidden /> : <CartStepPill current={1} />}
+          {isEmpty ? <span className="glass-nav-spacer" aria-hidden /> : <CartStepPill current={1} total={twoStep ? 2 : 3} />}
         </div>
       </header>
 
@@ -246,7 +305,24 @@ export default function Cart() {
       ) : (
         <>
           <div className="cart-body">
-            {/* Delivery at (1:1255) */}
+            {twoStep ? (
+              /* retained: the store this order goes to; Change opens the full review */
+              <section className="cart-address cart-pickup" aria-label="Pickup store">
+                <span className="cart-address-icon" aria-hidden>
+                  <img src={storeIcon} alt="" />
+                </span>
+                <div className="cart-address-text-wrap">
+                  <p className="cart-address-text">
+                    <strong className="cart-address-lead">Pickup at </strong>
+                    {pickupStore.name}
+                  </p>
+                </div>
+                <button type="button" className="cart-ghost-btn cart-address-change" onClick={goToReview}>
+                  Change
+                </button>
+              </section>
+            ) : (
+            /* Delivery at (1:1255) */
             <section className="cart-address" aria-label="Delivery address">
               <span className="cart-address-icon" aria-hidden>
                 <img src={locationPin} alt="" />
@@ -263,6 +339,7 @@ export default function Cart() {
                 Change
               </button>
             </section>
+            )}
 
             {/* Items (1:1301) */}
             <div className="cart-items">
@@ -273,7 +350,8 @@ export default function Cart() {
                     key={line.key}
                     line={line}
                     sizeAxisLabel={sizeLayer ? sizeLayer.axis_label || 'Size' : null}
-                    deliveryEta={deliveryEta}
+                    deliveryEta={twoStep ? weekdayIn(reachDays(line.product)) : deliveryEta}
+                    deliveryLead={twoStep ? 'Reaches the store by' : undefined}
                     onOpenProduct={() => openProduct(line)}
                     onEditSize={() => setSheet({ type: 'size', key: line.key })}
                     onEditQty={() => setSheet({ type: 'qty', key: line.key })}
@@ -311,16 +389,22 @@ export default function Cart() {
                     <span>- ₹{order.totalDiscount}</span>
                   </div>
                 )}
+                {twoStep && payOrder.pickupSavings > 0 && (
+                  <div className="cart-price-row cart-price-row--discount">
+                    <span>Pickup store discount</span>
+                    <span>- ₹{payOrder.pickupSavings}</span>
+                  </div>
+                )}
                 <div className="cart-price-divider" aria-hidden />
                 <div className="cart-price-row cart-price-row--total">
                   <span>Order Total</span>
-                  <span>₹{order.orderTotal}</span>
+                  <span>₹{payOrder.orderTotal}</span>
                 </div>
               </div>
-              {order.totalDiscount > 0 && (
+              {payOrder.totalDiscount > 0 && (
                 <p className="cart-price-banner">
                   <img src={savingsConfetti} alt="" aria-hidden />
-                  Yay! Your total discount is ₹{order.totalDiscount}
+                  Yay! Your total discount is ₹{payOrder.totalDiscount}
                 </p>
               )}
             </section>
@@ -329,13 +413,13 @@ export default function Cart() {
           {/* Sticky footer (1:1279) */}
           <footer className="cart-footer">
             <div className="cart-footer-left">
-              <span className="cart-footer-price">₹{order.orderTotal}</span>
+              <span className="cart-footer-price">₹{payOrder.orderTotal}</span>
               <button type="button" className="cart-footer-details" onClick={handleViewPriceDetails}>
                 View Price Details
               </button>
             </div>
             <button type="button" className="cart-footer-continue" onClick={handleContinue}>
-              Continue
+              {twoStep ? `Continue to pay ₹${payOrder.orderTotal}` : 'Continue'}
             </button>
           </footer>
         </>

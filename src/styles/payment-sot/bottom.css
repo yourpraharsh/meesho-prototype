@@ -77,8 +77,33 @@
 /* With the "Select a payment method to place order" nudge the Meesho bar is 92px
    (11 + 1 + 16 + 8 + 44 + 12) but .payment-page-body reserves only 68px, which hid half of
    the Price Details row. The glass skins (iOS / Duo) already reserve 104px. */
-body:not(.ui-ios) .payment-page:has(.payment-page-footer-nudge) .payment-page-body {
+body:not(.ui-ios) .payment-page:has(.payment-page-footer-nudge) .payment-page-body,
+body:not(.ui-ios) .payment-page:has(.pays-quickpay) .payment-page-body {
   padding-bottom: calc(92px + var(--safe-bottom, 0px));
+}
+
+/* Retained one-tap pay: full-width "Pay ₹X with <app>", "Change payment method" link under it
+   (11 + 1 + 44 + 8 + 16 + 12 = 92px on the Meesho bar; the glass skins reserve 104px) */
+.payment-page .pays-quickpay {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+}
+
+.payment-page .pays-quickpay .review-shell-confirm {
+  width: 100%;
+  min-height: 44px;
+  padding: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.payment-page .pays-quickpay-change {
+  align-self: center;
+  text-align: center;
 }
 
 /* info column (left) + primary CTA (right), both 44px tall */

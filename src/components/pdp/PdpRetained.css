@@ -1,0 +1,94 @@
+/* Pickup regular (retained) extras on the product page, its size sheet and Quick Buy.
+   New shoppers never get these classes. */
+
+/* ---------- "You usually buy" tag on a size pill: a highlight, not a selection ---------- */
+.pdp-vsku-pill .pdps-usual-tag {
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  z-index: 1;
+  transform: translateX(-50%);
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--blue-t2);
+  font: 600 10px/14px var(--font-mier);
+  letter-spacing: 0;
+  color: var(--grey-base);
+  text-decoration: none;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* room above the pills for the tag (sheet rows clip vertically) */
+.pdps-usual-wrap {
+  padding-top: 10px;
+}
+
+.pdp .pdps-size .pdp-vsku-options-wrap.pdps-usual-wrap {
+  padding-top: 6px;
+}
+
+.buy-now-sheet .buy-now-sheet-size-options.pdps-usual-wrap {
+  padding-top: 10px;
+}
+
+body.ui-ios.shape-round .pdp-vsku-pill .pdps-usual-tag {
+  border-radius: var(--sq-pill);
+}
+
+/* ---------- "Buy again · ₹20 less than your last order" under the price ---------- */
+.pdp .pdps-info .pdps-buy-again {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.pdps-buy-again-label {
+  font: 600 13px/16px var(--font-mier);
+  letter-spacing: 0;
+  color: var(--green-base);
+}
+
+/* ---------- store return line under the value markers (apparel / footwear) ---------- */
+.pdp .pdps-value-markers.pdps-value-markers--store {
+  flex-wrap: wrap;
+}
+
+.pdp .pdps-store-return {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 calc(100% - 32px);
+  margin: 4px 16px 0;
+  padding: 8px 0 10px;
+  border-top: 1px solid var(--grey-t4-bg);
+  font: 400 13px/16px var(--font-mier);
+  letter-spacing: 0;
+  color: var(--grey-base);
+}
+
+.pdp .pdps-store-return strong {
+  font-weight: 600;
+}
+
+.pdp .pdps-store-return__icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--blue-t2);
+}
+
+.pdp .pdps-store-return__icon img {
+  display: block;
+  width: 13px;
+  height: 11.4px;
+}
+
+/* the rounded variant's value-marker card pads itself 8px top and bottom */
+body.ui-ios.shape-round .pdp .pdps-store-return {
+  padding-bottom: 2px;
+}
