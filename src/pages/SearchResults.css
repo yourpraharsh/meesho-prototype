@@ -96,21 +96,17 @@
   color: var(--grey-base);
 }
 
-/* ---------- iOS skin: glass bar with the pink wash and capsules; no divider ---------- */
+/* ---------- iOS skin: white glass bar with capsules; no divider ---------- */
+/* the same white Liquid Glass as Home's bar (glassNav.css): a 60% #f5f5f5 fill lifted by the
+   colour-dodge (≈ brightness 1.17) on a 20px frost, 34px bottom corners, soft shadow, bright
+   rim. No pink wash */
 body.ui-ios .srp-top {
   border-bottom: none;
-  background: var(--glass-fill-pill);
-  -webkit-backdrop-filter: blur(var(--glass-blur-bar));
-  backdrop-filter: blur(var(--glass-blur-bar));
-}
-
-body.ui-ios .srp-top::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: radial-gradient(704px 100% at 50% 0%, rgba(159, 32, 137, 0.36) 0%, rgba(159, 32, 137, 0) 100%);
+  border-radius: 0 0 34px 34px;
+  background: rgba(245, 245, 245, 0.6);
+  -webkit-backdrop-filter: blur(20px) brightness(1.17);
+  backdrop-filter: blur(20px) brightness(1.17);
+  box-shadow: var(--glass-shadow-capsule), inset 0 -1px 0 rgba(255, 255, 255, 0.9);
 }
 
 /* the bar closes 12px under the search pill (the pills row used to sit there) */
