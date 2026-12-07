@@ -65,3 +65,69 @@
 .has-bottom-nav {
   padding-bottom: calc(68px + var(--safe-bottom, 0px)) !important;
 }
+
+/* idle and selected art are stacked in one 26px box; only the selected tab's coloured art shows.
+   (The iOS glass bar cross-fades them; here the swap is instant, as before.) */
+.bottom-nav-icon {
+  position: relative;
+  display: block;
+  flex: none;
+}
+
+.bottom-nav-glyph {
+  display: block;
+}
+
+.bottom-nav-glyph--on {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+.bottom-nav-item--active .bottom-nav-glyph--on {
+  opacity: 1;
+}
+
+.bottom-nav-item--active .bottom-nav-glyph--idle {
+  opacity: 0;
+}
+
+/* the selected-weight copy of the label and the sliding selection lens belong to the iOS skin */
+.bottom-nav-label-bold,
+.bottom-nav-lens {
+  display: none;
+}
+
+/* loan new design: Loans carries a soft cyan capsule while its FTUX card shows */
+.bottom-nav-item--spot {
+  position: relative;
+  isolation: isolate;
+}
+
+.bottom-nav-item--spot::before {
+  content: '';
+  position: absolute;
+  inset: 3px -5px;
+  z-index: -1;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #c9effb 0%, #e3f7fd 100%);
+  pointer-events: none;
+  animation: bottom-nav-spot-in 300ms ease 450ms both;
+}
+
+/* the card waits while a post-order bar holds the spot above the bar (LoanFtux.css), so does this */
+body:has(.home-nudge, .ofd-bar) .bottom-nav-item--spot::before {
+  display: none;
+}
+
+@keyframes bottom-nav-spot-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bottom-nav-item--spot::before {
+    animation: none;
+  }
+}

@@ -5,7 +5,9 @@
   inset: 0;
   z-index: 100;
   display: flex;
-  align-items: center;
+  /* the card centres itself with auto margins, so a card taller than the screen (the variants
+     step on a short phone) scrolls from its top instead of being cut off above */
+  align-items: flex-start;
   justify-content: center;
   padding: 24px 16px;
   background: var(--white);
@@ -18,6 +20,7 @@
   align-items: center;
   width: 100%;
   max-width: 400px;
+  margin: auto 0;
 }
 
 .pincode-gate-icon {
@@ -117,4 +120,91 @@
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--grey-t2);
+}
+
+/* Step 1: design variants. Labelled segmented controls (four on iOS, two on Android), each
+   with a one-line note on what the participant will see, then Continue. */
+.pincode-gate-variants {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+}
+
+.pincode-gate-variant {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.pincode-gate-variant-label {
+  font: 600 13px/16px var(--font-mier);
+  color: var(--grey-base);
+}
+
+.pincode-gate-seg {
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid var(--grey-t3-divider);
+  border-radius: 12px;
+  background: var(--grey-t5-subdued);
+}
+
+.pincode-gate-seg-option {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 36px;
+  padding: 0 6px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  font: 500 13px/16px var(--font-mier);
+  color: var(--grey-t1);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+}
+
+.pincode-gate-seg-option--on {
+  background: var(--white);
+  box-shadow: inset 0 0 0 1.5px var(--jamun-base), 0 1px 3px rgba(53, 53, 67, 0.12);
+  font-weight: 700;
+  color: var(--jamun-base);
+}
+
+.pincode-gate-seg-option:focus-visible {
+  outline: 2px solid var(--jamun-base);
+  outline-offset: 1px;
+}
+
+.pincode-gate-variant-meta {
+  font: 500 12px/16px var(--font-mier);
+  color: var(--grey-t1);
+}
+
+.pincode-gate-continue {
+  width: 100%;
+  height: 48px;
+  margin-top: 4px;
+  border: none;
+  border-radius: 12px;
+  background: var(--jamun-base);
+  font: 700 15px/20px var(--font-mier);
+  color: var(--white);
+  cursor: pointer;
+}
+
+.pincode-gate-continue:active {
+  background: var(--jamun-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pincode-gate-seg-option {
+    transition: none;
+  }
 }

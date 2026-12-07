@@ -1,0 +1,30 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="24" height="24.0001" viewBox="0 0 24 24.0001" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="Return Icon Animation">
+<circle id="Ellipse 111" cx="12" cy="12" r="12" fill="white"/>
+<g id="Group 22084">
+<g id="Vector">
+<use xlink:href="#stroke0_0_13" fill="white"/>
+<mask id="stroke1_0_13" fill="white">
+<use xlink:href="#stroke0_0_13"/>
+</mask>
+<path d="M2.08594 3.73848H18.7816V17.9301C18.7775 18.4087 18.6147 18.8662 18.3284 19.2038C18.0422 19.5414 17.6554 19.732 17.2516 19.7344H3.6238C3.21865 19.7345 2.82986 19.545 2.54191 19.2071C2.25395 18.8693 2.09009 18.4103 2.08594 17.9301V3.73848Z" stroke-width="2" stroke="#353543" mask="url(#stroke1_0_13)"/>
+</g>
+<rect id="Rectangle 892" x="0.5" y="2.10566" width="19.8696" height="3.26559" rx="0.5" fill="#ADC6FF" stroke="#353543"/>
+<g id="Ellipse 109">
+<ellipse cx="16.695" cy="16.5353" rx="7.30435" ry="7.46478" fill="white"/>
+<mask id="stroke2_0_13" fill="white">
+<path d="M23.9993 16.5353C23.9993 20.658 20.7291 24.0001 16.695 24.0001C12.6609 24.0001 9.39062 20.658 9.39062 16.5353C9.39062 12.4126 12.6609 9.07051 16.695 9.07051C20.7291 9.07051 23.9993 12.4126 23.9993 16.5353Z"/>
+</mask>
+<ellipse cx="16.695" cy="16.5353" rx="7.30435" ry="7.46478" stroke-width="2" stroke="#353543" mask="url(#stroke2_0_13)"/>
+</g>
+<g id="Group 22086">
+<path id="Vector 920" d="M14.0933 14.5578H17.075C18.6775 14.5578 19.9766 15.8569 19.9766 17.4594C19.9766 19.0618 18.6775 20.3609 17.075 20.3609H14.0933" stroke-linecap="round" stroke="#9F2089"/>
+<path id="Vector 923" d="M15.1715 16.4083L13.4141 14.6569L15.1715 12.7068" stroke-width="0.81468" stroke-linecap="round" stroke-linejoin="round" stroke="#9F2089"/>
+</g>
+</g>
+<path id="Line 9 (Stroke)" d="M1.67676 20.7813C1.45 20.5495 1.45 20.1738 1.67676 19.9421L20.78 0.419271C21.0067 0.187535 21.3744 0.187535 21.6011 0.419271C21.8279 0.651008 21.8279 1.02673 21.6011 1.25846L2.49791 20.7813C2.27116 21.013 1.90351 21.013 1.67676 20.7813Z" fill-rule="evenodd" clip-rule="evenodd" fill="#353543"/>
+</g>
+<defs>
+<path id="stroke0_0_13" d="M2.08594 3.73848H18.7816V17.9301C18.7775 18.4087 18.6147 18.8662 18.3284 19.2038C18.0422 19.5414 17.6554 19.732 17.2516 19.7344H3.6238C3.21865 19.7345 2.82986 19.545 2.54191 19.2071C2.25395 18.8693 2.09009 18.4103 2.08594 17.9301V3.73848Z"/>
+</defs>
+</svg>

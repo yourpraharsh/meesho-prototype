@@ -60,6 +60,8 @@ export default function BuyNowSheet({
   onClose,
   onConfirm,
   ctaLabel = 'Buy Now',
+  /* 'gold': a Gold product page's sheet takes its brown / gold theme (PdpPremium.css) */
+  theme,
 }) {
   const [returnTypeId, setReturnTypeId] = useState('all_easy')
 
@@ -107,7 +109,7 @@ export default function BuyNowSheet({
   return (
     <div className="buy-now-sheet-backdrop" onClick={onClose} aria-hidden="true">
       <div
-        className="buy-now-sheet"
+        className={`buy-now-sheet${theme ? ` buy-now-sheet--${theme}` : ''}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby="buy-now-sheet-title"
@@ -195,14 +197,17 @@ export default function BuyNowSheet({
           </div>
         </section>
 
-        <button
-          type="button"
-          className="buy-now-sheet-cta"
-          disabled={!canConfirm}
-          onClick={handleConfirm}
-        >
-          {ctaLabel}
-        </button>
+        {/* a glass bar on the iOS skin; a plain wrapper (display: contents) on Android */}
+        <div className="buy-now-sheet-footer">
+          <button
+            type="button"
+            className="buy-now-sheet-cta"
+            disabled={!canConfirm}
+            onClick={handleConfirm}
+          >
+            {ctaLabel}
+          </button>
+        </div>
       </div>
     </div>
   )

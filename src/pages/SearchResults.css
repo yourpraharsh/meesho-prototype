@@ -1,21 +1,24 @@
 /* =====================================================================
    Search results (/search?q=): Home's feed layout without the tab bar. One sticky block
-   holds the single header row (back · keyword in the search bar · wishlist · cart) and the
-   sort / filter row, so on the iOS skin both rows sit on ONE sheet of glass.
-   The search bar, actions and toolbar reuse Home's classes, so each skin styles them as
-   it styles Home (Home.css, glassNav.css).
+   holds the single header row (back · keyword in the search bar · wishlist · cart); on the
+   iOS skin it is one sheet of glass. No sort / filter pills: the visual filter row
+   (components/search/VisualFilters.css) is page content under it and scrolls away with
+   the products. The search bar and actions reuse Home's classes, so each skin styles them
+   as it styles Home (Home.css, glassNav.css).
    ===================================================================== */
 .srp {
   min-height: 100%;
   padding-bottom: calc(24px + var(--safe-bottom, 0px));
 }
 
+/* the bar ends in a divider (the pills used to draw it) */
 .srp-top {
   position: sticky;
   top: 0;
   z-index: 20;
   isolation: isolate;
   background: var(--white);
+  border-bottom: 1px solid var(--grey-t3-divider);
 }
 
 .srp-header {
@@ -79,19 +82,10 @@
   text-overflow: ellipsis;
 }
 
-/* the header row keeps the search bar's 40px height, and ends in a divider (the pills had it) */
+/* the header row keeps the search bar's 40px height */
 .srp--clp .srp-header {
   min-height: 40px;
   box-sizing: content-box;
-}
-
-.srp--clp .srp-top {
-  border-bottom: 1px solid var(--grey-t3-divider);
-}
-
-/* the sort / filter row rides inside the sticky block, not on its own sticky offset */
-.srp .srp-toolbar {
-  position: static;
 }
 
 .srp-more {
@@ -102,8 +96,9 @@
   color: var(--grey-base);
 }
 
-/* ---------- iOS skin: glass bar with the pink wash, capsules, chips on the same glass ---------- */
+/* ---------- iOS skin: glass bar with the pink wash and capsules; no divider ---------- */
 body.ui-ios .srp-top {
+  border-bottom: none;
   background: var(--glass-fill-pill);
   -webkit-backdrop-filter: blur(var(--glass-blur-bar));
   backdrop-filter: blur(var(--glass-blur-bar));
@@ -118,9 +113,10 @@ body.ui-ios .srp-top::before {
   background: radial-gradient(704px 100% at 50% 0%, rgba(159, 32, 137, 0.36) 0%, rgba(159, 32, 137, 0) 100%);
 }
 
+/* the bar closes 12px under the search pill (the pills row used to sit there) */
 body.ui-ios .srp-header {
   gap: 8px;
-  padding: var(--glass-inset-top) var(--glass-inset-x) 8px;
+  padding: var(--glass-inset-top) var(--glass-inset-x) 12px;
 }
 
 body.ui-ios .srp-back {
@@ -141,10 +137,6 @@ body.ui-ios .srp-top :is(.srp-search, .srp-back, .srp-actions button) {
 }
 
 /* category page: the name on the same glass, the bar closes 16px under the capsules */
-body.ui-ios .srp--clp .srp-top {
-  border-bottom: none;
-}
-
 body.ui-ios .srp--clp .srp-header {
   gap: 12px;
   padding-bottom: 16px;
@@ -155,25 +147,20 @@ body.ui-ios .srp-title {
   color: var(--glass-ink);
 }
 
-body.ui-ios .srp .srp-toolbar {
-  background: transparent;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-
 /* ---------- iPhone Duo ---------- */
 /* rail postures: back, wishlist and cart are in the rail; the bar ends before it */
 body.layout-duo .srp-back {
   display: none;
 }
 
-body.layout-duo .srp-header,
-body.layout-duo .srp .srp-toolbar {
+body.layout-duo .srp-header {
   padding-right: calc(var(--duo-rail-w) + 16px);
 }
 
-/* the bar may run beneath the glass rail; the products keep clear of it (as every page
-   root does in duoLayout.css) */
+/* the bar may run beneath the glass rail; the filter row and the products keep clear of it
+   (as every page root does in duoLayout.css) */
+body.layout-duo .srp > .visual-filters,
+body.layout-duo .srp-empty,
 body.layout-duo .srp > .home-grid,
 body.layout-duo .srp-more {
   margin-right: var(--duo-rail-w);
@@ -182,4 +169,13 @@ body.layout-duo .srp-more {
 /* Portrait / Laptop: the status sits top-right */
 body.duo-device:is([data-posture='portrait'], [data-posture='laptop']) .srp-header {
   padding-right: calc(var(--glass-inset-x, 16px) + var(--duo-status-w));
+}
+
+/* a visual-filter pick that keeps nothing */
+.srp-empty {
+  margin: 0;
+  padding: 24px 16px 16px;
+  font: 400 14px/20px var(--font-mier);
+  color: var(--grey-t1);
+  text-align: center;
 }

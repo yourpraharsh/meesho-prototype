@@ -317,7 +317,7 @@ export default function ReviewOrder() {
         onSelectDeliveryType={setDeliveryTypeId}
         onBack={handleBack}
         onChangeAddress={() => setShowPicker(true)}
-        onContinue={() => goToPaymentStep({ deliveryTypeId })}
+        onContinue={({ storeId = null } = {}) => goToPaymentStep({ deliveryTypeId, storeId })}
         pickupVariant={pickupVariant}
       />
       {showPicker && (

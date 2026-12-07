@@ -192,9 +192,21 @@ export function PaymentMethodCard({ option, selected, onSelect, onViewOffers, qr
             <OfferIcon />
           )}
           <span>Extra discount with bank offers</span>
-          <button type="button" className="payment-method-view-offers" onClick={onViewOffers}>
+          {/* not a <button>: the whole card is one (a button can't hold another) */}
+          <span
+            role="button"
+            tabIndex={0}
+            className="payment-method-view-offers"
+            onClick={onViewOffers}
+            onKeyDown={(e) => {
+              if (e.key !== 'Enter' && e.key !== ' ') return
+              e.preventDefault()
+              e.stopPropagation()
+              onViewOffers?.()
+            }}
+          >
             View Offers
-          </button>
+          </span>
         </div>
       )}
 

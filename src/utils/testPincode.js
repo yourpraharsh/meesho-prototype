@@ -81,7 +81,8 @@ export function clearSelectedCardVariant() {
   }
 }
 
-/** Re-launch the gate flow (pincode → cohort → pickup card) from anywhere in the app. */
+/** Re-launch the gate flow (design variants → pincode → cohort → pickup card) from anywhere in
+ *  the app. */
 export const OPEN_GATE_EVENT = 'meesho-open-gate'
 
 /** First-time-experience budgets (e.g. the review-page spotlight's 3 runs). */
@@ -108,7 +109,7 @@ try {
   /* noop */
 }
 
-/** New participant: the Meesho User chip restarts the gate AND the FTUX budgets. */
+/** New participant: the Home heart restarts the gate AND the FTUX budgets. */
 export function openTestGate() {
   resetFtuxBudgets()
   window.dispatchEvent(new Event(OPEN_GATE_EVENT))

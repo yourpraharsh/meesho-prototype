@@ -13,6 +13,15 @@ import {
   getStoreCountForPincode,
   OPEN_GATE_EVENT,
 } from '../utils/testPincode'
+import {
+  VARIANT_DEFAULTS,
+  clearVariants,
+  getStoredVariant,
+  setVariants,
+  variantsChosen,
+} from '../utils/homeVariants'
+import { IS_DUO_COVER } from '../utils/duoCoverEmbed'
+import { useUiTheme } from '../utils/uiTheme'
 import './PincodeGate.css'
 
 const PinIcon = () => (
@@ -41,11 +50,69 @@ const CardIcon = () => (
   </svg>
 )
 
+/* sliders glyph for the first step: the design variants this participant sees */
+const VariantsIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" width="22" height="22" aria-hidden>
+    <path d="M4 7h9M17 7h3M4 17h3M11 17h9" stroke="var(--jamun-base)" strokeWidth="1.8" strokeLinecap="round" />
+    <circle cx="15" cy="7" r="2.2" stroke="var(--jamun-base)" strokeWidth="1.8" />
+    <circle cx="9" cy="17" r="2.2" stroke="var(--jamun-base)" strokeWidth="1.8" />
+  </svg>
+)
+
 const ChevronIcon = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="18" height="18" aria-hidden>
     <path d="m9 18 6-6-6-6" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 )
+
+/* asked first: the design variants (utils/homeVariants.js), all on one screen (Android shows
+   the two that change it). Each choice says in one line what the participant will see with it. */
+const VARIANT_GROUPS = [
+  {
+    name: 'od',
+    label: 'Orders delivered',
+    options: [
+      {
+        value: '0-4',
+        label: '0–4 orders',
+        meta: 'Top bars show the अ/A language icon, as in today’s app',
+        metaAndroid: 'Product pages show the अ/A language icon, as in today’s app',
+      },
+      { value: '5plus', label: '5+ orders', meta: 'No language icon in the top bar', metaAndroid: 'No language icon on product pages' },
+    ],
+  },
+  {
+    name: 'pill',
+    label: 'Top bar pill',
+    options: [
+      { value: 'refer', label: 'Refer and Earn', meta: 'The pill next to the profile picture invites friends' },
+      { value: 'pl', label: 'Personal loan', meta: 'The pill offers a personal loan of up to ₹60,000' },
+      { value: 'bnpl', label: 'Pay Later', meta: 'The pill shows the Pay Later limit, up to ₹2000' },
+    ],
+  },
+  {
+    name: 'loanNav',
+    label: 'Loans tab + FTUX',
+    options: [
+      { value: 'off', label: 'Off', meta: 'Bottom bar as today' },
+      { value: 'on', label: 'On', meta: 'Bottom bar gets a Loans tab, with a first-time card above it' },
+    ],
+  },
+  {
+    name: 'sale',
+    label: 'Sale theme (red top bar)',
+    options: [
+      { value: 'off', label: 'Off', meta: 'Home top bar is white glass' },
+      { value: 'on', label: 'On', meta: 'Home top bar turns sale red' },
+    ],
+  },
+]
+
+/* preselect what this tab already holds (URL params or an earlier pick), else today's app */
+const initialPicks = () =>
+  Object.fromEntries(
+    VARIANT_GROUPS.map(({ name }) => [name, getStoredVariant(name) ?? VARIANT_DEFAULTS[name]]),
+  )
 
 const COHORT_OPTIONS = [
   { value: 'cod', label: 'Cash on Delivery', meta: 'I usually pay cash when my order arrives' },
@@ -59,9 +126,11 @@ const CARD_OPTIONS = [
 ]
 
 /**
- * User-testing gate — pincode, then payment habit (COD vs non-COD cohort), then
+ * User-testing gate — it opens with the design variants (one screen: four choices on iOS, two
+ * on Android; utils/homeVariants.js, ?od= ?pill= ?loanNav= ?sale= all four skip it), then
+ * pincode, then payment habit (COD vs non-COD cohort), then
  * (non-COD only) the cart pickup card variant, shown before any app UI on first
- * launch. The home-header "Meesho User" chip re-launches the same flow via
+ * launch. The Home heart re-launches the same flow via
  * OPEN_GATE_EVENT so the researcher can switch pincode/cohort/card between
  * participants. Choices are session-scoped; ?pin= / ?cohort= / ?card= pre-select
  * and skip. COD testers see the plain pickup card, so they skip the card step.
@@ -70,12 +139,30 @@ export default function PincodeGate({ children }) {
   const [pin, setPin] = useState(getSelectedPincode)
   const [cohort, setCohort] = useState(getSelectedTestCohort)
   const [card, setCard] = useState(getSelectedCardVariant)
+  const [variantsDone, setVariantsDone] = useState(false)
+  const [picks, setPicks] = useState(initialPicks)
+  const [uiTheme] = useUiTheme()
 
   useEffect(() => {
     const reopen = () => {
       clearSelectedPincode()
       clearSelectedTestCohort()
       clearSelectedCardVariant()
+      /* a new participant: the design variants are asked again too */
+      clearVariants()
+      /* a shared link's ?pin= / ?cohort= / … must not answer for the next participant (the
+         gate reads them from the address bar), so they leave it; ?ui= / ?layout= stay */
+      try {
+        const url = new URL(window.location.href)
+        ;['pin', 'cohort', 'card', 'user', 'od', 'pill', 'loanNav', 'sale', 'tenure'].forEach((k) =>
+          url.searchParams.delete(k),
+        )
+        window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash)
+      } catch {
+        /* noop */
+      }
+      setVariantsDone(false)
+      setPicks({ ...VARIANT_DEFAULTS })
       setPin(null)
       setCohort(null)
       setCard(null)
@@ -84,7 +171,20 @@ export default function PincodeGate({ children }) {
     return () => window.removeEventListener(OPEN_GATE_EVENT, reopen)
   }, [])
 
-  if (pin && cohort && (card || cohort === 'cod')) return children
+  /* the design variants are asked first on every skin, before the flow (the Duo cover screen
+     never asks). Android only gets the two that change it: orders delivered (the product page's
+     language icon) and the Loans tab; the pill and the sale bar are iOS top-bar variants */
+  const variantGroups =
+    uiTheme === 'ios' ? VARIANT_GROUPS : VARIANT_GROUPS.filter(({ name }) => name === 'od' || name === 'loanNav')
+  /* skipped once this skin's variants are all picked (a link with them, or Continue) */
+  const askingVariants =
+    !variantsDone && !variantsChosen(variantGroups.map(({ name }) => name)) && !IS_DUO_COVER
+  if (!askingVariants && pin && cohort && (card || cohort === 'cod')) return children
+
+  const confirmVariants = () => {
+    setVariants(picks)
+    setVariantsDone(true)
+  }
 
   const choosePin = (value) => {
     setSelectedPincode(value)
@@ -101,27 +201,66 @@ export default function PincodeGate({ children }) {
     setCard(value)
   }
 
-  const askingCard = Boolean(pin && cohort)
-  const askingCohort = Boolean(pin) && !askingCard
+  const askingCard = !askingVariants && Boolean(pin && cohort)
+  const askingCohort = !askingVariants && Boolean(pin) && !askingCard
 
   return (
     <div className="pincode-gate">
       <div className="pincode-gate-card">
         <span className="pincode-gate-icon">
-          {askingCard ? <CardIcon /> : askingCohort ? <CashIcon /> : <PinIcon />}
+          {askingVariants ? <VariantsIcon /> : askingCard ? <CardIcon /> : askingCohort ? <CashIcon /> : <PinIcon />}
         </span>
         <h1 className="pincode-gate-title">
-          {askingCard ? 'Pickup card on cart Review' : askingCohort ? 'How do you usually pay?' : 'Where should we deliver?'}
+          {askingVariants
+            ? 'Design variants'
+            : askingCard
+              ? 'Pickup card on cart Review'
+              : askingCohort ? 'How do you usually pay?' : 'Where should we deliver?'}
         </h1>
         <p className="pincode-gate-sub">
-          {askingCard
+          {askingVariants
+            ? 'For the moderator: pick what this participant sees'
+            : askingCard
             ? 'For the moderator: pick the variant for this participant'
             : askingCohort
               ? 'Pick what you do most often on Meesho'
               : 'Select your area PIN code to continue'}
         </p>
 
-        {askingCard ? (
+        {askingVariants ? (
+          <div className="pincode-gate-variants">
+            {variantGroups.map((group) => {
+              const picked = group.options.find((o) => o.value === picks[group.name]) ?? group.options[0]
+              const labelId = `gate-variant-${group.name}`
+              return (
+                <div key={group.name} className="pincode-gate-variant">
+                  <span id={labelId} className="pincode-gate-variant-label">{group.label}</span>
+                  <div className="pincode-gate-seg" role="radiogroup" aria-labelledby={labelId}>
+                    {group.options.map((option) => {
+                      const on = option.value === picked.value
+                      return (
+                        <button
+                          key={option.value}
+                          type="button"
+                          role="radio"
+                          aria-checked={on}
+                          className={`pincode-gate-seg-option${on ? ' pincode-gate-seg-option--on' : ''}`}
+                          onClick={() => setPicks((prev) => ({ ...prev, [group.name]: option.value }))}
+                        >
+                          {option.label}
+                        </button>
+                      )
+                    })}
+                  </div>
+                  <span className="pincode-gate-variant-meta">{uiTheme === 'ios' ? picked.meta : picked.metaAndroid ?? picked.meta}</span>
+                </div>
+              )
+            })}
+            <button type="button" className="pincode-gate-continue" onClick={confirmVariants}>
+              Continue
+            </button>
+          </div>
+        ) : askingCard ? (
           <div className="pincode-gate-list" role="listbox" aria-label="Pickup card variant">
             {CARD_OPTIONS.map((option) => (
               <button

@@ -333,7 +333,7 @@ export default function DeliveryTypeReview({
         <button
           type="button"
           className="dtr-footer-continue"
-          onClick={isCart ? () => onContinue?.({ storeId: activeStore?.id ?? null }) : onContinue}
+          onClick={() => onContinue?.({ storeId: activeStore?.id ?? null })}
         >
           Continue
         </button>

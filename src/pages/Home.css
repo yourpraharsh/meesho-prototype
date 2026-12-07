@@ -357,41 +357,6 @@
   background: var(--jamun-t2);
 }
 
-/* Sort / Filter bar — now only on the search results page (Home's was replaced by the
-   shop-by-category row), which keeps it inside its own sticky header */
-.home-toolbar {
-  position: relative;
-  display: flex;
-  align-items: stretch;
-  padding: 0;
-  background: var(--white);
-  border-bottom: 1px solid var(--grey-t3-divider);
-}
-
-.home-toolbar-btn {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 14px 8px;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--grey-base);
-  background: var(--white);
-  border: none;
-  border-radius: 0;
-}
-
-.home-toolbar-btn:not(:last-child) {
-  border-right: 1px solid var(--grey-t3-divider);
-}
-
-.home-toolbar-btn svg {
-  flex-shrink: 0;
-  color: var(--grey-t1);
-}
-
 /* Product feed — masonry (stagger) or uniform grid (V04–V06) */
 .home-grid,
 .product-card-masonry {
@@ -875,8 +840,11 @@ body:not(.ui-ios) .home-location button {
   --home-band-pink: #fde9f8;
 }
 
+/* a zero-height marker right above the sticky feed row; its scroll margin is the (collapsed)
+   bar the row docks under, so Home reads the dock line in px from it (feedsDockY) */
 .home-feeds-anchor {
   height: 0;
+  scroll-margin-top: var(--home-sticky-header-h);
 }
 
 .home-categories.home-feeds {
@@ -1132,6 +1100,13 @@ body:not(.ui-ios) .home-location button {
 
 .home-loan-icon {
   flex: none;
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+
+/* 0–4 order users (iOS): Meesho's coloured अ/A language icon in its glass circle */
+.home-header-language img {
   display: block;
   width: 20px;
   height: 20px;

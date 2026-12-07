@@ -99,3 +99,20 @@ export const HOME_SUBCATEGORIES = [
   { id: 'coords', label: 'Co-ord Sets', categoryId: 'lod_top_bottom_sets', searchTerm: 'co ord' },
   { id: 'shoes', label: "Men's Shoes", categoryId: 'mens_shoes', searchTerm: 'shoe' },
 ]
+
+/** The catalogue's category ids by their shelf names (the search page's visual filter tiles). */
+export const CATEGORY_LABELS = {
+  women_saree: 'Sarees',
+  home_bedsheets: 'Bedsheets',
+  kitchen_water_bottle: 'Water Bottles',
+  kitchen_cooker: 'Pressure Cookers',
+  kitchen_cooker_volume: 'Pressure Cookers',
+  beauty_lipstick: 'Lipsticks',
+  baby_diaper: 'Baby Diapers',
+  lod_top_bottom_sets: 'Co-ord Sets',
+  women_top_bottom_sets: 'Co-ord Sets',
+  /* the catalogue's mens_shoes holds women's and kids' footwear too */
+  mens_shoes: 'Footwear',
+  mens_shirts: "Men's Shirts",
+  women_kurti: 'Kurtis',
+}

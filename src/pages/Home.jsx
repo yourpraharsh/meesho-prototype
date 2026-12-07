@@ -2,13 +2,18 @@ import { useState, useMemo, useEffect, useLayoutEffect, useRef, useCallback } fr
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 
 const HOME_SCROLL_KEY = 'homeScrollPosition'
+/* iOS: scrollY past which the Home bar collapses — the full bar's height minus the collapsed
+   one (190 − 88, glassNav.css), i.e. where the feed row meets the collapsed bar */
+const HOME_BAR_COLLAPSE_AT = 102
 import { getProductsForGrid, getProductById } from '../data/products'
 import { getSelectedPincode, openTestGate } from '../utils/testPincode'
+import { useVariants } from '../utils/homeVariants'
 import { getHeroImageForProduct } from '../data/categoryProductImages'
 import { useWishlist } from '../context/WishlistContext'
 import { useCart } from '../context/CartContext'
 import CartBadge, { cartAriaLabel } from '../components/cart/CartBadge'
 import ProductCardGrid from '../components/ProductCardGrid'
+import languageIcon from '../assets/account/language.svg'
 import BottomNav from '../components/BottomNav'
 import OutForDeliveryBar from '../components/order/OutForDeliveryBar'
 import HomeNudgeBar from '../components/order/HomeNudgeBar'
@@ -56,6 +61,32 @@ const LoanIcon = () => (
       strokeLinecap="round"
       strokeLinejoin="round"
     />
+  </svg>
+)
+/* Personal loan pill (iOS 'pl' variant): a bundle of ₹ notes on the same Jamun tile */
+const CashBundleIcon = () => (
+  <svg className="home-loan-icon" viewBox="0 0 20 20" aria-hidden="true">
+    <rect width="20" height="20" rx="5" fill="var(--jamun-base)" />
+    <rect x="5.4" y="4.6" width="11" height="7" rx="1.4" fill="none" stroke="var(--white)" strokeOpacity="0.55" strokeWidth="1.1" />
+    <rect x="3.6" y="7.4" width="11" height="7.6" rx="1.4" fill="var(--jamun-base)" stroke="var(--white)" strokeWidth="1.3" />
+    <path
+      d="M7.55 9.55h3.1M7.55 10.95h3.1M8.45 9.55c.9 0 1.35.45 1.35 1 0 .6-.5 1.05-1.45 1.05h-.8l1.95 1.95"
+      fill="none"
+      stroke="var(--white)"
+      strokeWidth="1.05"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+)
+/* Refer and Earn pill (iOS 'refer' variant, today's app): a gift badge */
+const GiftIcon = () => (
+  <svg className="home-loan-icon" viewBox="0 0 20 20" aria-hidden="true">
+    <path d="M10 6.2C8.6 3.4 5.6 3 5.2 4.6c-.4 1.5 2.3 1.9 4.8 1.6Z" fill="#F2A31B" />
+    <path d="M10 6.2c1.4-2.8 4.4-3.2 4.8-1.6.4 1.5-2.3 1.9-4.8 1.6Z" fill="#F2A31B" />
+    <rect x="3.5" y="9.5" width="13" height="8" rx="1.4" fill="#C2369E" />
+    <rect x="2.5" y="6.2" width="15" height="3.8" rx="1.2" fill="#9F2089" />
+    <rect x="9" y="6.2" width="2" height="11.3" fill="#F2A31B" />
   </svg>
 )
 const PinIcon = () => (
@@ -195,6 +226,13 @@ export default function Home() {
   /* iOS skin: header collapses to the search row on scroll; the tab bar always stays full */
   const [uiTheme] = useUiTheme()
   const isIos = uiTheme === 'ios'
+  /* iOS design variants (picked on the gate's first screen, utils/homeVariants.js): the pill
+     next to the profile picture, the language icon + today's search copy for 0–4 order users,
+     and the red sale bar. Android keeps today's bar (Pay Later pill, no language icon). */
+  const variants = useVariants()
+  const topPill = isIos ? variants.pill : 'bnpl'
+  const showLanguage = isIos && variants.od === '0-4'
+  const saleBar = isIos && variants.sale === 'on'
   const [uiLayout] = useUiLayout()
   const committedPosture = useCommittedPosture()
   const committedSplit = useCommittedSplit()
@@ -205,9 +243,23 @@ export default function Home() {
     committedSplit === 'full'
       ? 4
       : 2
-  const chrome = useScrollChrome({ enabled: isIos, rootKey: `${uiLayout}:${committedPosture ?? ''}` })
   /* Duo with the side rail: the top bar is the search row only, the same height collapsed or not */
   const railLayout = uiLayout === 'duo' && postureUsesRail(committedPosture)
+  /* The bar collapses once the feed row would reach the collapsed bar (190 − 88 = 102, both
+     with the safe top, glassNav.css): until then the row rides under the full bar, after it
+     under the search row, so there is never an empty band between the bar and the row. It
+     comes back in full on any scroll up (hooks/useScrollChrome.js). */
+  const chrome = useScrollChrome({
+    enabled: isIos,
+    rootKey: `${uiLayout}:${committedPosture ?? ''}`,
+    collapseAt: HOME_BAR_COLLAPSE_AT,
+  })
+  /* iOS phone (and the upright Duo): the full bar — avatar row, search, "Delivering to" — is
+     out. The parallel-feed row then sticks under the full bar instead of the search row. */
+  const barFull = isIos && !railLayout && !chrome.collapsed
+  /* the "Delivering to" strip lives inside the glass bar on iOS (not on the Duo rail layout,
+     whose bar is the search row only); Android keeps it under the header */
+  const locationInBar = isIos && !railLayout
 
   /* iOS skin (phone and Duo): is the parallel-feed row docked under the bar? Only then does
      the collapsed bar's glass extend behind it (one sheet of glass), never as an empty band.
@@ -217,12 +269,13 @@ export default function Home() {
   const feedsRef = useRef(null)
   const feedsAnchorRef = useRef(null)
   const [feedsDocked, setFeedsDocked] = useState(false)
-  /* the scroll position at which the feed row docks under the top bar */
+  /* the scroll position at which the feed row docks under the (collapsed) top bar. The anchor
+     carries that bar's height as its scroll-margin-top (Home.css); the row's own `top` is not
+     used, as on iOS it follows the full bar while that is out. */
   const feedsDockY = () => {
     const anchor = feedsAnchorRef.current
-    const row = feedsRef.current
-    if (!anchor || !row) return null
-    return anchor.offsetTop - (parseFloat(getComputedStyle(row).top) || 0)
+    if (!anchor) return null
+    return anchor.offsetTop - (parseFloat(getComputedStyle(anchor).scrollMarginTop) || 0)
   }
   useEffect(() => {
     if (!isIos) {
@@ -281,7 +334,12 @@ export default function Home() {
     if ((cohortId ?? null) === id) return
     setCohortId(id)
     const dockY = feedsDockY()
-    if (dockY != null && getScrollY() > dockY) scrollRootTo(dockY)
+    if (dockY != null && getScrollY() > dockY) {
+      /* a jump back up is not the user scrolling up: the bar stays (or goes) collapsed, so the
+         new feed starts right under the docked row */
+      chrome.hold(true)
+      scrollRootTo(dockY)
+    }
   }
 
   /* The bar takes 220ms to collapse (glassNav.css). A jump past the dock point (scroll
@@ -299,10 +357,23 @@ export default function Home() {
   /* iPhone Duo folded: header actions live in the right rail */
   useRailActions([
     { id: 'profile', icon: 'profile', label: 'Account', onClick: () => openAccount() },
-    { id: 'translate', icon: 'translate', label: 'Language' },
+    /* the language button only for 0–4 order users, as in the top bar */
+    ...(showLanguage ? [{ id: 'translate', icon: 'translate', label: 'Language' }] : []),
     { id: 'wishlist', icon: 'heart', label: 'Wishlist', onClick: openTestGate },
     { id: 'cart', icon: 'cart', label: 'Cart', badge: cartCount, onClick: goToCart },
   ])
+
+  /* "Delivering to": inside the glass bar on iOS (under the search row, it hides with the avatar
+     row when the bar collapses), under the header on Android and the Duo rail layout */
+  const pincodeLabel = getSelectedPincode() ? `Nagpur - ${getSelectedPincode()}` : 'Bengaluru - 560068'
+  const locationStrip = (
+    <div className="home-location">
+      <span>
+        <PinIcon /> Delivering to <strong>{pincodeLabel}</strong>
+      </span>
+      <button type="button"><ChevronRightIcon /></button>
+    </div>
+  )
 
   /* Restore the feed position when coming back from a PDP */
   useEffect(() => {
@@ -320,7 +391,7 @@ export default function Home() {
   return (
     <div
       ref={homeRef}
-      className={`home has-bottom-nav${showOfdBar ? ' home--ofd' : ''}${homeBar ? ' home--nudge' : ''}${feedsDocked && (collapseSettled || railLayout) ? ' home--feeds-docked' : ''}`}
+      className={`home has-bottom-nav${showOfdBar ? ' home--ofd' : ''}${homeBar ? ' home--nudge' : ''}${feedsDocked && (collapseSettled || railLayout) ? ' home--feeds-docked' : ''}${barFull ? ' home--bar-full' : ''}`}
     >
       {isListening && (
         <div className="voice-modal-overlay" onClick={() => recognitionRef.current?.stop()}>
@@ -337,23 +408,48 @@ export default function Home() {
           </div>
         </div>
       )}
-      <header className={`home-header${isIos && chrome.collapsed ? ' home-header--collapsed' : ''}`}>
+      <header
+        className={`home-header${isIos && chrome.collapsed ? ' home-header--collapsed' : ''}${saleBar ? ' home-header--sale' : ''}`}
+      >
         <div className="home-header-row">
           <div className="home-user-row">
             {/* the profile picture opens the Account screen */}
             <button type="button" className="home-user" aria-label="Profile" onClick={openAccount}>
               <img className="home-avatar" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=80" alt="" />
             </button>
-            {/* loan entry point (in place of the user's name) */}
-            <button type="button" className="home-loan-pill" aria-label="Loan limit up to ₹2000">
-              <LoanIcon />
-              <span>Limit upto ₹2000</span>
-            </button>
+            {/* the pill in place of the user's name: Refer and Earn · Personal loan · Pay Later
+                limit (iOS variant; Android always shows the Pay Later limit) */}
+            {topPill === 'refer' ? (
+              <button type="button" className="home-loan-pill home-loan-pill--refer" aria-label="Refer and Earn">
+                <GiftIcon />
+                <span>Refer and Earn</span>
+              </button>
+            ) : topPill === 'pl' ? (
+              /* "Personal loan upto ₹60,000" does not fit beside the language icon at 430px */
+              <button type="button" className="home-loan-pill home-loan-pill--pl" aria-label="Personal loan up to ₹60,000">
+                <CashBundleIcon />
+                <span>Loan upto ₹60,000</span>
+              </button>
+            ) : (
+              /* Android keeps today's label */
+              <button
+                type="button"
+                className="home-loan-pill"
+                aria-label={isIos ? 'Pay Later limit up to ₹2000' : 'Loan limit up to ₹2000'}
+              >
+                <LoanIcon />
+                <span>Limit upto ₹2000</span>
+              </button>
+            )}
           </div>
           <div className="home-actions">
             {/* wishlist · cart on both skins (line icons on Android, glass capsules on iOS) */}
             {/* the heart is the entry to the user-testing setup (pincode → COD / non-COD cohort);
                 the wishlist itself is on the Account screen */}
+            {showLanguage && (
+              /* Meesho's coloured अ/A language icon, as in today's app (top right, before the heart) */
+              <button type="button" className="home-header-language" aria-label="Language"><img src={languageIcon} alt="" /></button>
+            )}
             <button type="button" className="home-header-wishlist" aria-label="Wishlist" onClick={openTestGate}><HeartIcon /></button>
             <button type="button" className="cart-badge-host" aria-label={cartAriaLabel(cartCount)} onClick={goToCart}>
               <CartIcon />
@@ -371,26 +467,18 @@ export default function Home() {
               onClick={openSearch}
               type="search"
               className="home-search-input"
-              placeholder={isIos ? 'Search for ‘Kurtis’' : "Search for 'kurtis'"}
+              placeholder={showLanguage ? 'Search by Keyword or Product ID' : isIos ? 'Search for ‘Kurtis’' : "Search for 'kurtis'"}
               aria-label="Search products"
             />
-            {!isIos && (
-              <button type="button" className={`home-search-icon-btn${isListening ? ' home-search-icon-btn--listening' : ''}`} aria-label={isListening ? 'Stop listening' : 'Voice search'} onClick={startVoiceSearch}><MicIcon /></button>
-            )}
-            {isIos && <span className="home-search-divider" aria-hidden />}
+            {/* mic and camera sit inside the pill on both skins (iOS: Figma Liquid Glass 47:5246) */}
+            <button type="button" className={`home-search-icon-btn${isListening ? ' home-search-icon-btn--listening' : ''}`} aria-label={isListening ? 'Stop listening' : 'Voice search'} onClick={startVoiceSearch}><MicIcon /></button>
             <button type="button" className="home-search-icon-btn" aria-label="Camera search"><CameraIcon /></button>
           </div>
-          {isIos && (
-            /* Liquid Glass: the mic floats as its own circle beside the search pill */
-            <button type="button" className={`home-search-mic${isListening ? ' home-search-mic--listening' : ''}`} aria-label={isListening ? 'Stop listening' : 'Voice search'} onClick={startVoiceSearch}><MicIcon /></button>
-          )}
         </div>
+        {locationInBar && locationStrip}
       </header>
 
-      <div className="home-location">
-        <span><PinIcon /> Delivering to <strong>{getSelectedPincode() ? `Nagpur - ${getSelectedPincode()}` : 'Bengaluru - 560068'}</strong></span>
-        <button type="button"><ChevronRightIcon /></button>
-      </div>
+      {!locationInBar && locationStrip}
 
       {/* Parallel feeds (in place of the category bar): sticks under the top bar on scroll */}
       <div ref={feedsAnchorRef} className="home-feeds-anchor" aria-hidden="true" />
@@ -513,7 +601,11 @@ export default function Home() {
         />
       )}
       <BottomNav active="home" />
-      <SearchSheet ref={searchSheetRef} onSubmit={goToSearch} />
+      <SearchSheet
+        ref={searchSheetRef}
+        onSubmit={goToSearch}
+        placeholder={showLanguage ? 'Search by Keyword or Product ID' : undefined}
+      />
     </div>
   )
 }

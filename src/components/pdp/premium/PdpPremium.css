@@ -1,0 +1,905 @@
+/* =====================================================================
+   Mall and Gold product pages — what they add to the regular product page.
+   - Mall: Figma "Design SoT Apr 24" (fdR1rJfu0Yszfeb1Em0Hma), frame 167:172757
+   - Gold: Figma "GOLD-v3" (fEDgsXztF7oDFttCqmliZD), frame 3563:101424
+   Page body only: the top bar and the bottom CTA bar keep their own styles (both skins).
+   The colour bands behind the photo are phone layout only (.pdp:not(.pdp--web)); badges,
+   rows and rails also work in the Duo two-column layout. pdpm-* = Mall, pdpg-* = Gold.
+   ===================================================================== */
+
+/* colours with no app token: the Mall violet / lavender and the Gold browns and creams */
+.pdp {
+  --pdpm-violet: #6625FF;
+  --pdpm-violet-light: #8D5BFF;
+  --pdpm-lavender: #E0D3FF;
+  --pdpm-lavender-fade: #DFD2FF;
+  --pdpm-divider: #CECEDE;
+  --pdpg-brown: #603C2B;
+  --pdpg-cream: #F8F0E2;
+  --pdpg-cream-fade: #F9F1E3;
+  --pdpg-chip: #3F1F11;
+  --pdpg-glow: rgba(255, 209, 130, 0.5);
+  --pdpg-coins: #3658CF;
+  --pdpg-gold-text: #FFD182; /* Buy Now's label and glyph on the brown button */
+}
+
+/* right chevron (Line Icons · right chevron), drawn in the text colour from the SoT glyph */
+.pdpm-chevron {
+  display: inline-block;
+  flex: none;
+  width: 5px;
+  height: 8.6px;
+  background: currentColor;
+  -webkit-mask: url('../../../assets/pdp-sot/reviews/view-all-chevron.svg') center / contain no-repeat;
+  mask: url('../../../assets/pdp-sot/reviews/view-all-chevron.svg') center / contain no-repeat;
+}
+
+.pdpm-chevron--grey {
+  width: 6px;
+  height: 10.3px;
+  margin: 0 7px;
+  color: var(--grey-t1);
+}
+
+/* ---------- Mall badge (mall_badge): violet pill, white seal + "Mall" ---------- */
+.pdpm-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 99px;
+  background: var(--pdpm-violet);
+  color: var(--white);
+  white-space: nowrap;
+}
+
+.pdpm-badge-seal {
+  display: block;
+  flex: none;
+}
+
+/* title row: 13px label, 11.25px seal, 4.5 / 6.75 padding (167:172846) */
+.pdpm-badge--md {
+  gap: 3.4px;
+  margin-right: 4px;
+  padding: 0 6.75px 0 4.5px;
+  font: 700 13px/18px var(--font-mier);
+}
+
+.pdpm-badge--md .pdpm-badge-seal {
+  width: 11.25px;
+  height: 11.25px;
+}
+
+/* product cards: 2px white ring, as on the feed card's Mall badge */
+.pdpm-badge--sm {
+  gap: 3px;
+  padding: 0 6px 0 4px;
+  border: 2px solid var(--white);
+  font: 700 11px/16px var(--font-mier);
+}
+
+.pdpm-badge--sm .pdpm-badge-seal {
+  width: 10px;
+  height: 10px;
+}
+
+/* the Mall rail's intro */
+.pdpm-badge--lg {
+  gap: 5px;
+  padding: 2px 12px 2px 7px;
+  border: 2px solid rgba(255, 255, 255, 0.7);
+  font: 700 17px/24px var(--font-mier);
+}
+
+.pdpm-badge--lg .pdpm-badge-seal {
+  width: 16px;
+  height: 16px;
+}
+
+/* ---------- brand wordmark ---------- */
+.pdpm-logo {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--white);
+  color: var(--pdpm-brand, var(--grey-base));
+}
+
+.pdpm-logo-word {
+  font: 700 9px/9px var(--font-mier);
+  letter-spacing: 0.2px;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+/* brand strip tile: 64 x 28, 1.4px divider stroke, 5.6px radius (167:172765) */
+.pdpm-logo--box {
+  width: 64px;
+  height: 28px;
+  padding: 0 4px;
+  border: 1.4px solid var(--pdpm-divider);
+  border-radius: 5.6px;
+}
+
+/* Highlights brand mark: 36px circle (167:172979) */
+.pdpm-logo--circle {
+  width: 36px;
+  height: 36px;
+  padding: 0 3px;
+  border: 1px solid var(--pdpm-divider);
+  border-radius: 50%;
+}
+
+.pdpm-logo--circle .pdpm-logo-word {
+  font-size: 7px;
+  line-height: 7.5px;
+  letter-spacing: 0;
+}
+
+/* "VISIT BRAND >" — Actions/Link, Jamun */
+.pdpm-visit {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  font: 700 13px/16px var(--font-mier);
+  text-transform: uppercase;
+  color: var(--jamun-base);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* ---------- Mall top: lavender band + bloom pattern, brand strip, photo card ---------- */
+.pdp:not(.pdp--web) .pdpm-stage {
+  position: relative;
+  padding-bottom: 1px;
+  background:
+    url('../../../assets/pdp-premium/mall-pattern.svg') -30px -17px / 426.441px 135px repeat-y,
+    var(--pdpm-lavender);
+}
+
+/* the band runs on up under the top bar (the iOS bar floats over the page) */
+.pdp:not(.pdp--web) .pdpm-stage::before,
+.pdp:not(.pdp--web) .pdpg-stage::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 240px;
+  background: var(--pdpm-lavender);
+  pointer-events: none;
+}
+
+/* 37px strip, 50% white, logo tile + VISIT BRAND (167:172760 – 172767) */
+.pdpm-brand-strip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 37px;
+  margin-top: 2px;
+  padding: 0 16px 0 18px;
+  background: rgba(255, 255, 255, 0.5);
+}
+
+/* the photo as a white card, 15px in from the sides, 12px corners (167:172769) */
+.pdp:not(.pdp--web) .pdpm-stage .pdp-hero {
+  aspect-ratio: 330 / 287;
+  max-height: none;
+  margin: 4px 15px 17px;
+  background: transparent;
+}
+
+.pdp:not(.pdp--web) .pdpm-stage .pdp-hero-scroll,
+.pdp:not(.pdp--web) .pdpg-stage .pdp-hero-scroll {
+  border-radius: 12px;
+  background: var(--white);
+}
+
+.pdp:not(.pdp--web) .pdpm-stage .pdp-hero-slide img,
+.pdp:not(.pdp--web) .pdpg-stage .pdp-hero-slide img {
+  object-fit: contain;
+  object-position: 50% 50%;
+}
+
+/* dots under the card, on the band */
+.pdp:not(.pdp--web) .pdpm-stage .pdp-hero-row {
+  top: calc(100% + 9px);
+}
+
+/* the lavender fades to white across the similar-products strip (167:172773) */
+.pdp:not(.pdp--web) .pdpm-stage + .pdp-similar {
+  background: linear-gradient(180deg, var(--pdpm-lavender-fade) 0%, var(--white) 100%);
+}
+
+/* ---------- Mall title: [Mall] **Brand** name ---------- */
+.pdpm-title-brand {
+  font-weight: 700;
+}
+
+/* ---------- Product Highlights on a Mall page: bloom pattern + brand block ---------- */
+.pdp .pdps-hl:has(> .pdpm-brand-show) {
+  background:
+    url('../../../assets/pdp-premium/mall-details-pattern.svg') -73px 0 / 426.441px 406.784px no-repeat,
+    var(--white);
+}
+
+.pdpm-brand-show {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pdpm-brand-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 0;
+}
+
+.pdpm-brand-id {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.pdpm-brand-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* Caption/Caption3 + Subtitles/Subtitle1 */
+.pdpm-brand-kicker {
+  font: 600 10px/12px var(--font-mier);
+  letter-spacing: 0.12px;
+  color: var(--grey-t2);
+}
+
+.pdpm-brand-name {
+  font: 600 15px/20px var(--font-mier);
+  letter-spacing: 0.015px;
+  color: var(--grey-base);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* "3½ up front": 212 x 120 lead, two 112 x 58 stacked, 4px apart, scrolls to the screen edge */
+.pdpm-banners {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  margin-right: -16px;
+  padding-right: 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.pdpm-banners::-webkit-scrollbar {
+  display: none;
+}
+
+.pdpm-banner {
+  display: block;
+  flex: none;
+  max-width: none;
+  object-fit: cover;
+  border: 1px solid var(--pdpm-divider);
+  border-radius: 8px;
+  background: var(--grey-t5-subdued);
+}
+
+.pdpm-banner--lead {
+  width: 212px;
+  height: 120px;
+}
+
+.pdpm-banner-stack {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pdpm-banner--small {
+  width: 112px;
+  height: 58px;
+}
+
+/* video tile: 60% #272829 overlay + the round play button */
+.pdpm-banner--video {
+  position: relative;
+  overflow: hidden;
+  border: none;
+}
+
+.pdpm-banner--video > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pdpm-banner--video::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(39, 40, 41, 0.6);
+}
+
+/* the exported play asset is 60 x 60: a 24px circle at (18, 16) plus its shadow */
+.pdpm-banner-play {
+  position: absolute;
+  left: 44px;
+  top: 17px;
+  z-index: 1;
+  width: 24px;
+  height: 24px;
+}
+
+.pdpm-banner-play img {
+  position: absolute;
+  left: -18px;
+  top: -16px;
+  width: 60px;
+  height: 60px;
+  max-width: none;
+}
+
+/* ---------- "No Return - Only Exchange" (167:173082) ---------- */
+.pdpm-exchange {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 9px 8px 16px;
+  background: var(--yellow-t1);
+  border-top: 4px solid var(--grey-t4-bg);
+}
+
+.pdpm-exchange-icon {
+  display: block;
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+
+.pdpm-exchange-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  font: 600 13px/16px var(--font-mier);
+  letter-spacing: 0.0325px;
+  color: var(--grey-base);
+}
+
+.pdpm-exchange .pdpm-chevron--grey {
+  color: var(--grey-base);
+}
+
+/* ---------- Mall promises (167:173193): Blue/T2, white 1px dividers ---------- */
+.pdpm-trust {
+  display: flex;
+  background: var(--blue-t2);
+  border-top: 4px solid var(--grey-t4-bg);
+}
+
+.pdpm-trust-item {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 56px;
+  padding: 4px 4px 2px;
+}
+
+.pdpm-trust-item + .pdpm-trust-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 8px;
+  width: 1px;
+  height: 40px;
+  background: var(--white);
+}
+
+.pdpm-trust-icon {
+  display: block;
+  width: 28px;
+  height: 28px;
+}
+
+.pdpm-trust-label {
+  padding: 2px 0;
+  font: 400 11px/16px var(--font-mier);
+  letter-spacing: 0.132px;
+  color: var(--grey-base);
+  text-align: center;
+}
+
+/* "Only Exchange" is a small link (dashed underline) */
+.pdpm-trust-label--link {
+  text-decoration: underline dashed var(--grey-t2);
+  text-underline-offset: 3px;
+}
+
+/* ---------- Mall product card (167:173254): 150 wide ---------- */
+.pdpm-card {
+  position: relative;
+  display: flex;
+  flex: 0 0 150px;
+  flex-direction: column;
+  width: 150px;
+  overflow: hidden;
+  border: 1px solid var(--pdpm-divider);
+  border-radius: 4px;
+  background: var(--white);
+  color: inherit;
+  text-decoration: none;
+}
+
+.pdpm-card-media {
+  display: block;
+  width: 100%;
+  height: 150px;
+  border-bottom: 1px solid var(--grey-t4-bg);
+  background: var(--white);
+}
+
+.pdpm-card-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Mall + deal timer ride the photo's bottom edge */
+.pdpm-card-badges {
+  position: absolute;
+  left: 6px;
+  top: 139px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pdpm-card-timer {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 4px;
+  border: 2px solid var(--white);
+  border-radius: 8px;
+  background: #FFE8CD;
+  font: 600 10px/12px var(--font-mier);
+  letter-spacing: 0.12px;
+  color: var(--orange-base);
+  white-space: nowrap;
+}
+
+.pdpm-card-timer img {
+  display: block;
+  width: 12px;
+  height: 12px;
+}
+
+.pdpm-card-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 12px 8px 8px;
+}
+
+.pdpm-card-name {
+  overflow: hidden;
+  font: 400 11px/16px var(--font-mier);
+  letter-spacing: 0.132px;
+  color: var(--grey-t1);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.pdpm-card-name strong {
+  font-weight: 700;
+}
+
+.pdpm-card-price {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.pdpm-card-final {
+  font: 600 15px/20px var(--font-mier);
+  letter-spacing: 0.015px;
+  color: var(--grey-base);
+}
+
+.pdpm-card-mrp {
+  font: 400 11px/16px var(--font-mier);
+  letter-spacing: 0.132px;
+  color: var(--grey-t2);
+  text-decoration: line-through;
+}
+
+.pdpm-card-off {
+  font: 400 11px/16px var(--font-mier);
+  letter-spacing: 0.132px;
+  color: var(--grey-base);
+}
+
+.pdpm-card-rating {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* ---------- Mall rail (PDP_widget v1.0, 167:173248): violet band, bloom pattern ---------- */
+.pdpm-widget {
+  border-top: 4px solid var(--grey-t4-bg);
+  background:
+    url('../../../assets/pdp-premium/mall-pattern.svg') -30px -17px / 426.441px 135px repeat-y,
+    linear-gradient(135deg, var(--pdpm-violet-light) 0%, var(--pdpm-violet) 100%);
+}
+
+.pdpm-widget-row,
+.pdpm-branded-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.pdpm-widget-row::-webkit-scrollbar,
+.pdpm-branded-row::-webkit-scrollbar {
+  display: none;
+}
+
+.pdpm-widget-row {
+  padding: 9px 16px;
+}
+
+.pdpm-widget .pdpm-card {
+  border-color: var(--white);
+  border-radius: 8px;
+}
+
+.pdpm-widget-intro {
+  display: flex;
+  flex: 0 0 200px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 8px;
+  color: var(--white);
+}
+
+.pdpm-widget-title {
+  margin: 0;
+  font: 700 20px/24px var(--font-mier);
+}
+
+.pdpm-widget-sub {
+  margin: 0;
+  font: 400 13px/16px var(--font-mier);
+  opacity: 0.85;
+}
+
+/* ---------- "<Brand> Products" (Branded, 167:173249) ---------- */
+.pdpm-branded {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  background: var(--white);
+  border-top: 4px solid var(--grey-t4-bg);
+}
+
+.pdpm-branded-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 22px;
+}
+
+.pdpm-branded-title {
+  margin: 0;
+  overflow: hidden;
+  font: 700 17px/20px var(--font-mier);
+  color: var(--grey-base);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.pdpm-branded-row {
+  margin-right: -16px;
+  padding-right: 16px;
+}
+
+/* ---------- Gold top: brown-to-cream band, photo card (3563:101428) ---------- */
+.pdp:not(.pdp--web) .pdpg-stage {
+  position: relative;
+  padding: 12px;
+  background: linear-gradient(180deg, var(--pdpg-brown) 0%, var(--pdpg-cream) 100%);
+}
+
+.pdp:not(.pdp--web) .pdpg-stage::before {
+  background: var(--pdpg-brown);
+}
+
+/* 336 x 356 white card: the square photo, then the dots in its own 20px foot; Card shadow */
+.pdp:not(.pdp--web) .pdpg-stage .pdp-hero {
+  aspect-ratio: auto;
+  max-height: none;
+  margin: 0;
+  padding-bottom: 20px;
+  border-radius: 12px;
+  background: var(--white);
+  box-shadow: 0 2px 4px rgba(34, 34, 34, 0.12), 0 0 1px rgba(34, 34, 34, 0.12);
+}
+
+.pdp:not(.pdp--web) .pdpg-stage .pdp-hero-scroll {
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 12px 12px 0 0;
+}
+
+/* the photo stands on the card's foot, 11px clear of its top (Figma image 285) */
+.pdp:not(.pdp--web) .pdpg-stage .pdp-hero-slide {
+  padding-top: 11px;
+}
+
+.pdp:not(.pdp--web) .pdpg-stage .pdp-hero-slide img {
+  object-position: 50% 100%;
+}
+
+.pdp:not(.pdp--web) .pdpg-stage .pdp-hero-row {
+  top: auto;
+  bottom: 8px;
+}
+
+/* the cream fades to white across the similar-products strip (3563:101435) */
+.pdp:not(.pdp--web) .pdpg-stage + .pdp-similar {
+  background: linear-gradient(180deg, var(--pdpg-cream-fade) 0%, var(--white) 100%);
+}
+
+/* ---------- Gold rating line (3563:101457) ---------- */
+.pdpg-quality {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 20px;
+}
+
+/* 162 wide: rating chip · (count) … ✦ Gold, on a pill that warms into gold */
+.pdpg-quality-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  width: 162px;
+  height: 20px;
+  padding-right: 1px;
+  border-radius: 24px;
+  background: linear-gradient(90deg, rgba(255, 209, 130, 0) 0%, var(--pdpg-glow) 100%);
+}
+
+.pdpg-rating-chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border-radius: 12px;
+  background: var(--green-base);
+  font: 600 13px/16px var(--font-mier);
+  color: var(--white);
+}
+
+.pdpg-rating-chip img {
+  display: block;
+  width: 8px;
+  height: 7.64px;
+  max-width: none;
+}
+
+.pdpg-rating-count {
+  font: 400 11px/16px var(--font-mier);
+  letter-spacing: 0.22px;
+  color: var(--grey-t2);
+  white-space: nowrap;
+}
+
+.pdpg-gold-chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: 16px;
+  margin-left: auto;
+  padding: 2px 6px 2px 4px;
+  border-radius: 8px;
+  background: var(--pdpg-chip);
+}
+
+/* the exported wordmark is 39.22 x 12 (the frame clips it to 37) */
+.pdpg-gold-chip img {
+  display: block;
+  width: 39.22px;
+  height: 12px;
+  max-width: none;
+  margin: 0 -1.22px 0 -1px;
+}
+
+.pdpg-trusted {
+  display: block;
+  flex: none;
+  width: 55px;
+  height: 19.76px;
+}
+
+/* ---------- Gold coins line (PDP Comms, 3563:101481): its own white band ---------- */
+.pdp .pdps-info > .pdpg-coins {
+  margin: 4px -16px -12px;
+}
+
+.pdpg-coins {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 9px 12px 16px;
+  background: var(--white);
+  border-top: 4px solid var(--grey-t4-bg);
+}
+
+.pdpg-coins-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.pdpg-coins-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 4px;
+  font: 600 13px/16px var(--font-mier);
+  color: var(--grey-base);
+}
+
+.pdpg-coin {
+  display: block;
+  width: 14px;
+  height: 14px;
+  margin: 1px 0 1px 1px;
+}
+
+.pdpg-coins-count {
+  color: var(--pdpg-coins);
+}
+
+.pdpg-coins-sub {
+  font: 400 11px/16px var(--font-mier);
+  letter-spacing: 0.132px;
+  color: var(--grey-base);
+}
+
+/* ---------- Gold app bar logo (for the top bar of a Gold page) ---------- */
+.pdpg-appbar-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pdpg-appbar-logo img {
+  display: block;
+  width: 80.33px;
+  height: 20px;
+}
+
+.pdpg-appbar-divider {
+  width: 1px;
+  height: 18px;
+  background: rgba(227, 211, 174, 0.4);
+}
+
+.pdpg-appbar-tagline {
+  font: 600 12px/12px var(--font-mier);
+  letter-spacing: 0.36px;
+  color: rgba(227, 211, 174, 0.7);
+}
+
+/* ---------- Rounded variant (iOS shape=round) ---------- */
+/* the white band it draws under the photo would cut across the Mall / Gold colour band */
+body.ui-ios.shape-round .pdp:not(.pdp--web) .pdpm-stage .pdp-hero::before,
+body.ui-ios.shape-round .pdp:not(.pdp--web) .pdpg-stage .pdp-hero::before {
+  display: none;
+}
+
+body.ui-ios.shape-round .pdp:not(.pdp--web) .pdpm-stage + .pdp-similar {
+  background: linear-gradient(180deg, var(--pdpm-lavender-fade) 0%, var(--white) 100%);
+}
+
+body.ui-ios.shape-round .pdp:not(.pdp--web) .pdpg-stage + .pdp-similar {
+  background: linear-gradient(180deg, var(--pdpg-cream-fade) 0%, var(--white) 100%);
+}
+
+/* ---------- Gold page: the bottom CTAs in the Gold theme (GOLD-v3 "Action Bar" 3563:102219) ----
+   Add to Cart: 1px Gold-brown outline with brown label and cart. Buy Now: Gold-brown fill with
+   the label and the ▶▶ glyph in gold. The bar itself keeps its look (white on Android, glass on
+   iOS). The glyphs are coloured images, so each is redrawn as a mask in the button's colour. */
+.pdp .pdp-cta-wrap.pdp-cta-wrap--gold .pdp-add-to-cart {
+  border-color: var(--pdpg-brown);
+  color: var(--pdpg-brown);
+}
+
+.pdp .pdp-cta-wrap.pdp-cta-wrap--gold .pdp-buy-now {
+  background: var(--pdpg-brown);
+  color: var(--pdpg-gold-text);
+}
+
+.pdp .pdp-cta-wrap.pdp-cta-wrap--gold .pdps-cta-icon img {
+  visibility: hidden;
+}
+
+.pdp .pdp-cta-wrap.pdp-cta-wrap--gold .pdps-cta-icon::after {
+  content: '';
+  position: absolute;
+  background-color: currentColor;
+  -webkit-mask: var(--cta-icon) center / 100% 100% no-repeat;
+  mask: var(--cta-icon) center / 100% 100% no-repeat;
+}
+
+/* same boxes as the images they replace (pdp-sot/bottom.css) */
+.pdp .pdp-cta-wrap.pdp-cta-wrap--gold .pdps-cta-icon--cart::after {
+  left: 0;
+  top: 2px;
+  width: 20px;
+  height: 18px;
+}
+
+.pdp .pdp-cta-wrap.pdp-cta-wrap--gold .pdps-cta-icon--buy::after {
+  left: 1px;
+  top: 3px;
+  width: 18px;
+  height: 14px;
+}
+
+/* Gold page: its Buy Now / Add to Cart size sheet keeps the Gold theme too — the CTA, the
+   picked size and the picked return type in Gold brown (the CTA label in gold), like the page */
+.buy-now-sheet--gold {
+  --pdpg-brown: #603C2B;
+  --pdpg-cream: #F8F0E2;
+  --pdpg-gold-text: #FFD182;
+}
+
+.buy-now-sheet.buy-now-sheet--gold .buy-now-sheet-cta {
+  background: var(--pdpg-brown);
+  color: var(--pdpg-gold-text);
+}
+
+.buy-now-sheet.buy-now-sheet--gold .buy-now-sheet-return-card--selected {
+  border-color: var(--pdpg-brown);
+}
+
+.buy-now-sheet.buy-now-sheet--gold .buy-now-sheet-return-check {
+  background: var(--pdpg-brown);
+  color: var(--pdpg-gold-text);
+}
+
+.buy-now-sheet.buy-now-sheet--gold .buy-now-sheet-size-options .pdp-vsku-pill.selected {
+  border-color: var(--pdpg-brown);
+  background: var(--pdpg-cream);
+  color: var(--pdpg-brown);
+}

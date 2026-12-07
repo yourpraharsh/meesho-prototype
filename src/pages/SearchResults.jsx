@@ -6,6 +6,8 @@ import { useCart } from '../context/CartContext'
 import CartBadge, { cartAriaLabel } from '../components/cart/CartBadge'
 import ProductCardGrid from '../components/ProductCardGrid'
 import SearchSheet from '../components/search/SearchSheet'
+import VisualFilters from '../components/search/VisualFilters'
+import { buildVisualFilters, fitsVisualFilters } from '../components/search/visualFilterTiles'
 import { HeartIcon } from '../components/ProductCard'
 import { useRailActions } from '../context/RailContext'
 import { useCommittedPosture, useCommittedSplit, useUiLayout } from '../utils/uiTheme'
@@ -33,21 +35,18 @@ const BackIcon = () => (
     <path className="glass-arrow" d="M10 17L5 12L9.99996 7M5 12H19" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" opacity="0.9" />
   </svg>
 )
-const SortIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="14" height="14"><path d="m7 15 5 5 5-5M7 9l5-5 5 5"/></svg>
-)
-const ChevronDownIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="14" height="14"><path d="m6 9 6 6 6-6"/></svg>
-)
-const FilterIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="14" height="14"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
-)
+/* the picked visual filter tiles ride in the URL, so a product's Back (to returnTo) comes
+   back to the same filtered list at the same depth */
+const HVF_SIZE_PARAM = 'fsize'
+const HVF_CATEGORY_PARAM = 'fcat'
 
 /**
  * Search results (/search?q=): the Home feed's layout without the tab bar. One row up top —
- * back · the keyword in the search bar · wishlist · cart — the sort / filter row under it,
- * then the products: the catalogue's real matches first (each once), then everything else
- * so the page always fills. Tapping the bar reopens the search sheet on the keyword.
+ * back · the keyword in the search bar · wishlist · cart — then, as page content, the visual
+ * filter row (round photo tiles: the results' sizes, then their sub-categories; no sort /
+ * filter pills), then the products: the catalogue's real matches first (each once), then
+ * everything else so the page always fills. A picked tile (&fsize= / &fcat=) filters both.
+ * Tapping the bar reopens the search sheet on the keyword.
  *
  * Category landing page (/category/:id, DCLP — from Home's shop-by-category row): the same
  * products for that category, but it isn't a search, so the top row is back · the category
@@ -56,7 +55,7 @@ const FilterIcon = () => (
 export default function SearchResults() {
   const location = useLocation()
   const navigate = useNavigate()
-  const [params] = useSearchParams()
+  const [params, setParams] = useSearchParams()
   const { categoryId } = useParams()
   const category = categoryId
     ? HOME_SUBCATEGORIES.find((c) => c.id === categoryId) ?? { label: categoryId, searchTerm: categoryId }
@@ -69,6 +68,39 @@ export default function SearchResults() {
     () => searchProducts(allProducts, query, buildMixedFeed(allProducts)),
     [allProducts, query],
   )
+
+  /* a search's visual filter row: tiles from the full results (so picking one never shrinks
+     the row), the picked ones read back from the URL; both grids keep only what fits */
+  const isSearch = !category
+  const filterTiles = useMemo(
+    () => (isSearch ? buildVisualFilters(matches, others) : []),
+    [isSearch, matches, others],
+  )
+  const sizeKey = params.get(HVF_SIZE_PARAM)
+  const categoryKey = params.get(HVF_CATEGORY_PARAM)
+  const sizePick = filterTiles.find((t) => t.kind === 'size' && t.key === sizeKey) ?? null
+  const categoryPick = filterTiles.find((t) => t.kind === 'category' && t.key === categoryKey) ?? null
+  const shownMatches = useMemo(
+    () =>
+      sizePick || categoryPick
+        ? matches.filter((p) => fitsVisualFilters(p, { size: sizePick, category: categoryPick }))
+        : matches,
+    [matches, sizePick, categoryPick],
+  )
+  const shownOthers = useMemo(
+    () =>
+      sizePick || categoryPick
+        ? others.filter((p) => fitsVisualFilters(p, { size: sizePick, category: categoryPick }))
+        : others,
+    [others, sizePick, categoryPick],
+  )
+  const toggleFilter = (tile) => {
+    const name = tile.kind === 'size' ? HVF_SIZE_PARAM : HVF_CATEGORY_PARAM
+    const next = new URLSearchParams(params)
+    if (next.get(name) === tile.key) next.delete(name)
+    else next.set(name, tile.key)
+    setParams(next, { replace: true })
+  }
 
   const [uiLayout] = useUiLayout()
   const committedPosture = useCommittedPosture()
@@ -149,40 +181,36 @@ export default function SearchResults() {
             </button>
           </div>
         </header>
-        {!category && (
-        <div className="home-toolbar srp-toolbar">
-          <button type="button" className="home-toolbar-btn">
-            <SortIcon /> <span>Sort</span>
-          </button>
-          <button type="button" className="home-toolbar-btn">
-            <span>Category</span> <ChevronDownIcon />
-          </button>
-          <button type="button" className="home-toolbar-btn">
-            <span>Price</span> <ChevronDownIcon />
-          </button>
-          <button type="button" className="home-toolbar-btn">
-            <FilterIcon /> <span>Filters</span>
-          </button>
-        </div>
-        )}
       </div>
 
-      {matches.length > 0 && (
+      {isSearch && (
+        <VisualFilters
+          tiles={filterTiles}
+          sizeKey={sizePick?.key ?? null}
+          categoryKey={categoryPick?.key ?? null}
+          onToggle={toggleFilter}
+        />
+      )}
+
+      {shownMatches.length > 0 && (
         <ProductCardGrid
           {...gridProps}
-          products={matches}
+          products={shownMatches}
           onNavigate={openProduct}
         />
       )}
-      {others.length > 0 && (
+      {shownOthers.length > 0 && (
         <>
-          {matches.length > 0 && <h2 className="srp-more">More products you may like</h2>}
+          {shownMatches.length > 0 && <h2 className="srp-more">More products you may like</h2>}
           <ProductCardGrid
             {...gridProps}
-            products={others}
-            onNavigate={(product, index) => openProduct(product, matches.length + index)}
+            products={shownOthers}
+            onNavigate={(product, index) => openProduct(product, shownMatches.length + index)}
           />
         </>
+      )}
+      {isSearch && shownMatches.length === 0 && shownOthers.length === 0 && (
+        <p className="srp-empty">No products for these filters. Tap a picked tile to clear it.</p>
       )}
 
       {!category && <SearchSheet ref={sheetRef} onSubmit={runSearch} />}

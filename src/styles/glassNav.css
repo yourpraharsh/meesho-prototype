@@ -26,6 +26,13 @@ body.ui-ios {
   --glass-shadow-pill: 0 5px 20px rgba(0, 0, 0, 0.06);
   --glass-shadow-fab: 0 4px 15px rgba(0, 0, 0, 0.1);
 
+  /* search field — Figma Liquid Glass "Search Field" (47:5246): a light frosted pill (#F7F7F7
+     washed with 50% white over a 20px blur), a bright top rim and a soft 10px outer glow */
+  --glass-fill-search: rgba(247, 247, 247, 0.85);
+  --glass-blur-search: 20px;
+  --glass-shadow-search: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 0 0 0.5px rgba(0, 0, 0, 0.05),
+    0 0 10px rgba(0, 0, 0, 0.05), 0 4px 14px rgba(0, 0, 0, 0.04);
+
   --glass-radius: 999px;
   --glass-capsule-size: 40px;
   --glass-row-size: 48px;
@@ -67,8 +74,7 @@ body.ui-ios .payment-page-back,
 body.ui-ios .review-v4-back,
 body.ui-ios .home-actions button,
 body.ui-ios .pdp-actions button,
-body.ui-ios .odp-help,
-body.ui-ios .home-search-mic {
+body.ui-ios .odp-help {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -165,6 +171,28 @@ body.ui-ios .odp-header + .odp-section {
 
 body.ui-ios .olp-header + .olp-toolbar {
   margin-top: 8px;
+}
+
+/* PDP sheets (Buy Now / Add to Cart size sheet): their title row is the sheet's top
+   bar. When a sheet scrolls (short phones) it stays put on the same glass, the content passing
+   under it. The glass is a ::before reaching past the row (to the sheet's edges, 8px under it),
+   so the sheet's layout is untouched; it hides the handle only once stuck. Duo keeps its own. */
+body.ui-ios:not(.duo-device):not(.layout-duo) .buy-now-sheet-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  isolation: isolate;
+}
+
+body.ui-ios:not(.duo-device):not(.layout-duo) .buy-now-sheet-header::before {
+  content: '';
+  position: absolute;
+  inset: -12px -16px -8px;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--glass-fill-bar);
+  -webkit-backdrop-filter: blur(var(--glass-blur-bar));
+  backdrop-filter: blur(var(--glass-blur-bar));
 }
 
 /* OLP has no capsules: keep the 40px row so the title aligns with ODP */
@@ -307,16 +335,29 @@ body.ui-ios .glass-stepper-label {
   white-space: nowrap;
 }
 
-/* ---------- Home header: fixed glass bar with the pink radial wash ---------- */
+/* ---------- Home header: fixed glass bar — white Liquid Glass (Figma Liquid Glass 10:1671) ----------
+   One sheet of white glass holds the avatar row, the search row and the "Delivering to" strip.
+   Scrolling down collapses it to the search row; any scroll back up brings the whole bar back
+   (hooks/useScrollChrome.js). The sale variant (home-header--sale) turns the same bar red. */
 body.ui-ios .home {
-  /* content starts under the fixed expanded header: 24 + 46 row + 16 + 48 pill + 16 */
-  padding-top: calc(150px + var(--safe-top, 0px));
-  /* the sort/filter toolbar sticks right under the collapsed search row: 24 + 48 pill + 16 */
+  /* content starts under the fixed full bar:
+     24 + 46 avatar row + 16 + 48 pill + 8 + 40 "Delivering to" − 8 + 16 */
+  --home-bar-full-h: calc(190px + var(--safe-top, 0px));
+  padding-top: var(--home-bar-full-h);
+  /* the collapsed bar (search row only), which the parallel-feed row docks under: 24 + 48 + 16 */
   --home-sticky-header-h: calc(88px + var(--safe-top, 0px));
   transition: padding-top 220ms var(--glass-ease);
 }
 
 body.ui-ios .home-header {
+  /* Figma "Liquid Glass – Regular – Medium": a 60% #f5f5f5 fill over a #262626 colour-dodge
+     layer, which lifts what shows through (≈ brightness 1.17), on a frost; 34px corners (the
+     top two sit in the screen's own corners); a soft 20px shadow 5px down; a bright rim */
+  --home-bar-fill: rgba(245, 245, 245, 0.6);
+  --home-bar-blur: 20px;
+  --home-bar-radius: 34px;
+  /* sale variant: the deep red of the sale tags (ProductCard / PLP markers) under Red Base */
+  --home-sale-red-deep: #c80009;
   position: fixed;
   top: 0;
   left: 50%;
@@ -327,33 +368,50 @@ body.ui-ios .home-header {
   z-index: 20;
   isolation: isolate;
   padding: var(--glass-inset-top) var(--glass-inset-x) 16px;
-  background: var(--glass-fill-pill);
-  -webkit-backdrop-filter: blur(var(--glass-blur-bar));
-  backdrop-filter: blur(var(--glass-blur-bar));
+  background: var(--home-bar-fill);
+  -webkit-backdrop-filter: blur(var(--home-bar-blur)) brightness(1.17);
+  backdrop-filter: blur(var(--home-bar-blur)) brightness(1.17);
   border-bottom: none;
-  box-shadow: none;
+  border-radius: 0 0 var(--home-bar-radius) var(--home-bar-radius);
+  box-shadow: var(--glass-shadow-capsule), inset 0 -1px 0 rgba(255, 255, 255, 0.9);
   /* no padding transition: the bar must grow behind the docked filter chips in the same
      frame the chips' own strip turns clear, never 220ms later (chips would sit unbacked) */
-  transition: background-color 200ms ease;
+  transition: background-color 200ms ease, box-shadow 200ms ease;
 }
 
-/* pink wash — strongest at the top-centre edge, gone by the bar's bottom edge */
+/* sale variant: a red sheet (Red Base → the sale tags' deep red) fades in over the glass,
+   still a touch see-through. White type and glyphs on it: ≥ 4.5:1 down to its lightest red */
 body.ui-ios .home-header::before {
   content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: radial-gradient(704px 100% at 50% 0%, rgba(159, 32, 137, 0.36) 0%, rgba(159, 32, 137, 0) 100%);
+  border-radius: inherit;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--red-base) 94%, transparent) 0%,
+    color-mix(in srgb, var(--home-sale-red-deep) 96%, transparent) 100%
+  );
+  opacity: 0;
   transition: opacity 200ms ease;
 }
 
+body.ui-ios .home-header--sale {
+  box-shadow: 0 5px 20px rgba(200, 0, 9, 0.24), inset 0 -1px 0 rgba(255, 255, 255, 0.24);
+}
+
+body.ui-ios .home-header--sale::before {
+  opacity: 1;
+}
+
+/* explicit height (not max-height): the bar's height then follows one curve as it collapses,
+   and the feed row under it (transitioning `top` on the same curve) stays glued to its edge */
 body.ui-ios .home-header-row {
-  min-height: 46px;
-  max-height: 62px;
+  height: 46px;
   /* clip only when collapsing; the margin keeps the circles' 20px shadows visible */
   clip-path: inset(-24px -24px -16px);
-  transition: max-height 220ms var(--glass-ease), opacity 160ms ease, margin 220ms var(--glass-ease), visibility 0s;
+  transition: height 220ms var(--glass-ease), opacity 160ms ease, margin 220ms var(--glass-ease), visibility 0s;
 }
 
 body.ui-ios .home-avatar {
@@ -367,9 +425,55 @@ body.ui-ios .home-user-name {
   color: var(--glass-ink);
 }
 
-/* the "Delivering to" strip is content, but its hairline would read as a bar edge */
+/* the "Delivering to" strip (Duo rail: under the bar) is content, but its hairline would read
+   as a bar edge */
 body.ui-ios .home-location {
   border-bottom: none;
+}
+
+/* ---- "Delivering to" inside the bar, under the search row (Figma "Zonal Widget") ----
+   16px pin, Book 13 "Delivering to" + Demi place, chevron, on the 16px gutter. 40px tall; the
+   −8px bottom margin keeps the bar's 16px bottom padding the same in both states.
+   (.home in the selector: it outranks the rounded variant's white strip, shape-round/home.css) */
+body.ui-ios .home .home-header .home-location {
+  box-sizing: border-box;
+  height: 40px;
+  margin: 8px 0 -8px;
+  padding: 0;
+  overflow: hidden;
+  border: none;
+  background: transparent;
+  font: 400 13px/16px var(--font-mier);
+  letter-spacing: 0.02px;
+  color: var(--glass-ink);
+  transition: height 220ms var(--glass-ease), margin 220ms var(--glass-ease), opacity 160ms ease, visibility 0s;
+}
+
+body.ui-ios .home .home-header .home-location > span:first-child {
+  gap: 8px;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+body.ui-ios .home .home-header .home-location strong {
+  font-weight: 600;
+  color: var(--glass-ink);
+}
+
+/* the chevron (and its button) carry no button chrome */
+body.ui-ios .home .home-header .home-location > button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--glass-ink);
+}
+
+body.ui-ios .home .home-header .home-location > button svg {
+  width: 16px;
+  height: 16px;
 }
 
 /* collapsed: only the search row stays, on the same glass bar. The parallel-feed row docks
@@ -379,8 +483,8 @@ body.ui-ios .home-header--collapsed {
 }
 
 /* ---- collapsed + docked: the search row and the parallel-feed row share ONE glass ----
-   The bar's glass (and its pink wash) extends behind the feed tiles (16px gap + the feed row)
-   and the row's own white strip turns clear, so the two rows read as a single sheet of
+   The bar's glass (red on the sale bar) extends behind the feed tiles (16px gap + the feed
+   row) and the row's own white strip turns clear, so the two rows read as a single sheet of
    material instead of two stacked ones. Home sets home--feeds-docked. */
 body.ui-ios .home.home--feeds-docked .home-header.home-header--collapsed {
   padding-bottom: calc(16px + var(--home-feeds-h));
@@ -393,16 +497,92 @@ body.ui-ios .home.home--feeds-docked:has(.home-header--collapsed) .home-feeds {
 }
 
 body.ui-ios .home-header--collapsed .home-header-row {
-  max-height: 0;
-  min-height: 0;
+  height: 0;
   margin: 0;
   opacity: 0;
   visibility: hidden;
   clip-path: inset(0);
-  transition: max-height 220ms var(--glass-ease), opacity 160ms ease, margin 220ms var(--glass-ease), visibility 0s 220ms;
+  transition: height 220ms var(--glass-ease), opacity 160ms ease, margin 220ms var(--glass-ease), visibility 0s 220ms;
 }
 
-/* ---------- search pill + detached mic ---------- */
+body.ui-ios .home .home-header--collapsed .home-location {
+  height: 0;
+  margin: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition: height 220ms var(--glass-ease), margin 220ms var(--glass-ease), opacity 160ms ease, visibility 0s 220ms;
+}
+
+/* ---- full bar out (Home sets home--bar-full): the feed row sticks under the full bar ----
+   and moves with it — down when the bar comes back on a scroll up, up to the search row when
+   it collapses — on the bar's own curve */
+body.ui-ios .home .home-feeds {
+  transition: top 220ms var(--glass-ease);
+}
+
+body.ui-ios .home.home--bar-full .home-feeds {
+  top: var(--home-bar-full-h);
+  /* white behind the bar's rounded bottom corners, so no feed shows in the two corner wedges */
+  box-shadow: 0 calc(-1 * var(--home-bar-radius, 34px)) 0 var(--white);
+}
+
+/* ---- sale bar: white type and glyphs on red; the capsules and the search stay light ---- */
+body.ui-ios .home-header--sale .home-avatar {
+  box-shadow: 0 0 0 1.5px var(--white);
+}
+
+body.ui-ios .home-header--sale .home-loan-pill {
+  background: var(--white);
+  color: var(--home-sale-red-deep);
+}
+
+body.ui-ios .home-header--sale .home-actions button {
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 4px 14px rgba(96, 0, 4, 0.18);
+}
+
+body.ui-ios .home .home-header--sale .home-location,
+body.ui-ios .home .home-header--sale .home-location strong,
+body.ui-ios .home .home-header--sale .home-location > button {
+  color: var(--white);
+}
+
+/* narrow phones (≤ 400px, e.g. 375): with the language icon there are three circles, so the
+   row tightens (8px between the circles and before them, a snugger pill) and the pill's copy
+   ("Loan upto ₹60,000", "Limit upto ₹2000") is never cut */
+@media (max-width: 400px) {
+  body.ui-ios .home-header:has(.home-header-language) .home-header-row,
+  body.ui-ios .home-header:has(.home-header-language) .home-actions {
+    gap: 8px;
+  }
+
+  body.ui-ios .home-header:has(.home-header-language) .home-user-row {
+    gap: 6px;
+  }
+
+  body.ui-ios .home-header:has(.home-header-language) .home-loan-pill {
+    gap: 4px;
+    padding-right: 8px;
+  }
+}
+
+/* the narrowest phones (≤ 370px, e.g. 360): the three circles go to 36px (glyphs stay 20px),
+   freeing the ~12px the pill's copy still needs there */
+@media (max-width: 370px) {
+  body.ui-ios .home-header:has(.home-header-language) .home-actions button {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.ui-ios .home .home-header .home-location,
+  body.ui-ios .home .home-feeds {
+    transition: none !important;
+  }
+}
+
+/* ---------- search pill (mic + camera inside, Figma 47:5246) ---------- */
 body.ui-ios .home-search-wrap {
   display: flex;
   align-items: center;
@@ -420,14 +600,19 @@ body.ui-ios .home-search {
   min-width: 0;
   height: var(--glass-row-size);
   box-sizing: border-box;
-  padding: 0 16px;
+  padding: 0 14px 0 12px;
   gap: 4px;
   border-radius: var(--glass-radius);
-  background: var(--glass-fill-pill);
-  -webkit-backdrop-filter: blur(var(--glass-blur-bar));
-  backdrop-filter: blur(var(--glass-blur-bar));
-  box-shadow: var(--glass-shadow-pill);
+  background: var(--glass-fill-search);
+  -webkit-backdrop-filter: blur(var(--glass-blur-search));
+  backdrop-filter: blur(var(--glass-blur-search));
+  box-shadow: var(--glass-shadow-search);
   color: var(--glass-ink);
+}
+
+/* mic and camera inside the pill, ~16px apart (Figma: 17.9px between the two 22px glyphs) */
+body.ui-ios .home-search .home-search-icon-btn + .home-search-icon-btn {
+  margin-left: 12px;
 }
 
 body.ui-ios .home-search-input {
@@ -479,94 +664,59 @@ body.ui-ios .home-search-back svg * {
   stroke-width: 1.3px;
 }
 
-body.ui-ios .home-search-divider {
-  flex: none;
-  width: 1px;
-  height: 24px;
-  margin: 0 12px 0 8px;
-  background: var(--glass-divider);
-}
-
-body.ui-ios .home-search-mic {
-  width: var(--glass-row-size);
-  height: var(--glass-row-size);
-  color: var(--glass-accent);
-}
-
-body.ui-ios .home-search-mic svg {
-  width: 20px;
-  height: 20px;
-}
-
-body.ui-ios .home-search-mic svg * {
-  stroke-width: 1.6px;
-}
-
-body.ui-ios .home-search-mic--listening {
-  background: var(--jamun-t2);
-  color: var(--jamun-primary);
+/* the mic while listening: Jamun glyph with a soft pulse ring, inside the pill */
+body.ui-ios .home-search .home-search-icon-btn--listening {
+  border-radius: 50%;
+  color: var(--jamun-base);
   animation: glass-mic-pulse 1.2s ease-in-out infinite;
 }
 
 @keyframes glass-mic-pulse {
-  0%, 100% { box-shadow: var(--glass-shadow-capsule), 0 0 0 0 rgba(159, 32, 137, 0.25); }
-  50% { box-shadow: var(--glass-shadow-capsule), 0 0 0 8px rgba(159, 32, 137, 0); }
+  0%, 100% { box-shadow: 0 0 0 0 rgba(159, 32, 137, 0.25); }
+  50% { box-shadow: 0 0 0 8px rgba(159, 32, 137, 0); }
 }
 
 /* inside a blurred bar the children's own blur is redundant (and costly) */
-body.ui-ios .home-header :is(.home-search, .home-search-mic, .home-actions button) {
+body.ui-ios .home-header :is(.home-search, .home-actions button) {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
 
-/* ---------- Home sort/filter row: Liquid Glass pill chips on a soft wash strip ---------- */
-body.ui-ios .home-toolbar {
-  gap: 8px;
-  align-items: center;
-  padding: 8px 16px;
-  background: rgba(245, 245, 245, 0.9);
-  -webkit-backdrop-filter: blur(var(--glass-blur-bar));
-  backdrop-filter: blur(var(--glass-blur-bar));
-  border-bottom: none;
+/* on the red sale bar the frosted pill would turn pink (its blur is off inside the bar), so it
+   is a little more opaque there, with a red-tinted glow instead of the grey one */
+body.ui-ios .home-header--sale .home-search {
+  background: rgba(250, 250, 250, 0.96);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 0 10px rgba(96, 0, 4, 0.12), 0 4px 14px rgba(96, 0, 4, 0.16);
 }
 
-body.ui-ios .home-toolbar-btn {
-  flex: 1 1 auto;
-  gap: 8px;
-  height: 32px;
-  padding: 0 8px 0 12px;
-  border: none;
-  border-radius: var(--glass-radius);
-  background: var(--glass-fill-pill);
-  box-shadow: var(--glass-shadow-pill);
-  font: 400 15px/20px var(--font-mier);
-  color: var(--glass-ink);
+/* 0–4 order users' long copy ("Search by Keyword or Product ID") ends in an ellipsis on a
+   narrow phone instead of being cut mid-letter */
+body.ui-ios .home-header .home-search-input {
+  text-overflow: ellipsis;
 }
 
-body.ui-ios .home-toolbar-btn:not(:last-child) {
-  border-right: none;
+/* the field only opens the search sheet (never typed into here), so Chrome's hidden "clear"
+   button would only take ~15px from the copy: without it the full "Search by Keyword or
+   Product ID" fits at 430px */
+body.ui-ios .home-header .home-search-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
 }
 
-/* label first, glyph after it (Sort ⇅ · Category ⌄ · Price ⌄ · Filters ≡) */
-body.ui-ios .home-toolbar-btn span {
-  order: 1;
-}
-
-body.ui-ios .home-toolbar-btn svg {
-  order: 2;
-  width: 16px;
-  height: 16px;
-  color: var(--glass-ink);
-}
-
-/* ---------- PDP header: Variant B — no bar, grey fade, floating capsules ---------- */
+/* ---------- PDP header: Variant B — no bar, grey fade, floating capsules ----------
+   …over the photo only. Once the photo has scrolled out from under the capsules, ProductDetails
+   sets pdp-header--glass (hooks/usePdpBarGlass.js) and the bar turns into Variant A's glass:
+   the fill + blur fade in over 220ms (::before) while the grey fade fades out (::after). Back
+   at the top it all reverses. Both layers are opacity-only, so nothing reflows: the header
+   keeps its 56px see-through tail (padding / negative margin). The capsules stay as they are. */
 body.ui-ios .pdp-header {
   position: sticky;
   top: 0;
   z-index: 20;
   padding: var(--glass-inset-top) var(--glass-inset-x) 56px;
   margin-bottom: -56px;
-  background: linear-gradient(180deg, rgba(245, 245, 245, 0.9) 0%, rgba(245, 245, 245, 0.9) 12%, rgba(245, 245, 245, 0) 100%);
+  background: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   border-bottom: none;
@@ -576,6 +726,63 @@ body.ui-ios .pdp-header {
 
 body.ui-ios .pdp-header > * {
   pointer-events: auto;
+}
+
+body.ui-ios .pdp-header::before,
+body.ui-ios .pdp-header::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: -1;
+  pointer-events: none;
+  transition: opacity 220ms var(--glass-ease);
+}
+
+/* the glass bar ends 16px under the capsules, as on every Variant A page (the 56px tail
+   below it stays clear) */
+body.ui-ios .pdp-header::before {
+  bottom: 40px;
+  background: var(--glass-fill-bar);
+  -webkit-backdrop-filter: blur(var(--glass-blur-bar));
+  backdrop-filter: blur(var(--glass-blur-bar));
+  opacity: 0;
+}
+
+/* today's soft grey fade behind the floating capsules, down the whole tail */
+body.ui-ios .pdp-header::after {
+  bottom: 0;
+  background: linear-gradient(180deg, rgba(245, 245, 245, 0.9) 0%, rgba(245, 245, 245, 0.9) 12%, rgba(245, 245, 245, 0) 100%);
+}
+
+/* glass: the bar takes taps (they no longer fall through to the content under it) */
+body.ui-ios .pdp-header--glass::before {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+body.ui-ios .pdp-header--glass::after {
+  opacity: 0;
+}
+
+/* Gold / Mall pages open on their own brown / lavender band, not a photo, so the grey fade
+   (there only to keep the capsules legible over photos) would wash the band out: no fade */
+body.ui-ios .pdp:has(.pdpg-stage, .pdpm-stage) .pdp-header::after {
+  display: none;
+}
+
+/* the language action (0–4 OD shoppers, not on Gold / Mall): Meesho's coloured अ/A
+   (Visual Library, 20px) in the same glass capsule as search · wishlist · cart. Outranks
+   pdp-sot/top.css, which hides the Android SoT language button on this skin. */
+body.ui-ios .pdp .pdp-actions .pdps-appbar-lang {
+  display: inline-flex;
+}
+
+body.ui-ios .pdp-actions .pdp-header-lang-glyph {
+  display: block;
+  width: 20px;
+  height: 20px;
 }
 
 body.ui-ios .pdp-hero {
@@ -656,22 +863,87 @@ body.ui-ios .bottom-nav-item svg {
   height: 24px;
 }
 
-/* selection capsule is a translucent tint so the blurred backdrop shows through */
+/* the selection capsule is ONE lens that glides from tab to tab (Figma smart-animate): BottomNav
+   sizes it to the selected tab and animates it over when the tab changes. A translucent tint,
+   so the blurred backdrop shows through. */
 body.ui-ios .bottom-nav-item--active {
-  background: rgba(0, 0, 0, 0.09);
+  background: none;
   box-shadow: none;
 }
 
+body.ui-ios .bottom-nav-lens {
+  display: block;
+  position: absolute; /* edges set inline (left / right / top / height) */
+  border-radius: 100px;
+  background: rgba(0, 0, 0, 0.09);
+  pointer-events: none;
+}
+
+/* idle → selected art cross-fades as the lens arrives */
+body.ui-ios .bottom-nav-glyph {
+  transition: opacity 300ms ease;
+}
+
+/* press feedback: the tab's icon and label dip, then spring back */
+body.ui-ios .bottom-nav-icon,
 body.ui-ios .bottom-nav-label {
+  transition: transform 380ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+body.ui-ios .bottom-nav-item:not(.bottom-nav-item--static):active .bottom-nav-icon,
+body.ui-ios .bottom-nav-item:not(.bottom-nav-item--static):active .bottom-nav-label {
+  transform: scale(0.9);
+  transition-duration: 120ms;
+  transition-timing-function: ease-out;
+}
+
+/* regular and bold copies of the label share one cell and cross-fade, so the weight change is
+   as smooth as the lens */
+body.ui-ios .bottom-nav-label {
+  display: grid;
+  justify-items: center;
   font: 400 11px/12px var(--font-mier);
   letter-spacing: 0;
   color: var(--glass-ink);
 }
 
-body.ui-ios .bottom-nav-item--active .bottom-nav-label {
+body.ui-ios .bottom-nav-label > span {
+  grid-area: 1 / 1;
+  transition: opacity 300ms ease;
+}
+
+body.ui-ios .bottom-nav-label-bold {
+  display: block;
   font-weight: 700;
   letter-spacing: -0.1px;
-  color: var(--glass-ink);
+  opacity: 0;
+}
+
+body.ui-ios .bottom-nav-item--active .bottom-nav-label-bold {
+  opacity: 1;
+}
+
+body.ui-ios .bottom-nav-item--active .bottom-nav-label-text {
+  opacity: 0;
+}
+
+/* loan new design: while its FTUX card shows, Loans sits in a faint cyan-tinted glass capsule */
+body.ui-ios .bottom-nav-item--spot::before {
+  inset: 0;
+  border-radius: 100px;
+  background: rgba(64, 196, 232, 0.16);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.65),
+    inset 0 1px 1px rgba(255, 255, 255, 0.9);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.ui-ios .bottom-nav-glyph,
+  body.ui-ios .bottom-nav-icon,
+  body.ui-ios .bottom-nav-label,
+  body.ui-ios .bottom-nav-label > span {
+    transition: none;
+  }
 }
 
 /* page reserves for the floating bar */
@@ -683,7 +955,19 @@ body.ui-ios .ui-skin {
   bottom: calc(var(--glass-tab-h) + 32px + var(--safe-bottom, 0px));
 }
 
-/* ---------- glass CTA footer bars (buttons on them stay Meesho DS) ---------- */
+/* ---------- glass CTA footer bars (buttons on them stay Meesho DS) ----------
+   Figma Liquid Glass 14:5323 ("Menu - iPhone"): one full-width sheet of Liquid Glass Regular
+   along the foot of the screen, with a hard top edge (no fade). The frame is drawn at 402pt
+   with Meesho's 360 bar scaled ×1.128 (44px buttons → 49.6, 16px sides → 18); at the
+   prototype's own scale that is 13px above and below the 44px buttons and 16px at the sides.
+   - fill: #f5f5f5 at 60% over a colour-dodge #262626 layer, i.e. what's behind is lifted
+     ×1.17 (brightness) and frosted, then washed pale
+   - shadow: 0 5 20 black 8%, masked to outside the panel, so it only shows as a soft rise
+     above the top edge (the capsules' shadow token); a 1px specular line sits on that edge
+   - its 34pt bottom corners are the phone's own screen corners; the 430px frame is square,
+     so the bar is too
+   The glass is the ::before (not the bar's own fill) because Duo's web PDP bar clears the
+   bar's background (duoLayout.css) and relies on this layer. */
 body.ui-ios .pdp-cta-wrap,
 body.ui-ios .review-shell-footer,
 body.ui-ios .dtr-footer,
@@ -692,8 +976,8 @@ body.ui-ios .payment-page-footer,
 body.ui-ios .odp-sticky,
 body.ui-ios .cart-page .cart-footer {
   min-height: 0;
-  padding: 12px 24px max(12px, var(--safe-bottom, 0px));
-  background: transparent; /* the glass is the ::before below, so its top edge can fade */
+  padding: 13px 16px max(13px, var(--safe-bottom, 0px));
+  background: transparent;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   border-top: none;
@@ -701,38 +985,57 @@ body.ui-ios .cart-page .cart-footer {
   isolation: isolate;
 }
 
-/* the glass starts 12px above the bar and ramps in over 24px, so the page meets no hard
-   line; it is full strength by the buttons' top edge (the bar's 12px top padding) */
 body.ui-ios .pdp-cta-wrap::before,
 body.ui-ios .review-shell-footer::before,
 body.ui-ios .dtr-footer::before,
 body.ui-ios .review-v4-footer::before,
 body.ui-ios .payment-page-footer::before,
 body.ui-ios .odp-sticky::before,
-body.ui-ios .cart-page .cart-footer::before {
+body.ui-ios .cart-page .cart-footer::before,
+body.ui-ios:not(.duo-device):not(.layout-duo) .buy-now-sheet-footer::before {
   content: '';
   position: absolute;
-  inset: -12px 0 0;
+  inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: var(--glass-fill-footer);
-  -webkit-backdrop-filter: blur(var(--glass-blur-bar));
-  backdrop-filter: blur(var(--glass-blur-bar));
-  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 24px);
-  mask-image: linear-gradient(180deg, transparent 0, #000 24px);
+  background: rgba(245, 245, 245, 0.6);
+  -webkit-backdrop-filter: blur(var(--glass-blur-bar)) brightness(1.17);
+  backdrop-filter: blur(var(--glass-blur-bar)) brightness(1.17);
+  box-shadow: var(--glass-shadow-capsule), inset 0 1px 0 rgba(255, 255, 255, 0.8);
 }
 
-/* the outlined button lets the glass show through (Figma 758:34175) */
+/* the outlined button lets the glass show through (Figma 14:5323, "Go to Cart") */
 body.ui-ios .pdp-cta-wrap .pdp-add-to-cart {
   background: transparent;
 }
 
+/* content scrolls on under the bar (and shows through it) but always ends clear of it:
+   13 + 44 + 13 = 70px of bar, plus a little air */
 body.ui-ios .pdp {
   padding-bottom: calc(88px + var(--safe-bottom, 0px));
 }
 
 body.ui-ios .review-shell-body {
   padding-bottom: calc(84px + var(--safe-bottom, 0px));
+}
+
+/* ---- PDP sheets (Buy Now / Add to Cart size sheet) ----
+   The CTA sits in .buy-now-sheet-footer, which is display: contents everywhere else
+   (BuyNowSheet.css). On the phone it becomes the same glass bar, stuck to the sheet's foot
+   edge to edge, so the sheet's content scrolls under it on short screens. Duo keeps its own
+   sheet layout (its sheets are padded and stacked differently). */
+body.ui-ios:not(.duo-device):not(.layout-duo) .buy-now-sheet-footer {
+  display: block;
+  position: sticky;
+  bottom: calc(-16px - var(--safe-bottom, 0px));
+  z-index: 2;
+  isolation: isolate;
+  margin: 4px -16px calc(-16px - var(--safe-bottom, 0px));
+  padding: 13px 16px max(13px, var(--safe-bottom, 0px));
+}
+
+body.ui-ios:not(.duo-device):not(.layout-duo) .buy-now-sheet-footer .buy-now-sheet-cta {
+  margin-top: 0;
 }
 
 /* the address-first variant ends in a tall Meesho address dock, not the glass bar */
@@ -752,7 +1055,9 @@ body.ui-ios .payment-page-body {
   body.ui-ios .home-header-row,
   body.ui-ios .home-search-wrap,
   body.ui-ios .bottom-nav,
-  body.ui-ios .bottom-nav-item {
+  body.ui-ios .bottom-nav-item,
+  body.ui-ios .pdp-header::before,
+  body.ui-ios .pdp-header::after {
     transition: none !important;
     animation: none !important;
   }
