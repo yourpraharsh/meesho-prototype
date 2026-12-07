@@ -800,11 +800,11 @@ export default function ProductDetails() {
             aria-label={inCart ? 'View Cart' : 'Add to Cart'}
             onClick={inCart ? goToCart : handleAddToCart}
           >
-            <span className="pdps-cta-icon pdps-cta-icon--cart" aria-hidden="true" style={{ '--cta-icon': `url(${pdpsCartIcon})` }}><img src={pdpsCartIcon} alt="" /></span>
+            <span className="pdps-cta-icon pdps-cta-icon--cart" aria-hidden="true" style={{ '--cta-icon': `url("${pdpsCartIcon}")` }}><img src={pdpsCartIcon} alt="" /></span>
             {inCart ? 'View Cart' : 'Add to Cart'}
           </button>
           <button type="button" className="pdp-buy-now" onClick={handleBuyNow}>
-            <span className="pdps-cta-icon pdps-cta-icon--buy" aria-hidden="true" style={{ '--cta-icon': `url(${pdpsBuyNowIcon})` }}><img src={pdpsBuyNowIcon} alt="" /></span>
+            <span className="pdps-cta-icon pdps-cta-icon--buy" aria-hidden="true" style={{ '--cta-icon': `url("${pdpsBuyNowIcon}")` }}><img src={pdpsBuyNowIcon} alt="" /></span>
             Buy Now
           </button>
         </div>
