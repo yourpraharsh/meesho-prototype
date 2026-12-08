@@ -344,8 +344,9 @@ body.ui-ios .home {
      24 + 46 avatar row + 16 + 48 pill + 8 + 32 "Delivering to" − 20 + 16 */
   --home-bar-full-h: calc(170px + var(--safe-top, 0px));
   padding-top: var(--home-bar-full-h);
-  /* the collapsed bar (search row only), which the parallel-feed row docks under: 24 + 48 + 16 */
-  --home-sticky-header-h: calc(88px + var(--safe-top, 0px));
+  /* the collapsed bar (search row + "Delivering to"), which the parallel-feed row docks under:
+     24 + 48 pill + 8 + 32 "Delivering to" − 20 + 16 */
+  --home-sticky-header-h: calc(108px + var(--safe-top, 0px));
   transition: padding-top 220ms var(--glass-ease);
 }
 
@@ -477,8 +478,8 @@ body.ui-ios .home .home-header .home-location > button svg {
   height: 16px;
 }
 
-/* collapsed: only the search row stays, on the same glass bar. The parallel-feed row docks
-   right under it — no see-through fade band between the two rows for the feed to show in */
+/* collapsed: only the avatar row goes; search, "Delivering to" and the parallel-feed row stay
+   on the same glass bar, the row docked right under the strip — no see-through band between */
 body.ui-ios .home-header--collapsed {
   padding-bottom: 16px;
 }
@@ -504,14 +505,6 @@ body.ui-ios .home-header--collapsed .home-header-row {
   visibility: hidden;
   clip-path: inset(0);
   transition: height 220ms var(--glass-ease), opacity 160ms ease, margin 220ms var(--glass-ease), visibility 0s 220ms;
-}
-
-body.ui-ios .home .home-header--collapsed .home-location {
-  height: 0;
-  margin: 0;
-  opacity: 0;
-  visibility: hidden;
-  transition: height 220ms var(--glass-ease), margin 220ms var(--glass-ease), opacity 160ms ease, visibility 0s 220ms;
 }
 
 /* ---- full bar out (Home sets home--bar-full): the feed row sticks under the full bar ----
