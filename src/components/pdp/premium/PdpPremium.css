@@ -847,14 +847,6 @@ body.ui-ios .pdp .pdp-header--gold .pdp-header-brand {
   margin-left: 10px;
 }
 
-/* iOS phones up to ~420px: beside the 48px glass circles there is room for "✦ Gold" but not its
-   "Premium Quality" tagline, which would run under the search circle — the mark stays alone */
-@media (max-width: 420px) {
-  body.ui-ios .pdp .pdp-header--gold :is(.pdpg-appbar-divider, .pdpg-appbar-tagline) {
-    display: none;
-  }
-}
-
 body.ui-ios .pdp .pdp-header--gold::before {
   background: rgba(96, 60, 43, 0.9);
 }
