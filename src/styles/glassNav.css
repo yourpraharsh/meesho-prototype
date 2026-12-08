@@ -26,16 +26,15 @@ body.ui-ios {
   --glass-shadow-pill: 0 5px 20px rgba(0, 0, 0, 0.06);
   --glass-shadow-fab: 0 4px 15px rgba(0, 0, 0, 0.1);
 
-  /* search field — Figma Liquid Glass "Search Field" (47:5246): a light frosted pill (#F7F7F7
-     washed with 50% white over a 20px blur), a bright top rim and a soft 10px outer glow */
-  --glass-fill-search: rgba(247, 247, 247, 0.85);
+  /* search field: a plain white pill (as in Zomato's search) — no outline, just a soft diffuse
+     shadow so its edge melts into the light glass bar */
+  --glass-fill-search: #fff;
   --glass-blur-search: 20px;
-  --glass-shadow-search: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 0 0 0.5px rgba(0, 0, 0, 0.05),
-    0 0 10px rgba(0, 0, 0, 0.05), 0 4px 14px rgba(0, 0, 0, 0.04);
+  --glass-shadow-search: 0 2px 14px rgba(0, 0, 0, 0.07), 0 0 2px rgba(0, 0, 0, 0.04);
 
   --glass-radius: 999px;
   --glass-capsule-size: 40px;
-  --glass-row-size: 48px;
+  --glass-row-size: 40px; /* every search bar (Home, typing, results) — the round buttons' height */
   --glass-inset-x: 16px;
   --glass-inset-top: calc(24px + var(--safe-top, 0px));
   --glass-tab-h: 62px;
@@ -341,12 +340,12 @@ body.ui-ios .glass-stepper-label {
    (hooks/useScrollChrome.js). The sale variant (home-header--sale) turns the same bar red. */
 body.ui-ios .home {
   /* content starts under the fixed full bar:
-     24 + 46 avatar row + 16 + 48 pill + 8 + 32 "Delivering to" − 20 + 16 */
-  --home-bar-full-h: calc(170px + var(--safe-top, 0px));
+     24 + 46 avatar row + 16 + 40 pill + 8 + 32 "Delivering to" − 20 + 16 */
+  --home-bar-full-h: calc(162px + var(--safe-top, 0px));
   padding-top: var(--home-bar-full-h);
   /* the collapsed bar (search row + "Delivering to"), which the parallel-feed row docks under:
-     24 + 48 pill + 8 + 32 "Delivering to" − 20 + 16 */
-  --home-sticky-header-h: calc(108px + var(--safe-top, 0px));
+     24 + 40 pill + 8 + 32 "Delivering to" − 20 + 16 */
+  --home-sticky-header-h: calc(100px + var(--safe-top, 0px));
   transition: padding-top 220ms var(--glass-ease);
 }
 
@@ -611,7 +610,7 @@ body.ui-ios .home-header--collapsed .home-search-wrap {
    collapse point). It goes with the avatar row when the bar collapses to white glass. */
 body.ui-ios .home.home--sale {
   --home-sale-banner-h: calc(min(100vw - 32px, 366px) * 223 / 1015);
-  --home-bar-full-h: calc(170px + var(--home-sale-banner-h) + var(--safe-top, 0px));
+  --home-bar-full-h: calc(162px + var(--home-sale-banner-h) + var(--safe-top, 0px));
 }
 
 body.ui-ios .home-sale-banner {
@@ -730,7 +729,7 @@ body.ui-ios .home-header :is(.home-search, .home-actions button) {
 /* on the red sale bar the frosted pill would turn pink (its blur is off inside the bar), so it
    is a little more opaque there, with a red-tinted glow instead of the grey one */
 body.ui-ios .home-header--sale .home-search {
-  background: rgba(250, 250, 250, 0.96);
+  background: #fff;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 0 10px rgba(96, 0, 4, 0.12), 0 4px 14px rgba(96, 0, 4, 0.16);
 }
 
