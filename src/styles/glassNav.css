@@ -172,6 +172,32 @@ body.ui-ios .olp-header + .olp-toolbar {
   margin-top: 8px;
 }
 
+/* "Search orders": the same white search pill as Home and search — 40px, soft shadow, no
+   outline (it outranks the Rounded variant's squircle input box too) */
+body.ui-ios .olp .olp-toolbar .olp-search {
+  gap: 8px;
+  min-height: 0;
+  height: var(--glass-row-size);
+  box-sizing: border-box;
+  padding: 0 14px 0 12px;
+  border: none;
+  border-radius: var(--glass-radius);
+  corner-shape: round;
+  background: var(--glass-fill-search);
+  box-shadow: var(--glass-shadow-search);
+  color: var(--glass-ink);
+}
+
+body.ui-ios .olp .olp-toolbar .olp-search svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+body.ui-ios .olp .olp-toolbar .olp-search-input {
+  font: var(--body2);
+}
+
 /* PDP sheets (Buy Now / Add to Cart size sheet): their title row is the sheet's top
    bar. When a sheet scrolls (short phones) it stays put on the same glass, the content passing
    under it. The glass is a ::before reaching past the row (to the sheet's edges, 8px under it),
