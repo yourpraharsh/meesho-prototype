@@ -98,7 +98,8 @@
   display: none;
 }
 
-/* loan new design: Loans carries a soft cyan capsule while its FTUX card shows */
+/* loan new design: while its FTUX card shows, Loans carries the card's cyan, running up over
+   the bar's top edge into the card's bottom (LoanFtux draws the fillets at the joint) */
 .bottom-nav-item--spot {
   position: relative;
   isolation: isolate;
@@ -107,10 +108,13 @@
 .bottom-nav-item--spot::before {
   content: '';
   position: absolute;
-  inset: 3px -5px;
+  top: -1px; /* over the bar's 1px top divider */
+  right: 0;
+  bottom: 4px;
+  left: 0;
   z-index: -1;
-  border-radius: 18px;
-  background: linear-gradient(180deg, #c9effb 0%, #e3f7fd 100%);
+  border-radius: 0 0 18px 18px;
+  background: var(--loan-join, #d2f0fa);
   pointer-events: none;
   animation: bottom-nav-spot-in 300ms ease 450ms both;
 }

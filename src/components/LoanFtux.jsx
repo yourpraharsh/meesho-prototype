@@ -6,7 +6,8 @@ import './LoanFtux.css'
 
 /**
  * Loan new design (variant loanNav=on): the first-time card that introduces the Loans tab.
- * It floats just above the bottom bar, right-aligned, with a small tail pointing at Loans.
+ * It sits right on the bottom bar and is joined to the Loans tab, as in the design: the tab's
+ * cyan highlight (BottomNav) runs up into the card, with concave fillets where they meet.
  * Shown on Home until the shopper closes it (×), taps it, or taps the Loans tab; the close is
  * remembered for the tab session. A new participant (the tester gate re-opened) sees it again.
  */
@@ -75,14 +76,16 @@ export function useLoanFtux(eligible) {
 }
 
 /**
- * The card. `anchorRef` is the Loans tab button: the tail is lined up with its centre.
+ * The card. `anchorRef` is the Loans tab button: the joint (two fillets either side of the
+ * tab's highlight) is lined up with it.
  */
 export default function LoanFtux({ anchorRef, leaving, onDismiss }) {
   const wrapRef = useRef(null)
   const cardRef = useRef(null)
-  const [tailRight, setTailRight] = useState(null)
+  /* where the Loans tab sits under the card: its centre from the card's right edge, its width */
+  const [joint, setJoint] = useState(null)
 
-  /* line the tail up with the Loans tab's centre. Layout offsets, not screen rects, so the
+  /* line the joint up with the Loans tab. Layout offsets, not screen rects, so the
      card's own entrance (a scale) never skews the measurement. The wrapper and the bar are
      both centred in the app frame, so their right edges differ by half the width gap. */
   useLayoutEffect(() => {
@@ -95,7 +98,7 @@ export default function LoanFtux({ anchorRef, leaving, onDismiss }) {
       const fromNavRight = nav.offsetWidth - (anchor.offsetLeft + anchor.offsetWidth / 2)
       const navInset = (wrap.offsetWidth - nav.offsetWidth) / 2
       const cardInset = wrap.offsetWidth - (card.offsetLeft + card.offsetWidth)
-      setTailRight(Math.round(fromNavRight + navInset - cardInset))
+      setJoint({ right: Math.round(fromNavRight + navInset - cardInset), width: anchor.offsetWidth })
     }
     place()
     window.addEventListener('resize', place)
@@ -108,11 +111,12 @@ export default function LoanFtux({ anchorRef, leaving, onDismiss }) {
     }
   }, [anchorRef])
 
-  const style = tailRight == null ? undefined : { '--loan-ftux-tail': `${tailRight}px` }
+  const style =
+    joint == null ? undefined : { '--loan-ftux-tail': `${joint.right}px`, '--loan-ftux-tab-w': `${joint.width}px` }
 
   return (
     <aside ref={wrapRef} className={`loan-ftux${leaving ? ' loan-ftux--leaving' : ''}`} aria-label="New: Meesho personal loan">
-      <div className={`loan-ftux-card${tailRight == null ? '' : ' loan-ftux-card--tail'}`} ref={cardRef} style={style}>
+      <div className={`loan-ftux-card${joint == null ? '' : ' loan-ftux-card--joined'}`} ref={cardRef} style={style}>
         {/* no loans page in the prototype: the card, like the tab, just says "got it" */}
         <button type="button" className="loan-ftux-body" onClick={onDismiss}>
           <span className="loan-ftux-copy">
@@ -137,7 +141,9 @@ export default function LoanFtux({ anchorRef, leaving, onDismiss }) {
             <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
           </svg>
         </button>
-        <span className="loan-ftux-tail" aria-hidden />
+        {/* the joint into the Loans tab's highlight: concave fillets either side of it */}
+        <span className="loan-ftux-fillet loan-ftux-fillet--l" aria-hidden />
+        <span className="loan-ftux-fillet loan-ftux-fillet--r" aria-hidden />
       </div>
     </aside>
   )
