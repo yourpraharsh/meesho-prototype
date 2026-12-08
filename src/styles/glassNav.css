@@ -34,7 +34,7 @@ body.ui-ios {
     0 0 10px rgba(0, 0, 0, 0.05), 0 4px 14px rgba(0, 0, 0, 0.04);
 
   --glass-radius: 999px;
-  --glass-capsule-size: 40px;
+  --glass-capsule-size: 48px; /* every round glass button = the search bar's height (Figma Liquid Glass: 48 × 48; above Apple's 44pt minimum tap target) */
   --glass-row-size: 48px;
   --glass-inset-x: 16px;
   --glass-inset-top: calc(24px + var(--safe-top, 0px));
@@ -195,13 +195,13 @@ body.ui-ios:not(.duo-device):not(.layout-duo) .buy-now-sheet-header::before {
   backdrop-filter: blur(var(--glass-blur-bar));
 }
 
-/* OLP has no capsules: keep the 40px row so the title aligns with ODP */
+/* OLP has no capsules: keep the 48px row so the title aligns with ODP */
 body.ui-ios .olp-header {
-  min-height: calc(var(--glass-inset-top) + 56px);
+  min-height: calc(var(--glass-inset-top) + 64px);
   box-sizing: border-box;
 }
 
-/* uppercase centred title between two 40px gutters */
+/* uppercase centred title between two 48px gutters */
 body.ui-ios .olp-title,
 body.ui-ios .odp-title,
 body.ui-ios .review-shell-title,
@@ -341,8 +341,8 @@ body.ui-ios .glass-stepper-label {
    (hooks/useScrollChrome.js). The sale variant (home-header--sale) turns the same bar red. */
 body.ui-ios .home {
   /* content starts under the fixed full bar:
-     24 + 46 avatar row + 16 + 48 pill + 8 + 32 "Delivering to" − 20 + 16 */
-  --home-bar-full-h: calc(170px + var(--safe-top, 0px));
+     24 + 48 avatar row + 16 + 48 pill + 8 + 32 "Delivering to" − 20 + 16 */
+  --home-bar-full-h: calc(172px + var(--safe-top, 0px));
   padding-top: var(--home-bar-full-h);
   /* the collapsed bar (search row + "Delivering to"), which the parallel-feed row docks under:
      24 + 48 pill + 8 + 32 "Delivering to" − 20 + 16 */
@@ -409,7 +409,7 @@ body.ui-ios .home-header--sale::before {
 /* explicit height (not max-height): the bar's height then follows one curve as it collapses,
    and the feed row under it (transitioning `top` on the same curve) stays glued to its edge */
 body.ui-ios .home-header-row {
-  height: 46px;
+  height: 48px; /* the 48px glass circles */
   /* clip only when collapsing; the margin keeps the circles' 20px shadows visible */
   clip-path: inset(-24px -24px -16px);
   transition: height 220ms var(--glass-ease), opacity 160ms ease, margin 220ms var(--glass-ease), visibility 0s;
@@ -575,6 +575,29 @@ body.ui-ios .home .home-header--sale .home-location > button {
   }
 }
 
+/* 375px phones (iPhone SE / mini): the three circles go to Apple's 44pt minimum tap size and
+   sit 6px apart, which frees the ~15px "Loan upto ₹60,000" needs beside them (from 393px up
+   they stay 48px) */
+@media (max-width: 385px) {
+  body.ui-ios .home-header:has(.home-header-language) .home-header-row,
+  body.ui-ios .home-header:has(.home-header-language) .home-actions {
+    gap: 6px;
+  }
+
+  body.ui-ios .home-header:has(.home-header-language) .home-user-row {
+    gap: 4px;
+  }
+
+  body.ui-ios .home-header:has(.home-header-language) .home-loan-pill {
+    padding-right: 6px;
+  }
+
+  body.ui-ios .home-header:has(.home-header-language) .home-actions button {
+    width: 44px;
+    height: 44px;
+  }
+}
+
 /* the narrowest phones (≤ 370px, e.g. 360): the three circles go to 36px (glyphs stay 20px),
    freeing the ~12px the pill's copy still needs there */
 @media (max-width: 370px) {
@@ -611,7 +634,7 @@ body.ui-ios .home-header--collapsed .home-search-wrap {
    collapse point). It goes with the avatar row when the bar collapses to white glass. */
 body.ui-ios .home.home--sale {
   --home-sale-banner-h: calc(min(100vw - 32px, 366px) * 223 / 1015);
-  --home-bar-full-h: calc(170px + var(--home-sale-banner-h) + var(--safe-top, 0px));
+  --home-bar-full-h: calc(172px + var(--home-sale-banner-h) + var(--safe-top, 0px));
 }
 
 body.ui-ios .home-sale-banner {
