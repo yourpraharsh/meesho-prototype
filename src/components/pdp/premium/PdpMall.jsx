@@ -54,20 +54,13 @@ function VisitBrandLink({ to, returnTo }) {
 }
 
 /**
- * Top of the Mall page (167:172758): the lavender band with the Mall bloom pattern, the
- * brand strip (logo tile + VISIT BRAND) and the product photo as a white rounded card.
+ * Top of the Mall page (167:172758): the lavender band with the Mall bloom pattern and the
+ * product photo as a white rounded card. (The Figma's brand strip — logo tile + VISIT BRAND —
+ * above the photo is removed by request; the brand and VISIT BRAND stay in Product Highlights.)
  * `children` is the page's own hero block (photos, dots, More Like This), unchanged.
  */
-export function PdpMallStage({ brand, visitTo, returnTo, children }) {
-  return (
-    <div className="pdpm-stage">
-      <div className="pdpm-brand-strip">
-        <PdpMallBrandLogo brand={brand} shape="box" />
-        <VisitBrandLink to={visitTo} returnTo={returnTo} />
-      </div>
-      {children}
-    </div>
-  )
+export function PdpMallStage({ children }) {
+  return <div className="pdpm-stage">{children}</div>
 }
 
 /** Title for the Mall page: the Mall badge inline, the brand in bold, then the product name

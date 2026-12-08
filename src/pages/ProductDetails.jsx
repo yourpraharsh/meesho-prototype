@@ -1191,7 +1191,7 @@ export default function ProductDetails() {
         <>
           {/* Mall: lavender band + brand strip; Gold: brown-to-cream band — the photo becomes a card on it */}
           {isMallPdp ? (
-            <PdpMallStage brand={mallBrand} visitTo={mallBrandTo} returnTo={location.pathname}>{heroBlock}</PdpMallStage>
+            <PdpMallStage>{heroBlock}</PdpMallStage>
           ) : isGoldPdp ? (
             <PdpGoldStage>{heroBlock}</PdpGoldStage>
           ) : (

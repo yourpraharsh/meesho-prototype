@@ -150,13 +150,13 @@
   white-space: nowrap;
 }
 
-/* ---------- Mall top: lavender band + bloom pattern, brand strip, photo card ---------- */
+/* ---------- Mall top: a plain lavender band (no bloom pattern, by request) and the photo card;
+   the lavender still fades to white across the similar-products strip below ---------- */
 .pdp:not(.pdp--web) .pdpm-stage {
   position: relative;
+  display: flow-root; /* the card's top margin stays inside the band (no margin collapse) */
   padding-bottom: 1px;
-  background:
-    url('../../../assets/pdp-premium/mall-pattern.svg') -30px -17px / 426.441px 135px repeat-y,
-    var(--pdpm-lavender);
+  background: var(--pdpm-lavender);
 }
 
 /* the band runs on up under the top bar (the iOS bar floats over the page) */
@@ -172,23 +172,20 @@
   pointer-events: none;
 }
 
-/* 37px strip, 50% white, logo tile + VISIT BRAND (167:172760 – 172767) */
-.pdpm-brand-strip {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  height: 37px;
-  margin-top: 2px;
-  padding: 0 16px 0 18px;
-  background: rgba(255, 255, 255, 0.5);
+/* the photo as a white card, 15px in from the sides, 12px corners (167:172769), with the dots
+   inside it: a 20px white foot under the photo (as on the Gold card) */
+.pdp:not(.pdp--web) .pdpm-stage .pdp-hero {
+  aspect-ratio: auto;
+  max-height: none;
+  margin: 12px 15px 17px;
+  padding-bottom: 20px;
+  border-radius: 12px;
+  background: var(--white);
 }
 
-/* the photo as a white card, 15px in from the sides, 12px corners (167:172769) */
-.pdp:not(.pdp--web) .pdpm-stage .pdp-hero {
+.pdp:not(.pdp--web) .pdpm-stage .pdp-hero-scroll {
+  height: auto;
   aspect-ratio: 330 / 287;
-  max-height: none;
-  margin: 4px 15px 17px;
-  background: transparent;
 }
 
 .pdp:not(.pdp--web) .pdpm-stage .pdp-hero-scroll,
@@ -203,9 +200,10 @@
   object-position: 50% 50%;
 }
 
-/* dots under the card, on the band */
+/* dots in the card's white foot, under the photo */
 .pdp:not(.pdp--web) .pdpm-stage .pdp-hero-row {
-  top: calc(100% + 9px);
+  top: auto;
+  bottom: 8px;
 }
 
 /* the lavender fades to white across the similar-products strip (167:172773) */
