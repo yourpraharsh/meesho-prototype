@@ -126,6 +126,11 @@ body.ui-ios .srp-back {
   color: var(--glass-ink);
 }
 
+/* one height across the row: the search pill matches the 40px back / wishlist / cart circles */
+body.ui-ios .srp-top .srp-search {
+  height: var(--glass-capsule-size);
+}
+
 /* inside the blurred bar the pill's and capsules' own blur is redundant */
 body.ui-ios .srp-top :is(.srp-search, .srp-back, .srp-actions button) {
   -webkit-backdrop-filter: none;
