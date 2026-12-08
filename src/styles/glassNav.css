@@ -928,14 +928,15 @@ body.ui-ios .bottom-nav-item--active .bottom-nav-label-text {
 }
 
 /* loan new design: while its FTUX card shows, Loans carries the card's cyan the full height of
-   the capsule (the bar clips it at both edges), joined to the card standing on the bar — no
-   glass left showing under it */
+   the capsule — from its top edge (the bar clips it there), joined to the card standing on the
+   bar, down to its bottom edge (the tab sits 5px inside the 62px bar), curved at the bottom as
+   in the design */
 body.ui-ios .bottom-nav-item--spot::before {
   top: -40px;
   right: 0;
-  bottom: -40px;
+  bottom: -5px;
   left: 0;
-  border-radius: 0;
+  border-radius: 0 0 24px 24px;
   background: var(--loan-join, #d2f0fa);
   box-shadow: none;
 }
