@@ -485,7 +485,8 @@ body.ui-ios .home-header--collapsed {
 }
 
 /* ---- collapsed + docked: the search row and the parallel-feed row share ONE glass ----
-   The bar's glass (red on the sale bar) extends behind the feed tiles (16px gap + the feed
+   The bar's glass (white glass, also on the sale variant once collapsed) extends behind the
+   feed tiles (16px gap + the feed
    row) and the row's own white strip turns clear, so the two rows read as a single sheet of
    material instead of two stacked ones. Home sets home--feeds-docked. */
 body.ui-ios .home.home--feeds-docked .home-header.home-header--collapsed {
@@ -519,7 +520,8 @@ body.ui-ios .home.home--bar-full .home-feeds {
 }
 
 /* ---- the feed row is part of the bar in every state (phone; the Duo rail has its own rule) ----
-   Full or collapsed, scrolled or not, the bar's glass (red on the sale bar) runs on behind the
+   Full or collapsed, scrolled or not, the bar's glass (red on the sale bar at rest; the sale
+   bar turns back to white glass when it collapses) runs on behind the
    feed tiles and the row's white strip turns clear, so avatar row · search · "Delivering to" ·
    feeds read as one sheet. The row stays glued to the bar's bottom (sticky, moving with it on
    the same curve), so the extended glass always backs it exactly */

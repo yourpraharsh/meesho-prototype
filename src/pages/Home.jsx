@@ -232,6 +232,8 @@ export default function Home() {
   const variants = useVariants()
   const topPill = isIos ? variants.pill : 'bnpl'
   const showLanguage = isIos && variants.od === '0-4'
+  /* sale variant: the bar is red only at rest (full bar); scrolled (collapsed) it is the usual
+     white glass, and it turns red again when the full bar comes back */
   const saleBar = isIos && variants.sale === 'on'
   const [uiLayout] = useUiLayout()
   const committedPosture = useCommittedPosture()
@@ -409,7 +411,7 @@ export default function Home() {
         </div>
       )}
       <header
-        className={`home-header${isIos && chrome.collapsed ? ' home-header--collapsed' : ''}${saleBar ? ' home-header--sale' : ''}`}
+        className={`home-header${isIos && chrome.collapsed ? ' home-header--collapsed' : ''}${saleBar && !chrome.collapsed ? ' home-header--sale' : ''}`}
       >
         <div className="home-header-row">
           <div className="home-user-row">
