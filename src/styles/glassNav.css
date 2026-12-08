@@ -791,24 +791,10 @@ body.ui-ios .pdp-hero {
 }
 
 /* ---------- floating tab bar ---------- */
+/* no wash around the bar: the only blur down here is the bar's own glass (the feed stays
+   sharp right up to its edge and in the gaps beside and under it) */
 body.ui-ios .bottom-nav-wash {
-  display: block;
-  position: fixed;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 100%;
-  max-width: 430px;
-  /* reaches 24px above the tab bar, no further */
-  height: calc(var(--glass-tab-h) + var(--glass-tab-bottom) + 24px);
-  background: linear-gradient(180deg, rgba(245, 245, 245, 0) 0%, var(--glass-wash) 100%);
-  -webkit-backdrop-filter: blur(var(--glass-blur-wash));
-  backdrop-filter: blur(var(--glass-blur-wash));
-  /* the blur ramps in from nothing at the top edge, so the feed never meets a hard line */
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 65%);
-  mask-image: linear-gradient(180deg, transparent 0%, #000 65%);
-  pointer-events: none;
-  z-index: 29;
+  display: none;
 }
 
 body.ui-ios .bottom-nav {
