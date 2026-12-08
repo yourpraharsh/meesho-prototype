@@ -3,8 +3,8 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 
 const HOME_SCROLL_KEY = 'homeScrollPosition'
 /* iOS: scrollY past which the Home bar collapses — the full bar's height minus the collapsed
-   one (190 − 88, glassNav.css), i.e. where the feed row meets the collapsed bar */
-const HOME_BAR_COLLAPSE_AT = 102
+   one (170 − 88, glassNav.css), i.e. where the feed row meets the collapsed bar */
+const HOME_BAR_COLLAPSE_AT = 82
 import { getProductsForGrid, getProductById } from '../data/products'
 import { getSelectedPincode, openTestGate } from '../utils/testPincode'
 import { useVariants } from '../utils/homeVariants'
@@ -245,7 +245,7 @@ export default function Home() {
       : 2
   /* Duo with the side rail: the top bar is the search row only, the same height collapsed or not */
   const railLayout = uiLayout === 'duo' && postureUsesRail(committedPosture)
-  /* The bar collapses once the feed row would reach the collapsed bar (190 − 88 = 102, both
+  /* The bar collapses once the feed row would reach the collapsed bar (170 − 88 = 82, both
      with the safe top, glassNav.css): until then the row rides under the full bar, after it
      under the search row, so there is never an empty band between the bar and the row. It
      comes back in full on any scroll up (hooks/useScrollChrome.js). */

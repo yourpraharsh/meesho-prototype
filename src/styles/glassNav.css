@@ -341,8 +341,8 @@ body.ui-ios .glass-stepper-label {
    (hooks/useScrollChrome.js). The sale variant (home-header--sale) turns the same bar red. */
 body.ui-ios .home {
   /* content starts under the fixed full bar:
-     24 + 46 avatar row + 16 + 48 pill + 8 + 40 "Delivering to" − 8 + 16 */
-  --home-bar-full-h: calc(190px + var(--safe-top, 0px));
+     24 + 46 avatar row + 16 + 48 pill + 8 + 32 "Delivering to" − 20 + 16 */
+  --home-bar-full-h: calc(170px + var(--safe-top, 0px));
   padding-top: var(--home-bar-full-h);
   /* the collapsed bar (search row only), which the parallel-feed row docks under: 24 + 48 + 16 */
   --home-sticky-header-h: calc(88px + var(--safe-top, 0px));
@@ -432,13 +432,14 @@ body.ui-ios .home-location {
 }
 
 /* ---- "Delivering to" inside the bar, under the search row (Figma "Zonal Widget") ----
-   16px pin, Book 13 "Delivering to" + Demi place, chevron, on the 16px gutter. 40px tall; the
-   −8px bottom margin keeps the bar's 16px bottom padding the same in both states.
+   16px pin, Book 13 "Delivering to" + Demi place, chevron, on the 16px gutter. 32px tall; the
+   −20px bottom margin pulls the feed row up close under it (≈20px from the text to the tiles)
+   while the bar's 16px bottom padding stays the same in both states.
    (.home in the selector: it outranks the rounded variant's white strip, shape-round/home.css) */
 body.ui-ios .home .home-header .home-location {
   box-sizing: border-box;
-  height: 40px;
-  margin: 8px 0 -8px;
+  height: 32px;
+  margin: 8px 0 -20px;
   padding: 0;
   overflow: hidden;
   border: none;
