@@ -98,8 +98,9 @@
   display: none;
 }
 
-/* loan new design: while its FTUX card shows, Loans carries the card's cyan, running up over
-   the bar's top edge into the card's bottom (LoanFtux draws the fillets at the joint) */
+/* loan new design: while its FTUX card shows, Loans carries the card's cyan, the full height
+   of the bar — up over its top edge into the card's bottom (LoanFtux draws the fillets at the
+   joint) and down to the screen's edge, safe area included, with no white below */
 .bottom-nav-item--spot {
   position: relative;
   isolation: isolate;
@@ -110,10 +111,10 @@
   position: absolute;
   top: -1px; /* over the bar's 1px top divider */
   right: 0;
-  bottom: 4px;
+  bottom: calc(-1 * var(--safe-bottom, 0px));
   left: 0;
   z-index: -1;
-  border-radius: 0 0 18px 18px;
+  border-radius: 0;
   background: var(--loan-join, #d2f0fa);
   pointer-events: none;
   animation: bottom-nav-spot-in 300ms ease 450ms both;

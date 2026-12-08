@@ -927,15 +927,15 @@ body.ui-ios .bottom-nav-item--active .bottom-nav-label-text {
   opacity: 0;
 }
 
-/* loan new design: while its FTUX card shows, Loans carries the card's cyan from the bar's top
-   edge down (the bar clips it there), joined to the card standing on the bar; round at the
-   bottom, inside the capsule */
+/* loan new design: while its FTUX card shows, Loans carries the card's cyan the full height of
+   the capsule (the bar clips it at both edges), joined to the card standing on the bar — no
+   glass left showing under it */
 body.ui-ios .bottom-nav-item--spot::before {
   top: -40px;
   right: 0;
-  bottom: 6px;
+  bottom: -40px;
   left: 0;
-  border-radius: 0 0 24px 24px;
+  border-radius: 0;
   background: var(--loan-join, #d2f0fa);
   box-shadow: none;
 }
