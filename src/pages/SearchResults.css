@@ -126,9 +126,11 @@ body.ui-ios .srp-back {
   color: var(--glass-ink);
 }
 
-/* one height across the row: the search pill matches the 40px back / wishlist / cart circles */
-body.ui-ios .srp-top .srp-search {
-  height: var(--glass-capsule-size);
+/* one height across the row, 48px like every search bar (Home, the search sheet): the search
+   pill keeps its 48px and the back / wishlist / cart circles beside it grow to match */
+body.ui-ios .srp-top :is(.srp-back, .srp-actions button) {
+  width: var(--glass-row-size);
+  height: var(--glass-row-size);
 }
 
 /* inside the blurred bar the pill's and capsules' own blur is redundant */

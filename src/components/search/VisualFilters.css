@@ -3,9 +3,11 @@
    photos on a soft grey disc with the name under each; the row scrolls sideways. It is page
    content: on the iOS skin it scrolls up under the glass search bar like the products do.
    ===================================================================== */
-/* the tiles size off the row's own width (cqw), so every phone sees the same peek */
+/* the tiles size off the row's own width (cqw), so every phone sees the same peek; the row sits
+   on an off-white, a touch grey (#f5f5f5, the Liquid Glass wash), set apart from the white feed */
 .visual-filters {
   container-type: inline-size;
+  background: #f5f5f5;
 }
 
 .visual-filters-row {
