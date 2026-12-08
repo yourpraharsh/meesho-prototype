@@ -72,6 +72,17 @@
   height: 20px;
 }
 
+/* mic and camera right of the × (as in the Home pill): 24px glyph boxes, 12px apart */
+.search-sheet-field .home-search-icon-btn:not(.search-sheet-clear) {
+  flex: none;
+  margin-left: 12px;
+}
+
+.search-sheet-field .home-search-icon-btn:not(.search-sheet-clear) svg {
+  width: 20px;
+  height: 20px;
+}
+
 /* the field's native clear "x" would double ours */
 .search-sheet .home-search-input::-webkit-search-cancel-button {
   -webkit-appearance: none;

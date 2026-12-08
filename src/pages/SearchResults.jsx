@@ -10,7 +10,7 @@ import VisualFilters from '../components/search/VisualFilters'
 import { buildVisualFilters, fitsVisualFilters } from '../components/search/visualFilterTiles'
 import { HeartIcon } from '../components/ProductCard'
 import { useRailActions } from '../context/RailContext'
-import { useCommittedPosture, useCommittedSplit, useUiLayout } from '../utils/uiTheme'
+import { useCommittedPosture, useCommittedSplit, useUiLayout, useUiTheme } from '../utils/uiTheme'
 import { buildMixedFeed } from '../utils/cohortFeed'
 import { getScrollY, scrollRootTo } from '../utils/scrollRoot'
 import { rememberFeedPosition } from '../utils/pickupVariants'
@@ -56,6 +56,7 @@ export default function SearchResults() {
   const location = useLocation()
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
+  const [uiTheme] = useUiTheme()
   const { categoryId } = useParams()
   const category = categoryId
     ? HOME_SUBCATEGORIES.find((c) => c.id === categoryId) ?? { label: categoryId, searchTerm: categoryId }
@@ -162,16 +163,37 @@ export default function SearchResults() {
     <div className={`srp${category ? ' srp--clp' : ''}`}>
       <div className="srp-top">
         <header className="srp-header">
-          <button type="button" className="srp-back" aria-label="Back" onClick={goBack}>
-            <BackIcon />
-          </button>
+          {/* iOS search results: Back rides inside the search pill instead (below) */}
+          {!(uiTheme === 'ios' && isSearch) && (
+            <button type="button" className="srp-back" aria-label="Back" onClick={goBack}>
+              <BackIcon />
+            </button>
+          )}
           {category ? (
             <h1 className="srp-title">{category.label}</h1>
           ) : (
-            <button type="button" className="home-search srp-search" aria-label={`Search: ${query}`} onClick={() => sheetRef.current?.open(query)}>
-              <SearchIcon />
-              <span className="srp-search-text">{query}</span>
-            </button>
+            uiTheme === 'ios' ? (
+              /* iOS: one capsule — Back · the keyword (reopens the search sheet on it) · × (opens
+                 the sheet empty, for a new search) */
+              <div className="home-search srp-search srp-search--merged" role="search">
+                <button type="button" className="srp-search-back" aria-label="Back" onClick={goBack}>
+                  <BackIcon />
+                </button>
+                <button type="button" className="srp-search-query" aria-label={`Search: ${query}`} onClick={() => sheetRef.current?.open(query)}>
+                  <span className="srp-search-text">{query}</span>
+                </button>
+                <button type="button" className="srp-search-clear" aria-label="Clear search" onClick={() => sheetRef.current?.open('')}>
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden>
+                    <path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                  </svg>
+                </button>
+              </div>
+            ) : (
+              <button type="button" className="home-search srp-search" aria-label={`Search: ${query}`} onClick={() => sheetRef.current?.open(query)}>
+                <SearchIcon />
+                <span className="srp-search-text">{query}</span>
+              </button>
+            )
           )}
           <div className="home-actions srp-actions">
             <button type="button" className="home-header-wishlist" aria-label="Wishlist" onClick={() => setWishlistOpen(true)}><HeartIcon /></button>

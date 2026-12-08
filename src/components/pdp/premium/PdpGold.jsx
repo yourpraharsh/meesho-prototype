@@ -74,8 +74,8 @@ export function PdpGoldCoins({ price }) {
 }
 
 /**
- * The Gold app bar's logo ("✦ Gold | Premium Quality", 3563:102180) for the top bar of a Gold
- * page. The top bar belongs to the header work, so this page does not place it itself.
+ * The Gold app bar's logo ("✦ Gold | Premium Quality", 3563:102180), beside Back in a Gold
+ * page's top bar (ProductDetails.jsx; styles in PdpPremium.css).
  */
 export function PdpGoldAppBarLogo() {
   return (

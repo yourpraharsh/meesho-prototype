@@ -55,7 +55,7 @@ import {
   PdpMallTrustRow,
   PdpMallWidget,
 } from '../components/pdp/premium/PdpMall'
-import { PdpGoldCoins, PdpGoldQualityRow, PdpGoldStage } from '../components/pdp/premium/PdpGold'
+import { PdpGoldAppBarLogo, PdpGoldCoins, PdpGoldQualityRow, PdpGoldStage } from '../components/pdp/premium/PdpGold'
 import pdpsMarkerCod from '../assets/pdp-sot/bottom/marker-cod.svg'
 import pdpsMarkerReturns from '../assets/pdp-sot/bottom/marker-returns.svg'
 import pdpsMarkerLowestPrice from '../assets/pdp-sot/bottom/marker-lowest-price.svg'
@@ -1145,8 +1145,17 @@ export default function ProductDetails() {
 
   return (
     <div className={`pdp${isWebPdp ? ' pdp--web' : ''}`}>
-      <header ref={pdpHeaderRef} className={`pdp-header${pdpBarGlass ? ' pdp-header--glass' : ''}`}>
+      <header
+        ref={pdpHeaderRef}
+        className={`pdp-header${pdpBarGlass ? ' pdp-header--glass' : ''}${isGoldPdp ? ' pdp-header--gold' : ''}`}
+      >
         <button type="button" className="pdp-back" onClick={handleBack} aria-label="Back"><span className="pdps-appbar-legacy"><BackIcon /></span><img className="pdps-appbar-img" src={sotBackIcon} alt="" /></button>
+        {/* Gold page: "✦ Gold | Premium Quality" beside Back (GOLD-v3 app bar) */}
+        {isGoldPdp && (
+          <span className="pdp-header-brand">
+            <PdpGoldAppBarLogo />
+          </span>
+        )}
         <div className="pdp-actions">
           {/* Android: the SoT app-bar image; iOS: Meesho's coloured अ/A in a glass capsule */}
           {showHeaderLanguage && (

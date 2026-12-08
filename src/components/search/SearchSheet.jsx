@@ -18,6 +18,13 @@ const CloseIcon = () => (
     <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
   </svg>
 )
+/* the same mic and camera as the Home search pill */
+const MicIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+)
+const CameraIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+)
 
 /* a desktop preview has no OS keyboard, so it gets the drawn one; phones raise their own */
 const wantsSoftKeyboard = () =>
@@ -95,6 +102,42 @@ const SearchSheet = forwardRef(function SearchSheet({ onSubmit, placeholder }, r
     onSubmit(q)
   }
 
+  /* voice search from the sheet's mic, as on Home: the words land in the field as they are
+     heard, and the search runs on the final phrase */
+  const [listening, setListening] = useState(false)
+  const recognitionRef = useRef(null)
+  const startVoice = () => {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition
+    if (!SpeechRecognition) return
+    if (listening) {
+      recognitionRef.current?.stop()
+      return
+    }
+    const rec = new SpeechRecognition()
+    rec.lang = 'en-IN'
+    rec.interimResults = true
+    rec.maxAlternatives = 1
+    recognitionRef.current = rec
+    setListening(true)
+    rec.onresult = (e) => {
+      let interim = ''
+      let final = ''
+      for (const result of e.results) {
+        if (result.isFinal) final += result[0].transcript
+        else interim += result[0].transcript
+      }
+      setDraft(final || interim)
+      if (final) {
+        setListening(false)
+        submit(final)
+      }
+    }
+    rec.onend = () => setListening(false)
+    rec.onerror = () => setListening(false)
+    rec.start()
+  }
+  useEffect(() => () => recognitionRef.current?.stop(), [])
+
   const suggestions = useMemo(() => getSuggestions(draft), [draft])
   /* symbols alone ("-", "!!") normalise to nothing: keep showing popular searches */
   const typed = normalize(draft).length > 0
@@ -142,6 +185,20 @@ const SearchSheet = forwardRef(function SearchSheet({ onSubmit, placeholder }, r
               <CloseIcon />
             </button>
           )}
+          {/* mic and camera right of the ×, as in the Home search pill */}
+          <button
+            type="button"
+            className={`home-search-icon-btn${listening ? ' home-search-icon-btn--listening' : ''}`}
+            aria-label={listening ? 'Stop listening' : 'Voice search'}
+            tabIndex={open ? 0 : -1}
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={startVoice}
+          >
+            <MicIcon />
+          </button>
+          <button type="button" className="home-search-icon-btn" aria-label="Camera search" tabIndex={open ? 0 : -1} onMouseDown={(e) => e.preventDefault()}>
+            <CameraIcon />
+          </button>
         </div>
       </form>
 
