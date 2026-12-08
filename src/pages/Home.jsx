@@ -14,6 +14,7 @@ import { useCart } from '../context/CartContext'
 import CartBadge, { cartAriaLabel } from '../components/cart/CartBadge'
 import ProductCardGrid from '../components/ProductCardGrid'
 import languageIcon from '../assets/account/language.svg'
+import saleBannerSrc from '../assets/home/sale-banner@3x.png'
 import BottomNav from '../components/BottomNav'
 import OutForDeliveryBar from '../components/order/OutForDeliveryBar'
 import HomeNudgeBar from '../components/order/HomeNudgeBar'
@@ -251,10 +252,17 @@ export default function Home() {
      with the safe top, glassNav.css): until then the row rides under the full bar, after it
      under the search row, so there is never an empty band between the bar and the row. It
      comes back in full on any scroll up (hooks/useScrollChrome.js). */
+  /* sale variant: the full bar also holds the sale banner (between the avatar row and the
+     search), so it is taller by the banner's height — the same sum as --home-sale-banner-h in
+     glassNav.css (the banner image is 1015 × 223, at most 366px wide) */
+  const saleBannerH =
+    saleBar && !railLayout && typeof window !== 'undefined'
+      ? Math.min(window.innerWidth - 32, 366) * (223 / 1015)
+      : 0
   const chrome = useScrollChrome({
     enabled: isIos,
     rootKey: `${uiLayout}:${committedPosture ?? ''}`,
-    collapseAt: HOME_BAR_COLLAPSE_AT,
+    collapseAt: Math.round(HOME_BAR_COLLAPSE_AT + saleBannerH),
   })
   /* iOS phone (and the upright Duo): the full bar — avatar row, search, "Delivering to" — is
      out. The parallel-feed row then sticks under the full bar instead of the search row. */
@@ -393,7 +401,7 @@ export default function Home() {
   return (
     <div
       ref={homeRef}
-      className={`home has-bottom-nav${showOfdBar ? ' home--ofd' : ''}${homeBar ? ' home--nudge' : ''}${feedsDocked && (collapseSettled || railLayout) ? ' home--feeds-docked' : ''}${barFull ? ' home--bar-full' : ''}`}
+      className={`home has-bottom-nav${showOfdBar ? ' home--ofd' : ''}${homeBar ? ' home--nudge' : ''}${feedsDocked && (collapseSettled || railLayout) ? ' home--feeds-docked' : ''}${barFull ? ' home--bar-full' : ''}${saleBar ? ' home--sale' : ''}`}
     >
       {isListening && (
         <div className="voice-modal-overlay" onClick={() => recognitionRef.current?.stop()}>
@@ -459,6 +467,13 @@ export default function Home() {
             </button>
           </div>
         </div>
+        {/* sale variant: the sale banner rides on the red bar between the avatar row and the
+            search; it goes with the avatar row when the bar collapses (to white glass) */}
+        {saleBar && (
+          <div className="home-sale-banner">
+            <img src={saleBannerSrc} alt="First Sunday Maha Sale: up to 70% off, 6th July" draggable="false" />
+          </div>
+        )}
         <div className="home-search-wrap">
           <div className="home-search">
             <SearchIcon />

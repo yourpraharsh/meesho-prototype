@@ -604,6 +604,42 @@ body.ui-ios .home-header--collapsed .home-search-wrap {
   margin-top: 0;
 }
 
+/* ---- sale variant: the sale banner between the avatar row and the search (Home.jsx) ----
+   The art (First Sunday Maha Sale · up to 70% off · 6th July) is cut out of the design on a
+   transparent ground, 1015 × 223 at 3×: up to 366px wide, a few px of soft edge on every side.
+   The full bar grows by its height (--home-sale-banner-h; Home.jsx adds the same to the
+   collapse point). It goes with the avatar row when the bar collapses to white glass. */
+body.ui-ios .home.home--sale {
+  --home-sale-banner-h: calc(min(100vw - 32px, 366px) * 223 / 1015);
+  --home-bar-full-h: calc(170px + var(--home-sale-banner-h) + var(--safe-top, 0px));
+}
+
+body.ui-ios .home-sale-banner {
+  width: min(100%, 366px);
+  max-height: 120px;
+  margin: 6px 0 -6px;
+  overflow: hidden;
+  transition: max-height 220ms var(--glass-ease), margin 220ms var(--glass-ease), opacity 160ms ease;
+}
+
+body.ui-ios .home-sale-banner img {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+}
+
+body.ui-ios .home-header--collapsed .home-sale-banner {
+  max-height: 0;
+  margin: 0;
+  opacity: 0;
+}
+
+/* the Duo rail's bar is the search row only */
+body.ui-ios.layout-duo .home-sale-banner {
+  display: none;
+}
+
 body.ui-ios .home-search {
   flex: 1 1 auto;
   min-width: 0;
