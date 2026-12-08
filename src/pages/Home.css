@@ -88,6 +88,11 @@
   flex: 1;
   min-width: 0;
   border: none;
+  /* iPhone Safari draws its own (grey) search field inside type="search" inputs: off, so the
+     pill's white shows through on every skin (Home, the search sheet) */
+  -webkit-appearance: none;
+  appearance: none;
+  border-radius: 0;
   background: transparent;
   font: inherit;
   color: var(--grey-base);

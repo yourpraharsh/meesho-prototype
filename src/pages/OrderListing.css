@@ -45,6 +45,10 @@
   flex: 1;
   min-width: 0;
   border: none;
+  /* no native (grey) search field on iPhone Safari */
+  -webkit-appearance: none;
+  appearance: none;
+  border-radius: 0;
   outline: none;
   background: none;
   font: 500 16px/20px var(--font-mier);

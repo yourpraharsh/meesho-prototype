@@ -92,7 +92,7 @@
 body.ui-ios .search-sheet-bar {
   padding: var(--glass-inset-top) var(--glass-inset-x) 16px;
   border-bottom: 4px solid var(--grey-t4-bg);
-  background: var(--glass-wash);
+  background: #fff; /* white, as the Home and results bars */
 }
 
 /* ---- suggestions / popular searches ---- */
