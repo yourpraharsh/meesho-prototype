@@ -45,6 +45,8 @@
   height: 26px;
 }
 
+/* the SoT tab frame (60 × 42): the label's baseline 39px under the icon's top edge, regular
+   weight in both states — grey idle, dark when selected */
 .bottom-nav-label {
   font: 400 11px/16px var(--font-mier);
   letter-spacing: 0.132px;
@@ -92,8 +94,7 @@
   opacity: 0;
 }
 
-/* the selected-weight copy of the label and the sliding selection lens belong to the iOS skin */
-.bottom-nav-label-bold,
+/* the sliding selection lens belongs to the iOS skin */
 .bottom-nav-lens {
   display: none;
 }

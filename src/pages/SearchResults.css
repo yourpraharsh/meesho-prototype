@@ -103,9 +103,9 @@
 body.ui-ios .srp-top {
   border-bottom: none;
   border-radius: 0;
-  background: rgba(255, 255, 255, 0.92); /* white glass, as the Home bar */
-  -webkit-backdrop-filter: blur(20px) brightness(1.17);
-  backdrop-filter: blur(20px) brightness(1.17);
+  background: rgba(255, 255, 255, 0.8); /* white glass, as the Home bar — low frost */
+  -webkit-backdrop-filter: blur(var(--glass-blur-bar)) brightness(1.17);
+  backdrop-filter: blur(var(--glass-blur-bar)) brightness(1.17);
   box-shadow: var(--glass-shadow-capsule), inset 0 -1px 0 rgba(255, 255, 255, 0.9);
 }
 

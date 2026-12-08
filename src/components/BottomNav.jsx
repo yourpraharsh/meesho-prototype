@@ -21,7 +21,8 @@ import LoanFtux, { useLoanFtux } from './LoanFtux'
 /* SoT bottom-nav icons (Design SoT · 158:20084), exported from Figma. Each tab has its own
    idle (grey line) and selected (filled, coloured) art. Every icon is a 26×26 <svg> that
    places the exported files at their Figma offsets, so the skins' `svg` sizing rules
-   (iOS glass bar, Duo rail) keep working unchanged. */
+   (the Duo rail) keep working unchanged. A tab is the SoT's 60 × 42 frame (Home, Live Video,
+   Mall, My Orders, Categories): this 26px icon over an 11px regular label, on every skin. */
 const NavGlyph = ({ parts }) => (
   <svg viewBox="0 0 26 26" width="26" height="26" overflow="visible" aria-hidden>
     {parts.map(([href, x, y, w, h]) => (
@@ -264,13 +265,7 @@ export default function BottomNav({ active }) {
                   <Icon active />
                 </span>
               </span>
-              <span className="bottom-nav-label">
-                <span className="bottom-nav-label-text">{label}</span>
-                {/* the selected weight, cross-faded in on the glass bar (Android keeps one label) */}
-                <span className="bottom-nav-label-bold" aria-hidden>
-                  {label}
-                </span>
-              </span>
+              <span className="bottom-nav-label">{label}</span>
             </button>
           )
         })}

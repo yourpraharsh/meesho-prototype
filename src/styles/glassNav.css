@@ -17,8 +17,9 @@ body.ui-ios {
   --glass-fill-footer: rgba(255, 255, 255, 0.7);  /* bottom CTA footers */
   --glass-fill-fab: rgba(255, 255, 255, 0.4);     /* Figma 0.1 — lifted for legibility */
 
-  /* Figma "Frost - Regular" ≈ a soft blur; measured ≈3–6px σ in the renders. No saturate(). */
-  --glass-blur-bar: 8px;
+  /* Figma "Frost - Regular" ≈ a soft blur; measured ≈3–6px σ in the renders. No saturate().
+     Bars (top bars, tab bar, CTA footers) run a LOW frost: the content shows through */
+  --glass-blur-bar: 4px;
   --glass-blur-capsule: 6px;
   --glass-blur-wash: 2px;
 
@@ -381,8 +382,8 @@ body.ui-ios .home-header {
      edge (no rounded corners, by request); a soft 20px shadow 5px down; a bright rim */
   /* white glass, not Figma's 60% #f5f5f5: on the phone that read as a grey bar behind the white
      search pill (Zomato reference: white top, white search with a soft shadow) */
-  --home-bar-fill: rgba(255, 255, 255, 0.92);
-  --home-bar-blur: 20px;
+  --home-bar-fill: rgba(255, 255, 255, 0.8); /* as every other top bar (--glass-fill-bar) */
+  --home-bar-blur: var(--glass-blur-bar); /* low frost */
   --home-bar-radius: 0px; /* square bottom edge (no rounded corners) */
   /* sale variant: the deep red of the sale tags (ProductCard / PLP markers) under Red Base */
   --home-sale-red-deep: #c80009;
@@ -828,6 +829,18 @@ body.ui-ios .pdp-header::after {
   background: linear-gradient(180deg, rgba(245, 245, 245, 0.9) 0%, rgba(245, 245, 245, 0.9) 12%, rgba(245, 245, 245, 0) 100%);
 }
 
+/* the photo runs up under the floating capsules to the top of the screen: at rest the bar
+   holds nothing but those buttons (they sit above the photo), so the header takes no room in
+   the flow — its whole height (inset + 40px capsules + 56px tail) is pulled back — and the
+   grey fade, which would wash the photo, is off. Gold / Mall keep their own bands. */
+body.ui-ios .pdp:not(.pdp--web):not(:has(.pdpg-stage, .pdpm-stage)) > .pdp-header {
+  margin-bottom: calc(-1 * (var(--glass-inset-top) + var(--glass-capsule-size) + 56px));
+}
+
+body.ui-ios .pdp:not(.pdp--web):not(:has(.pdpg-stage, .pdpm-stage)) > .pdp-header::after {
+  display: none;
+}
+
 /* glass: the bar takes taps (they no longer fall through to the content under it) */
 body.ui-ios .pdp-header--glass::before {
   opacity: 1;
@@ -906,19 +919,14 @@ body.ui-ios .bottom-nav-item {
   flex: 1 1 0;
   justify-content: center;
   height: 52px;
-  gap: 1px;
-  padding: 6px 8px 7px;
+  gap: 0;
+  padding: 5px 8px; /* the 42px SoT tab (26px icon + 16px label line) centred in the 52px cell */
   border-radius: 100px;
   background: none;
   box-shadow: none;
   color: var(--glass-ink);
   opacity: 1;
   transition: opacity 120ms ease 120ms, visibility 0s;
-}
-
-body.ui-ios .bottom-nav-item svg {
-  width: 24px;
-  height: 24px;
 }
 
 /* the selection capsule is ONE lens that glides from tab to tab (Figma smart-animate): BottomNav
@@ -955,34 +963,10 @@ body.ui-ios .bottom-nav-item:not(.bottom-nav-item--static):active .bottom-nav-la
   transition-timing-function: ease-out;
 }
 
-/* regular and bold copies of the label share one cell and cross-fade, so the weight change is
-   as smooth as the lens */
+/* the label is the SoT tab's (BottomNav.css): 11px regular, grey idle and dark when selected,
+   no bold. Its colour eases over as the lens arrives. */
 body.ui-ios .bottom-nav-label {
-  display: grid;
-  justify-items: center;
-  font: 400 11px/12px var(--font-mier);
-  letter-spacing: 0;
-  color: var(--glass-ink);
-}
-
-body.ui-ios .bottom-nav-label > span {
-  grid-area: 1 / 1;
-  transition: opacity 300ms ease;
-}
-
-body.ui-ios .bottom-nav-label-bold {
-  display: block;
-  font-weight: 700;
-  letter-spacing: -0.1px;
-  opacity: 0;
-}
-
-body.ui-ios .bottom-nav-item--active .bottom-nav-label-bold {
-  opacity: 1;
-}
-
-body.ui-ios .bottom-nav-item--active .bottom-nav-label-text {
-  opacity: 0;
+  transition: transform 380ms cubic-bezier(0.3, 1.6, 0.5, 1), color 300ms ease;
 }
 
 /* loan new design: while its FTUX card shows, Loans carries the card's cyan the full height of
@@ -1002,8 +986,7 @@ body.ui-ios .bottom-nav-item--spot::before {
 @media (prefers-reduced-motion: reduce) {
   body.ui-ios .bottom-nav-glyph,
   body.ui-ios .bottom-nav-icon,
-  body.ui-ios .bottom-nav-label,
-  body.ui-ios .bottom-nav-label > span {
+  body.ui-ios .bottom-nav-label {
     transition: none;
   }
 }
