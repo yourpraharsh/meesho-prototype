@@ -72,17 +72,17 @@ body.ui-ios.shape-round .cart-page .cart-item-media::after {
 }
 
 /* Size / Qty pickers, Change, the rating pill: capsules */
-body.ui-ios.shape-round .cart-page :is(.cart-pill, .cart-ghost-btn, .cart-item-rating) {
+body.ui-ios:is(.shape-round, .shape-buttons) .cart-page :is(.cart-pill, .cart-ghost-btn, .cart-item-rating) {
   border-radius: var(--sq-pill);
 }
 
 /* capsules a touch tighter than their square selves need, so Size + Qty stay on one line and
    the address keeps its two lines inside the narrower inset card */
-body.ui-ios.shape-round .cart-page .cart-pill {
+body.ui-ios:is(.shape-round, .shape-buttons) .cart-page .cart-pill {
   padding: 0 5px 0 7px;
 }
 
-body.ui-ios.shape-round .cart-page .cart-ghost-btn {
+body.ui-ios:is(.shape-round, .shape-buttons) .cart-page .cart-ghost-btn {
   padding-left: 10px;
   padding-right: 10px;
 }
@@ -102,12 +102,12 @@ body.ui-ios.shape-round .cart-page .cart-price-banner {
   corner-shape: var(--sq-shape);
 }
 
-body.ui-ios.shape-round .cart-page :is(.cart-footer-continue, .cart-empty-cta) {
+body.ui-ios:is(.shape-round, .shape-buttons) .cart-page :is(.cart-footer-continue, .cart-empty-cta) {
   border-radius: var(--sq-pill);
 }
 
 /* STEP n/3 pill in the nav (Cart, Review, Payment) */
-body.ui-ios.shape-round .cart-step-pill {
+body.ui-ios:is(.shape-round, .shape-buttons) .cart-step-pill {
   border-radius: var(--sq-pill);
 }
 
@@ -117,7 +117,7 @@ body.ui-ios.shape-round .app-toast {
   corner-shape: var(--sq-shape);
 }
 
-body.ui-ios.shape-round .app-toast-action {
+body.ui-ios:is(.shape-round, .shape-buttons) .app-toast-action {
   padding-left: 12px;
   padding-right: 12px;
   border-radius: var(--sq-pill);
@@ -153,7 +153,7 @@ body.ui-ios.shape-round .dtr :is(.dtr-item-img, .dtr-citem-img) {
   corner-shape: var(--sq-shape);
 }
 
-body.ui-ios.shape-round .dtr .dtr-citem-rating {
+body.ui-ios:is(.shape-round, .shape-buttons) .dtr .dtr-citem-rating {
   border-radius: var(--sq-pill);
 }
 
@@ -171,7 +171,7 @@ body.ui-ios.shape-round .dtr .dtr-delivery .dtr-store-photo {
 }
 
 /* See Map / Call Store, Save chips, the footer's ₹ OFF chip, Continue: capsules */
-body.ui-ios.shape-round .dtr :is(
+body.ui-ios:is(.shape-round, .shape-buttons) .dtr :is(
   .dtr-store-action,
   .dtr-card-save-chip,
   .dtr-footer-off-chip,
@@ -180,12 +180,12 @@ body.ui-ios.shape-round .dtr :is(
   border-radius: var(--sq-pill);
 }
 
-body.ui-ios.shape-round .dtr .dtr-card-save-chip {
+body.ui-ios:is(.shape-round, .shape-buttons) .dtr .dtr-card-save-chip {
   padding-left: 6px;
   padding-right: 6px;
 }
 
-body.ui-ios.shape-round .dtr .dtr-footer-off-chip {
+body.ui-ios:is(.shape-round, .shape-buttons) .dtr .dtr-footer-off-chip {
   padding-left: 7px;
   padding-right: 7px;
 }
@@ -271,7 +271,7 @@ body.ui-ios.shape-round:not(.layout-duo) .address-picker-sheet {
 }
 
 /* grabbers */
-body.ui-ios.shape-round :is(.cod-switch-handle, .address-picker-handle) {
+body.ui-ios:is(.shape-round, .shape-buttons) :is(.cod-switch-handle, .address-picker-handle) {
   border-radius: var(--sq-pill);
 }
 
@@ -288,7 +288,7 @@ body.ui-ios.shape-round .dtr .dtr-stores-sheet .dtr-store-photo {
 }
 
 /* sheet CTAs and inline actions: capsules (the Duo 24px pills too) */
-body.ui-ios.shape-round :is(
+body.ui-ios:is(.shape-round, .shape-buttons) :is(
   .dtr-stores-confirm,
   .dtr-faq-map,
   .cod-switch-online,
@@ -304,7 +304,7 @@ body.ui-ios.shape-round :is(
 }
 
 /* icon-only closes: circles */
-body.ui-ios.shape-round :is(.dtr-stores-close, .address-picker-close, .cod-switch-close, .upi-sheet-close) {
+body.ui-ios:is(.shape-round, .shape-buttons) :is(.dtr-stores-close, .address-picker-close, .cod-switch-close, .upi-sheet-close) {
   border-radius: 50%;
 }
 
@@ -411,11 +411,11 @@ body.ui-ios.shape-round .payment-page .payment-page-pay-online-wrap--selected > 
 }
 
 /* Save chips, the address Add / Change: capsules */
-body.ui-ios.shape-round :is(.payment-method-save, .checkout-address-btn) {
+body.ui-ios:is(.shape-round, .shape-buttons) :is(.payment-method-save, .checkout-address-btn) {
   border-radius: var(--sq-pill);
 }
 
-body.ui-ios.shape-round .payment-method-save {
+body.ui-ios:is(.shape-round, .shape-buttons) .payment-method-save {
   padding-left: 6px;
   padding-right: 6px;
 }
@@ -427,7 +427,7 @@ body.ui-ios.shape-round :is(.payment-method-qr-frame, .payment-instrument-list, 
 }
 
 /* every checkout footer CTA (Confirm / Place Order / Pay / Deliver here) and address action */
-body.ui-ios.shape-round :is(
+body.ui-ios:is(.shape-round, .shape-buttons) :is(
   .review-shell-confirm,
   .review-shell-address-btn,
   .review-shell-deliver-btn,
@@ -459,7 +459,7 @@ body.ui-ios.shape-round .review-shell :is(.review-shell-item-img, .review-shell-
 
 /* the savings strip is a fixed 372px (wider than the phone's content box): inside the narrower
    inset card it keeps to the card's padding instead of being cut by its edge */
-body.ui-ios.shape-round .review-shell:not(.dtr) .review-shell-discount-chip {
+body.ui-ios:is(.shape-round, .shape-buttons) .review-shell:not(.dtr) .review-shell-discount-chip {
   max-width: 100%;
 }
 

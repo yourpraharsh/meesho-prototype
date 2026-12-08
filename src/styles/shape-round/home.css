@@ -85,7 +85,7 @@ body.ui-ios.shape-round[data-posture='book'][data-split='full'] .home-grid.produ
 }
 
 /* ---------- on the card: every pill, tag and button is a capsule ---------- */
-body.ui-ios.shape-round .home-grid :is(
+body.ui-ios:is(.shape-round, .shape-buttons) .home-grid :is(
   .product-card-rating-pill,
   .product-card-floor-rating-pill,
   .product-card-layer-rating-pill,
@@ -113,12 +113,12 @@ body.ui-ios.shape-round .home-grid :is(
 }
 
 /* the combo tag's white ring follows the capsule */
-body.ui-ios.shape-round .home-grid .product-card-sot-promo:has(.product-card-price-tag--combo) {
+body.ui-ios:is(.shape-round, .shape-buttons) .home-grid .product-card-sot-promo:has(.product-card-price-tag--combo) {
   border-radius: var(--sq-pill);
 }
 
 /* the round wishlist button on the photo */
-body.ui-ios.shape-round .home-grid .product-card-wishlist {
+body.ui-ios:is(.shape-round, .shape-buttons) .home-grid .product-card-wishlist {
   border-radius: 50%;
 }
 
@@ -154,7 +154,7 @@ body.ui-ios.shape-round .home-subcat-img img {
 }
 
 /* a feed's tag chips (none today) */
-body.ui-ios.shape-round .home-cat-label--tag {
+body.ui-ios:is(.shape-round, .shape-buttons) .home-cat-label--tag {
   border-radius: var(--sq-pill);
 }
 
@@ -164,7 +164,7 @@ body.ui-ios.shape-round .voice-modal {
   corner-shape: var(--sq-shape);
 }
 
-body.ui-ios.shape-round .voice-modal-cancel {
+body.ui-ios:is(.shape-round, .shape-buttons) .voice-modal-cancel {
   border-radius: var(--sq-pill);
 }
 
@@ -180,16 +180,16 @@ body.ui-ios.shape-round .wishlist-drawer-item-img-wrap {
   corner-shape: var(--sq-shape);
 }
 
-body.ui-ios.shape-round :is(.wishlist-drawer-close, .wishlist-drawer-item-remove) {
+body.ui-ios:is(.shape-round, .shape-buttons) :is(.wishlist-drawer-close, .wishlist-drawer-item-remove) {
   border-radius: 50%;
 }
 
 /* ---------- search sheet ---------- */
-body.ui-ios.shape-round .search-popular-chip {
+body.ui-ios:is(.shape-round, .shape-buttons) .search-popular-chip {
   border-radius: var(--sq-pill);
 }
 
-body.ui-ios.shape-round .search-suggest-fill {
+body.ui-ios:is(.shape-round, .shape-buttons) .search-suggest-fill {
   border-radius: 50%;
 }
 
@@ -204,7 +204,7 @@ body.ui-ios.shape-round :is(.home-nudge-thumb, .ofd-bar-thumb) {
   corner-shape: var(--sq-shape);
 }
 
-body.ui-ios.shape-round .home-nudge-view {
+body.ui-ios:is(.shape-round, .shape-buttons) .home-nudge-view {
   border-radius: var(--sq-pill);
 }
 
@@ -215,7 +215,7 @@ body.ui-ios.shape-round .ofd-bar-block {
 
 /* ---------- checker fixes ---------- */
 /* the m-Trusted tag: its pink end becomes a capsule end; the shield on the left stays whole */
-body.ui-ios.shape-round :is(.product-card-quality-tag--trusted, .product-card-layer-chip--trusted) svg {
+body.ui-ios:is(.shape-round, .shape-buttons) :is(.product-card-quality-tag--trusted, .product-card-layer-chip--trusted) svg {
   clip-path: inset(0 round 0 8px 8px 0);
 }
 

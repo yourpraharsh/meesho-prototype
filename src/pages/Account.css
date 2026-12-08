@@ -449,6 +449,6 @@ body.ui-ios.shape-round .acc-group {
   padding: 12px 16px 4px;
 }
 
-body.ui-ios.shape-round .acc-creator-open {
+body.ui-ios:is(.shape-round, .shape-buttons) .acc-creator-open {
   border-radius: var(--sq-pill);
 }
