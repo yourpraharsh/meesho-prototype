@@ -522,8 +522,21 @@ body.ui-ios .home .home-feeds {
 
 body.ui-ios .home.home--bar-full .home-feeds {
   top: var(--home-bar-full-h);
-  /* white behind the bar's rounded bottom corners, so no feed shows in the two corner wedges */
-  box-shadow: 0 calc(-1 * var(--home-bar-radius, 34px)) 0 var(--white);
+}
+
+/* ---- the feed row is part of the bar in every state (phone; the Duo rail has its own rule) ----
+   Full or collapsed, scrolled or not, the bar's glass (red on the sale bar) runs on behind the
+   feed tiles and the row's white strip turns clear, so avatar row · search · "Delivering to" ·
+   feeds read as one sheet. The row stays glued to the bar's bottom (sticky, moving with it on
+   the same curve), so the extended glass always backs it exactly */
+body.ui-ios:not(.layout-duo) .home .home-header {
+  padding-bottom: calc(16px + var(--home-feeds-h));
+}
+
+body.ui-ios:not(.layout-duo) .home .home-feeds {
+  z-index: 21; /* over the extended bar, which it sits on */
+  border-bottom-color: transparent;
+  background: transparent;
 }
 
 /* ---- sale bar: white type and glyphs on red; the capsules and the search stay light ---- */
