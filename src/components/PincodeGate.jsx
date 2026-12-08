@@ -21,7 +21,7 @@ import {
   variantsChosen,
 } from '../utils/homeVariants'
 import { IS_DUO_COVER } from '../utils/duoCoverEmbed'
-import { useUiTheme } from '../utils/uiTheme'
+import { setUiState, useUiTheme } from '../utils/uiTheme'
 import './PincodeGate.css'
 
 const PinIcon = () => (
@@ -229,6 +229,36 @@ export default function PincodeGate({ children }) {
 
         {askingVariants ? (
           <div className="pincode-gate-variants">
+            {/* the app's skin, picked here too: a phone opens on Android and the skin switch only
+                shows after the gate, yet the top-bar pill and the sale bar are iOS variants */}
+            <div className="pincode-gate-variant">
+              <span id="gate-variant-skin" className="pincode-gate-variant-label">App</span>
+              <div className="pincode-gate-seg" role="radiogroup" aria-labelledby="gate-variant-skin">
+                {[
+                  { value: 'android', label: 'Android' },
+                  { value: 'ios', label: 'iOS' },
+                ].map((option) => {
+                  const on = option.value === uiTheme
+                  return (
+                    <button
+                      key={option.value}
+                      type="button"
+                      role="radio"
+                      aria-checked={on}
+                      className={`pincode-gate-seg-option${on ? ' pincode-gate-seg-option--on' : ''}`}
+                      onClick={() => option.value !== uiTheme && setUiState({ theme: option.value, layout: 'phone' })}
+                    >
+                      {option.label}
+                    </button>
+                  )
+                })}
+              </div>
+              <span className="pincode-gate-variant-meta">
+                {uiTheme === 'ios'
+                  ? 'Liquid Glass skin: all four design variants below'
+                  : 'Meesho Android skin: pick iOS for the top-bar pill and sale variants'}
+              </span>
+            </div>
             {variantGroups.map((group) => {
               const picked = group.options.find((o) => o.value === picks[group.name]) ?? group.options[0]
               const labelId = `gate-variant-${group.name}`
