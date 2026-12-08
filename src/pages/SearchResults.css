@@ -98,11 +98,11 @@
 
 /* ---------- iOS skin: white glass bar with capsules; no divider ---------- */
 /* the same white Liquid Glass as Home's bar (glassNav.css): a 60% #f5f5f5 fill lifted by the
-   colour-dodge (≈ brightness 1.17) on a 20px frost, 34px bottom corners, soft shadow, bright
+   colour-dodge (≈ brightness 1.17) on a 20px frost, a square bottom edge, soft shadow, bright
    rim. No pink wash */
 body.ui-ios .srp-top {
   border-bottom: none;
-  border-radius: 0 0 34px 34px;
+  border-radius: 0;
   background: rgba(245, 245, 245, 0.6);
   -webkit-backdrop-filter: blur(20px) brightness(1.17);
   backdrop-filter: blur(20px) brightness(1.17);
