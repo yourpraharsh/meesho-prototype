@@ -101,6 +101,9 @@ export function useNavItems() {
    bar starts its lens there and glides it over (Figma smart-animate). Arriving with no bar on
    screen (back from a product page, say) shows the tab straight away. */
 let liveTab = null
+/* …and whether that bar was minimised: the new bar starts minimised too, then expands while its
+   lens glides, as ONE motion (not "grow, then slide") */
+let liveMin = false
 
 const reducedMotion = () => {
   try {
@@ -129,20 +132,91 @@ function placeLens(lens, box) {
   lens.style.height = `${box.height}px`
 }
 
+/* CSS cubic-bezier(x1, y1, x2, y2) as a function of progress 0..1 */
+function cubicBezier(x1, y1, x2, y2) {
+  const cx = 3 * x1
+  const bx = 3 * (x2 - x1) - cx
+  const ax = 1 - cx - bx
+  const cy = 3 * y1
+  const by = 3 * (y2 - y1) - cy
+  const ay = 1 - cy - by
+  const x = (t) => ((ax * t + bx) * t + cx) * t
+  const y = (t) => ((ay * t + by) * t + cy) * t
+  return (p) => {
+    if (p <= 0) return 0
+    if (p >= 1) return 1
+    let lo = 0
+    let hi = 1
+    let t = p
+    for (let i = 0; i < 24; i += 1) {
+      const v = x(t)
+      if (Math.abs(v - p) < 1e-5) break
+      if (v < p) lo = t
+      else hi = t
+      t = (lo + hi) / 2
+    }
+    return y(t)
+  }
+}
+
+const LEAD_EASE = cubicBezier(0.25, 1.25, 0.5, 1) /* soft overshoot */
+const TRAIL_EASE = cubicBezier(0.6, 0, 0.25, 1.05) /* late start, catches up */
+const SQUASH_EASE = cubicBezier(0.42, 0, 0.58, 1) /* ease-in-out */
+const LEAD_MS = 380
+const TRAIL_MS = 440
+const SQUASH_MS = 420
+
 /* Smart-animate between two tabs, as a liquid lens: the leading edge springs ahead (soft
    overshoot), the trailing edge starts late and catches up, so the lens stretches toward the
-   new tab and gathers back into a capsule there; it flattens a touch mid-flight. Each edge
-   is its own animation, so both keep smooth velocities. ~440ms in all. */
-function glideLens(lens, from, to) {
-  const rightward = to.left > from.left
-  const lead = rightward ? 'right' : 'left'
-  const trail = rightward ? 'left' : 'right'
-  const edge = (side) => [`${from[side]}px`, `${to[side]}px`]
-  return [
-    lens.animate({ [lead]: edge(lead) }, { duration: 380, easing: 'cubic-bezier(0.25, 1.25, 0.5, 1)' }),
-    lens.animate({ [trail]: edge(trail) }, { duration: 440, easing: 'cubic-bezier(0.6, 0, 0.25, 1.05)' }),
-    lens.animate({ transform: ['scaleY(1)', 'scaleY(0.88)', 'scaleY(1)'] }, { duration: 420, easing: 'ease-in-out' }),
-  ]
+   new tab and gathers back into a capsule there; it flattens a touch mid-flight. ~440ms.
+   Frame by frame toward the tab's LIVE box (`liveTo`), so it lands exactly even while the bar
+   itself is resizing (expanding from minimised in the same motion). Returns a handle with
+   cancel() and playState, like an Animation. */
+function glideLens(lens, from, liveTo, onDone) {
+  const t0 = performance.now()
+  let raf = 0
+  let running = true
+  const finish = () => {
+    running = false
+    lens.style.transform = ''
+    const to = liveTo()
+    if (to) placeLens(lens, to)
+    onDone?.(to)
+  }
+  const step = (now) => {
+    if (!running) return
+    const t = now - t0
+    const to = liveTo()
+    if (!to || t >= TRAIL_MS) {
+      finish()
+      return
+    }
+    const rightward = to.left > from.left
+    const lead = rightward ? 'right' : 'left'
+    const trail = rightward ? 'left' : 'right'
+    const pl = LEAD_EASE(Math.min(1, t / LEAD_MS))
+    const pt = TRAIL_EASE(t / TRAIL_MS)
+    placeLens(lens, {
+      [lead]: from[lead] + (to[lead] - from[lead]) * pl,
+      [trail]: from[trail] + (to[trail] - from[trail]) * pt,
+      top: from.top + (to.top - from.top) * pl,
+      height: from.height + (to.height - from.height) * pl,
+    })
+    const ps = SQUASH_EASE(Math.min(1, t / SQUASH_MS))
+    lens.style.transform = `scaleY(${ps < 0.5 ? 1 - 0.24 * ps : 0.88 + 0.24 * (ps - 0.5)})`
+    raf = requestAnimationFrame(step)
+  }
+  raf = requestAnimationFrame(step)
+  return {
+    cancel() {
+      cancelAnimationFrame(raf)
+      running = false
+      lens.style.transform = ''
+    },
+    get playState() {
+      return running ? 'running' : 'finished'
+    },
+  }
 }
 
 /**
@@ -163,27 +237,37 @@ export default function BottomNav({ active }) {
     const canGlide = getUiTheme() === 'ios' && !reducedMotion()
     return canGlide && from && from !== active && items.some((item) => item.id === from) ? from : active
   })
+  /* the bar being left was minimised: start minimised too, then expand with the glide */
+  const [entering, setEntering] = useState(() => liveMin && getUiTheme() === 'ios' && !reducedMotion())
 
   useLayoutEffect(() => {
     liveTab = active
     return () => {
-      if (liveTab === active) liveTab = null
+      if (liveTab === active) {
+        liveTab = null
+        liveMin = false
+      }
     }
   }, [active])
 
-  /* after the start pose has painted, move to the real tab so the lens and the icons animate */
+  /* after the start pose has painted, move to the real tab (and out of the minimised start) in
+     the same frame, so the lens glide and the bar's expansion run as one motion */
   useEffect(() => {
-    if (shown === active) return undefined
+    if (shown === active && !entering) return undefined
+    const go = () => {
+      setShown(active)
+      setEntering(false)
+    }
     let raf = requestAnimationFrame(() => {
-      raf = requestAnimationFrame(() => setShown(active))
+      raf = requestAnimationFrame(go)
     })
     /* frames sleep in a background tab: never leave the bar on the old tab */
-    const fallback = window.setTimeout(() => setShown(active), 300)
+    const fallback = window.setTimeout(go, 300)
     return () => {
       cancelAnimationFrame(raf)
       window.clearTimeout(fallback)
     }
-  }, [shown, active])
+  }, [shown, active, entering])
 
   /* ---- the lens (iOS only; hidden by CSS on Android) ---- */
   const navRef = useRef(null)
@@ -199,13 +283,21 @@ export default function BottomNav({ active }) {
     const to = lensBox(itemRefs.current[shown])
     if (!lens || !to) return
     const from = lensAt.current
-    placeLens(lens, to)
     lensAt.current = { id: shown, box: to }
     /* glide only when the selected tab changes (a skin switch or a variant swap just re-places it) */
     const moved = from && from.id !== shown && Math.abs(from.box.left - to.left) > 1
-    if (!moved || !glass || reducedMotion() || typeof lens.animate !== 'function') return
     lensAnims.current.forEach((a) => a.cancel())
-    lensAnims.current = glideLens(lens, from.box, to)
+    lensAnims.current = []
+    if (!moved || !glass || reducedMotion()) {
+      placeLens(lens, to)
+      return
+    }
+    placeLens(lens, from.box)
+    lensAnims.current = [
+      glideLens(lens, from.box, () => lensBox(itemRefs.current[shownRef.current]), (box) => {
+        if (box) lensAt.current = { id: shownRef.current, box }
+      }),
+    ]
   }, [shown, glass, items])
 
   /* keep the lens on its tab when the bar changes size (rotation, Duo widths, skin switch) */
@@ -249,7 +341,11 @@ export default function BottomNav({ active }) {
   const [uiLayout] = useUiLayout()
   const committedPosture = useCommittedPosture()
   const scrollChrome = useScrollChrome({ enabled: glass, rootKey: `${uiLayout}:${committedPosture ?? ''}` })
-  const minimized = glass && scrollChrome.collapsed && !ftux.showing
+  const minimized = glass && (entering || (scrollChrome.collapsed && !ftux.showing))
+
+  useLayoutEffect(() => {
+    liveMin = minimized
+  }, [minimized])
 
   return (
     <>
