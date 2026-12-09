@@ -105,6 +105,10 @@ let liveTab = null
    lens glides, as ONE motion (not "grow, then slide") */
 let liveMin = false
 
+/* how long a tap-expansion of the minimised bar takes (matches --tab-min-dur on
+   .bottom-nav--expanding in glassNav.css); taps are held back until it has landed */
+const TAP_EXPAND_MS = 280
+
 const reducedMotion = () => {
   try {
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -341,16 +345,60 @@ export default function BottomNav({ active }) {
   const [uiLayout] = useUiLayout()
   const committedPosture = useCommittedPosture()
   const scrollChrome = useScrollChrome({ enabled: glass, rootKey: `${uiLayout}:${committedPosture ?? ''}` })
+  const holdChrome = scrollChrome.hold
   const minimized = glass && (entering || (scrollChrome.collapsed && !ftux.showing))
 
   useLayoutEffect(() => {
     liveMin = minimized
   }, [minimized])
 
+  /* a page opened from the bar shows it full even when the page opens scrolled down: it
+     minimises on the first scroll down, not on arrival */
+  useLayoutEffect(() => {
+    holdChrome(false)
+  }, [holdChrome])
+
+  /* A tap on the minimised bar only EXPANDS it (iOS 26), at once — on pointer-down, on a
+     quicker curve — and nothing else happens: no tab switch, no lens move, no press dip.
+     The tap's own click, and any tap while it is still growing, are swallowed; once it is
+     full the tabs work as usual. (Keyboard: Enter / Space expands it the same way.) */
+  const [tapExpanding, setTapExpanding] = useState(false)
+  const swallowClick = useRef(false)
+  const expandingUntil = useRef(0)
+  const expandFromTap = () => {
+    swallowClick.current = true
+    expandingUntil.current = performance.now() + TAP_EXPAND_MS
+    setTapExpanding(true)
+    holdChrome(false)
+  }
+  useEffect(() => {
+    if (!tapExpanding) return undefined
+    const t = window.setTimeout(() => setTapExpanding(false), TAP_EXPAND_MS)
+    return () => window.clearTimeout(t)
+  }, [tapExpanding])
+  const onNavPointerDown = () => {
+    if (minimized) expandFromTap()
+  }
+  const onNavClick = (e) => {
+    if (minimized) expandFromTap()
+    const growing = performance.now() < expandingUntil.current
+    if (swallowClick.current || growing || minimized) {
+      swallowClick.current = false
+      e.preventDefault()
+      e.stopPropagation()
+    }
+  }
+
   return (
     <>
       <div className="bottom-nav-wash" aria-hidden />
-      <nav ref={navRef} className={`bottom-nav${minimized ? ' bottom-nav--min' : ''}`} aria-label="Primary">
+      <nav
+        ref={navRef}
+        className={`bottom-nav${minimized ? ' bottom-nav--min' : ''}${tapExpanding ? ' bottom-nav--expanding' : ''}`}
+        aria-label="Primary"
+        onPointerDownCapture={onNavPointerDown}
+        onClickCapture={onNavClick}
+      >
         <span ref={lensRef} className="bottom-nav-lens" aria-hidden />
         {items.map(({ id, label, to, Icon }) => {
           const isActive = id === active

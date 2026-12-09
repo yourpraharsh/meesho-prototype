@@ -942,6 +942,17 @@ body.ui-ios .bottom-nav--min .bottom-nav-item {
   padding: 7px 8px;
 }
 
+/* a tap on the minimised bar only expands it (BottomNav): quicker than the scroll expansion
+   (the tabs and labels inherit the duration), and nothing in it reacts — no press dip — until
+   it is full again */
+body.ui-ios .bottom-nav.bottom-nav--expanding {
+  --tab-min-dur: 280ms;
+}
+
+body.ui-ios :is(.bottom-nav--min, .bottom-nav--expanding) .bottom-nav-item:not(.bottom-nav-item--static):active :is(.bottom-nav-icon, .bottom-nav-label) {
+  transform: none;
+}
+
 /* (minimising) the label fades out at once, before its line folds away */
 body.ui-ios .bottom-nav--min .bottom-nav-label {
   max-height: 0;
