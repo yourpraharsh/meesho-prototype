@@ -849,6 +849,16 @@ body.ui-ios .pdp .pdp-header--gold::before {
   background: rgba(96, 60, 43, 0.9);
 }
 
+/* the Gold bar is glass from the start — not clear over the photo until it scrolls away, as on
+   the other product pages — so the logo and its tagline always sit on the brown glass. It ends
+   where the photo card begins (the 64px header row + the band's 12px padding), so it never
+   tints the card at rest. */
+body.ui-ios .pdp .pdp-header--gold::before {
+  bottom: 44px;
+  opacity: 1;
+  pointer-events: auto;
+}
+
 /* ---------- Rounded variant (iOS shape=round) ---------- */
 /* the white band it draws under the photo would cut across the Mall / Gold colour band */
 body.ui-ios.shape-round .pdp:not(.pdp--web) .pdpm-stage .pdp-hero::before,
