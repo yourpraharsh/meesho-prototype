@@ -1073,6 +1073,36 @@
   color: #ffd182;
 }
 
+/* Gold cards: the rating row as on the Gold product page (GOLD-v3 3563:101457): the rating chip
+   and (count) sit on a 20px pill that warms into gold (rgba(255,209,130) 0 → 50%), ending in the
+   dark "✦ Gold" chip (16px, #3F1F11, 2/6/2/4 padding, the page's wordmark art) */
+.product-card-quality-block--gold {
+  gap: 2px;
+  height: 20px;
+  min-height: 20px;
+  padding-right: 1px;
+  border-radius: 24px;
+  background: linear-gradient(90deg, rgba(255, 209, 130, 0) 0%, rgba(255, 209, 130, 0.5) 100%);
+  box-sizing: border-box;
+}
+
+.product-card-quality-block--gold .product-card-quality-gold-inner {
+  height: 16px;
+  padding: 2px 6px 2px 4px;
+  border-radius: 8px;
+  background: #3f1f11;
+  box-sizing: border-box;
+}
+
+/* the exported wordmark is 39.22 x 12 (the Figma frame clips it to 37) */
+.product-card-quality-gold-wordmark {
+  display: block;
+  width: 39.22px;
+  height: 12px;
+  max-width: none;
+  margin: 0 -1.22px 0 -1px;
+}
+
 .product-card-delivery-block {
   display: flex;
   align-items: center;

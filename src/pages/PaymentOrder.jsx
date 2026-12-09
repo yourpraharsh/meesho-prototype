@@ -239,7 +239,6 @@ export default function PaymentOrder({ cart = false }) {
   const canPlaceOrder = useStep2PaymentLayout
     ? canPlaceOrderOnUnifiedCheckout(paymentMethodId, extendedRows)
     : true
-  const needsPayOnlineInstrument = useStep2PaymentLayout && paymentMethodId === 'pay_online'
   const qrSeed = cart ? `cart-${order.orderTotal}` : `${product.product_id ?? product.id}-${order.orderTotal}`
 
   /**
@@ -341,11 +340,6 @@ export default function PaymentOrder({ cart = false }) {
         showSteps={cart}
         footer={
           <>
-            {(needsPayOnlineInstrument || !paymentMethodId) && (
-              <p className="payment-page-footer-nudge" role="status">
-                Select a payment method to place order
-              </p>
-            )}
             {/* Figma 167:26493 — Action bar / Info + 1 CTA */}
             <div className="pays-actionbar">
               <div className="pays-actionbar-info">

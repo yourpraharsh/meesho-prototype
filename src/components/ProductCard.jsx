@@ -34,6 +34,7 @@ import { getDeliveryPromiseForPdp } from '../utils/deliveryPromise'
 import { deriveCodPayable } from '../utils/pdpFlavour'
 import sotMallIcon from '../assets/plp-sot/mall-icon.svg'
 import sotTimerIcon from '../assets/plp-sot/timer-icon.svg'
+import goldChipWordmark from '../assets/pdp-premium/gold-chip-wordmark.svg'
 import './ProductCard.css'
 import { publicUrl } from '../utils/publicUrl'
 
@@ -241,12 +242,10 @@ function QualityTagChip({ tag, keepRatePercent, purchaseCount }) {
   }
   if (tag === 'gold') {
     return (
-      <span className="product-card-quality-tag product-card-quality-tag--gold">
+      /* the Gold product page's "✦ Gold" chip (gold-chip-wordmark.svg), on the warm rating band */
+      <span className="product-card-quality-tag product-card-quality-tag--gold" aria-label="Gold">
         <span className="product-card-quality-gold-inner">
-          <span className="product-card-quality-gold-jewel" aria-hidden>
-            ◆
-          </span>
-          Gold
+          <img className="product-card-quality-gold-wordmark" src={goldChipWordmark} alt="" aria-hidden />
         </span>
       </span>
     )
@@ -414,7 +413,7 @@ function OptimizedTileContent({ flavour, productId, globalIndex }) {
         )}
       </div>
 
-      <div className="product-card-quality-block">
+      <div className={`product-card-quality-block${flavour.qualityTag === 'gold' ? ' product-card-quality-block--gold' : ''}`}>
         <div className="product-card-quality-floor">
           <span className="product-card-rating-pill">
             {formatRatingDisplay(flavour.rating)}

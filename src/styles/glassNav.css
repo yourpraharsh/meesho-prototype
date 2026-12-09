@@ -686,6 +686,12 @@ body.ui-ios .home-search {
   color: var(--glass-ink);
 }
 
+/* Home's own search pill sits without a shadow (the search sheet, the results page and
+   My Orders keep theirs — on their white bars the shadow is what shows the pill) */
+body.ui-ios .home-search-wrap > .home-search {
+  box-shadow: none;
+}
+
 /* mic and camera inside the pill, ~16px apart (Figma: 17.9px between the two 22px glyphs) */
 body.ui-ios .home-search .home-search-icon-btn + .home-search-icon-btn {
   margin-left: 12px;

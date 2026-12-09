@@ -151,14 +151,21 @@ body.ui-ios .search-sheet-bar {
 
 .search-suggest-fill {
   flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 40px;
   height: 40px;
   padding: 0;
   border: none;
   background: none;
-  font: 400 18px/1 var(--font-mier);
   color: var(--grey-t2);
   cursor: pointer;
+}
+
+.search-suggest-fill svg {
+  width: 20px;
+  height: 20px;
 }
 
 .search-popular {

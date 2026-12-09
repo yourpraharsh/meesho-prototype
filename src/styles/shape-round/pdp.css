@@ -253,12 +253,12 @@ body.ui-ios:is(.shape-round, .shape-buttons) .buy-now-sheet .buy-now-sheet-cta {
 
 /* return-type cards: squircle; the offer strip at the foot follows the card's inner corners
    (the card can't clip: its check badge sits over the top-right corner) */
-body.ui-ios.shape-round .buy-now-sheet .buy-now-sheet-return-card {
+body.ui-ios:is(.shape-round, .shape-buttons) .buy-now-sheet .buy-now-sheet-return-card {
   border-radius: var(--sq-tile);
   corner-shape: var(--sq-shape);
 }
 
-body.ui-ios.shape-round .buy-now-sheet .buy-now-sheet-return-offer {
+body.ui-ios:is(.shape-round, .shape-buttons) .buy-now-sheet .buy-now-sheet-return-offer {
   border-radius: 0 0 calc(var(--sq-tile) - 2px) calc(var(--sq-tile) - 2px);
   corner-shape: var(--sq-shape);
 }

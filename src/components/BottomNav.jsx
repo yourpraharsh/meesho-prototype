@@ -46,7 +46,7 @@ const HomeIcon = ({ active }) => (
 )
 
 const CategoriesIcon = ({ active }) => (
-  <NavGlyph parts={[[active ? categoriesActiveSrc : categoriesSrc, 0.928, 2, 24.143, 22]]} />
+  <NavGlyph parts={[active ? [categoriesActiveSrc, 0.928, 2, 24.143, 22] : [categoriesSrc, 0, 0, 26, 26]]} />
 )
 
 const MallIcon = ({ active }) => (

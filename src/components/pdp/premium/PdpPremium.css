@@ -942,3 +942,16 @@ body.ui-ios.shape-round .pdp:not(.pdp--web) .pdpg-stage + .pdp-similar {
   background: var(--pdpg-cream);
   color: var(--pdpg-brown);
 }
+
+/* the picked size's price under its pill: Gold brown, not Jamun (sheet and page) */
+.buy-now-sheet.buy-now-sheet--gold .buy-now-sheet-size-options .pdp-vsku-pill.selected + .pdp-vsku-pill-price,
+.pdp.pdp--gold .pdps-size .pdp-vsku-pill.selected + .pdp-vsku-pill-price {
+  color: var(--pdpg-brown);
+}
+
+/* the Gold page's own Select Size row picks a size the same way as its sheet */
+.pdp.pdp--gold .pdps-size .pdp-vsku-pill.selected {
+  border-color: var(--pdpg-brown);
+  background: var(--pdpg-cream);
+  color: var(--pdpg-brown);
+}

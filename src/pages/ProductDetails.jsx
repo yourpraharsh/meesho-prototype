@@ -16,6 +16,7 @@ import sotBackIcon from '../assets/pdp-sot/top/appbar-back.svg'
 import sotLanguageIcon from '../assets/pdp-sot/top/appbar-language.svg'
 import glassLanguageIcon from '../assets/account/language.svg'
 import sotSearchIcon from '../assets/pdp-sot/top/appbar-search.svg'
+import SearchSheet from '../components/search/SearchSheet'
 import sotWishlistIcon from '../assets/pdp-sot/top/appbar-wishlist.svg'
 import sotCartIcon from '../assets/pdp-sot/top/appbar-cart.svg'
 import sotMoreLikeIcon from '../assets/pdp-sot/top/more-like-this.svg'
@@ -202,6 +203,9 @@ export default function ProductDetails() {
   const { id } = useParams()
   const navigate = useNavigate()
   const location = useLocation()
+  /* the top bar's search opens the same full-screen search as Home; a term goes to the results */
+  const searchSheetRef = useRef(null)
+  const goToSearch = useCallback((term) => navigate(`/search?q=${encodeURIComponent(term)}`), [navigate])
   const product = getProductById(id)
 
   /* Back opens the page the product came from when that was a search (it restores its own
@@ -1144,7 +1148,7 @@ export default function ProductDetails() {
   )
 
   return (
-    <div className={`pdp${isWebPdp ? ' pdp--web' : ''}`}>
+    <div className={`pdp${isWebPdp ? ' pdp--web' : ''}${isGoldPdp ? ' pdp--gold' : ''}`}>
       <header
         ref={pdpHeaderRef}
         className={`pdp-header${pdpBarGlass ? ' pdp-header--glass' : ''}${isGoldPdp ? ' pdp-header--gold' : ''}`}
@@ -1161,7 +1165,7 @@ export default function ProductDetails() {
           {showHeaderLanguage && (
             <button type="button" className="pdps-appbar-lang" aria-label="Language"><span className="pdps-appbar-legacy"><img className="pdp-header-lang-glyph" src={glassLanguageIcon} alt="" /></span><img className="pdps-appbar-img pdps-appbar-img--language" src={sotLanguageIcon} alt="" /></button>
           )}
-          <button type="button" aria-label="Search"><span className="pdps-appbar-legacy"><SearchIcon /></span><img className="pdps-appbar-img" src={sotSearchIcon} alt="" /></button>
+          <button type="button" aria-label="Search" onClick={() => searchSheetRef.current?.open('')}><span className="pdps-appbar-legacy"><SearchIcon /></span><img className="pdps-appbar-img" src={sotSearchIcon} alt="" /></button>
           <button type="button" className={has(product?.product_id) ? 'pdp-header-wishlist selected' : 'pdp-header-wishlist'} aria-label={has(product?.product_id) ? 'Remove from wishlist' : 'Add to wishlist'} onClick={() => product?.product_id && toggle(product.product_id)}>{has(product?.product_id) ? <HeartFilledIcon /> : <><span className="pdps-appbar-legacy"><HeartIcon /></span><img className="pdps-appbar-img pdps-appbar-img--wishlist" src={sotWishlistIcon} alt="" /></>}</button>
           <button type="button" className="cart-badge-host" aria-label={cartAriaLabel(cartCount)} onClick={goToCart}>
             <span className="pdps-appbar-legacy"><CartIcon /></span><img className="pdps-appbar-img pdps-appbar-img--cart" src={sotCartIcon} alt="" />
@@ -1169,6 +1173,7 @@ export default function ProductDetails() {
           </button>
         </div>
       </header>
+      <SearchSheet ref={searchSheetRef} onSubmit={goToSearch} />
 
       {isWebPdp ? (
         <div className="pdp-web">

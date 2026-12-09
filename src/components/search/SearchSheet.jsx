@@ -22,6 +22,10 @@ const CloseIcon = () => (
 const MicIcon = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
 )
+/* ↖ fill arrow: a drawn line icon, not the ↖ character (which iOS shows as an emoji) */
+const FillArrowIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M17 17 7 7"/><path d="M7 15V7h8"/></svg>
+)
 const CameraIcon = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
 )
@@ -214,7 +218,7 @@ const SearchSheet = forwardRef(function SearchSheet({ onSubmit, placeholder }, r
                 </button>
                 {/* ↖ puts the suggestion in the field to keep typing (store-app pattern) */}
                 <button type="button" className="search-suggest-fill" aria-label={`Edit ${s}`} onMouseDown={(e) => e.preventDefault()} onClick={() => setDraft(`${s} `)}>
-                  ↖
+                  <FillArrowIcon />
                 </button>
               </li>
             ))}
