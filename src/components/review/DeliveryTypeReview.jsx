@@ -124,6 +124,7 @@ export default function DeliveryTypeReview({
   onChangeAddress,
   onContinue,
   pickupVariant = null,
+  pickupOff = false,
   items = null,
   initialStoreId = null,
   onStoreChange = null,
@@ -199,7 +200,12 @@ export default function DeliveryTypeReview({
       <div className="review-shell-body dtr-body">
         {/* Cart: Select Delivery Type comes first — home vs store pickup for the whole cart;
             no "Order will reach by" line (each row already shows its delivery date) */}
-        {isCart && <DeliveryTypeSection choice={choice} onChangeAddress={onChangeAddress} />}
+        {isCart &&
+          (pickupOff ? (
+            <CartAddressSection address={address} onChangeAddress={onChangeAddress} />
+          ) : (
+            <DeliveryTypeSection choice={choice} onChangeAddress={onChangeAddress} />
+          ))}
 
         {/* Item card(s) */}
         {isCart ? (
@@ -227,9 +233,12 @@ export default function DeliveryTypeReview({
         )}
 
         {/* Buy Now: Select Delivery Type under the item */}
-        {!isCart && (
-          <DeliveryTypeSection choice={choice} deliveryEta={deliveryEta} onChangeAddress={onChangeAddress} />
-        )}
+        {!isCart &&
+          (pickupOff ? (
+            <DeliveryAddressSection deliveryEta={deliveryEta} address={address} onChangeAddress={onChangeAddress} />
+          ) : (
+            <DeliveryTypeSection choice={choice} deliveryEta={deliveryEta} onChangeAddress={onChangeAddress} />
+          ))}
 
         {/* Price details — cart: always-open block (cart 1:1149), one Total Discount row */}
         {isCart ? (
@@ -341,5 +350,65 @@ export default function DeliveryTypeReview({
 
       <DeliveryTypeSheets choice={choice} />
     </div>
+  )
+}
+
+/* No pickup store for this pincode (?pickup=off): today's app — when it arrives and where, with
+   Change for the address (Design SoT "Review" 4557:135346), in place of Select Delivery Type */
+function DeliveryAddressSection({ deliveryEta, address, onChangeAddress }) {
+  return (
+    <section className="review-shell-section dtr-ship" aria-label="Delivery address">
+      {deliveryEta && (
+        <h2 className="dtr-ship-heading">
+          <span>Delivery by {deliveryEta}</span>
+        </h2>
+      )}
+      <div className="dtr-ship-row">
+        <div className="dtr-ship-body">
+          {(address?.name || address?.phone) && (
+            <p className="dtr-ship-name">
+              {address?.name}
+              {address?.name && address?.phone && <span className="review-shell-meta-dot" aria-hidden />}
+              {address?.phone && <span className="dtr-ship-phone">{address.phone}</span>}
+            </p>
+          )}
+          <p className="dtr-ship-line">
+            {address?.line}
+            {address?.pin ? ` - ${address.pin}` : ''}
+          </p>
+        </div>
+        <button type="button" className="dtr-ship-change" onClick={() => onChangeAddress?.()}>
+          Change
+        </button>
+      </div>
+    </section>
+  )
+}
+
+/* The cart without a pickup store (?pickup=off): the delivery address on top, Change beside its
+   title (Cart Usability "Review" 1043:41738) — each item row already shows its delivery date */
+function CartAddressSection({ address, onChangeAddress }) {
+  return (
+    <section className="review-shell-section dtr-ship dtr-ship--cart" aria-label="Delivery address">
+      <div className="dtr-ship-row dtr-ship-row--title">
+        <h2 className="dtr-ship-heading dtr-ship-heading--pin">Delivery Address</h2>
+        <button type="button" className="dtr-ship-change" onClick={() => onChangeAddress?.()}>
+          Change
+        </button>
+      </div>
+      <div className="dtr-ship-body">
+        {(address?.name || address?.phone) && (
+          <p className="dtr-ship-name">
+            {address?.name}
+            {address?.name && address?.phone && <span className="review-shell-meta-dot" aria-hidden />}
+            {address?.phone && <span className="dtr-ship-phone">{address.phone}</span>}
+          </p>
+        )}
+        <p className="dtr-ship-line">
+          {address?.line}
+          {address?.pin ? ` - ${address.pin}` : ''}
+        </p>
+      </div>
+    </section>
   )
 }

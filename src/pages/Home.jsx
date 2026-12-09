@@ -32,21 +32,23 @@ import { useCohort } from '../context/CohortContext'
 import { COHORT_TAGS } from '../constants/cohortNavigation'
 import { CATEGORY_FALLBACK_IMG, HOME_SUBCATEGORIES, PARALLEL_FEEDS } from '../constants/homeCategoryNav'
 import feedCheckIcon from '../assets/review-sot/check-on.svg'
+import SkinText from '../components/SkinText'
+import { LgCamera, LgCart, LgChevron, LgLanguages, LgMic, LgSearch, LgWishlist, skinIcon } from '../components/ios/LiquidIcons'
 import './Home.css'
 import '../styles/cart-sot/badge.css'
 
 const IMAGE_FALLBACK = 'https://placehold.co/400x400/e2e8f0/64748b?text=Product'
 
-const SearchIcon = () => (
+const SearchIconSot = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
 )
-const MicIcon = () => (
+const MicIconSot = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
 )
-const CameraIcon = () => (
+const CameraIconSot = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
 )
-const CartIcon = () => (
+const CartIconSot = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
 )
 /* the loan pill's badge: a ₹ bill on a Jamun tile (no library icon exists for it) */
@@ -93,9 +95,18 @@ const GiftIcon = () => (
 const PinIcon = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="14" height="14"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
 )
-const ChevronRightIcon = () => (
+const ChevronRightIconSot = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="14" height="14"><path d="m9 18 6-6-6-6"/></svg>
 )
+
+/* iOS: the Liquid Glass icon set (24px, 1.3px line); Android keeps its own art. The pill's
+   search glyph sits in the old 20px slot (-2px margin) so the placeholder doesn't move. */
+const SearchIcon = skinIcon(LgSearch, SearchIconSot, { style: { margin: -2 } })
+const MicIcon = skinIcon(LgMic, MicIconSot)
+const CameraIcon = skinIcon(LgCamera, CameraIconSot)
+const CartIcon = skinIcon(LgCart, CartIconSot)
+const ChevronRightIcon = skinIcon(LgChevron, ChevronRightIconSot, { size: 16 })
+const HeaderHeartIcon = skinIcon(LgWishlist, HeartIcon)
 
 export default function Home() {
   const location = useLocation()
@@ -458,9 +469,9 @@ export default function Home() {
                 the wishlist itself is on the Account screen */}
             {showLanguage && (
               /* Meesho's coloured अ/A language icon, as in today's app (top right, before the heart) */
-              <button type="button" className="home-header-language" aria-label="Language"><img src={languageIcon} alt="" /></button>
+              <button type="button" className="home-header-language" aria-label="Language"><SkinText ios={<LgLanguages />} android={<img src={languageIcon} alt="" />} /></button>
             )}
-            <button type="button" className="home-header-wishlist" aria-label="Wishlist" onClick={openTestGate}><HeartIcon /></button>
+            <button type="button" className="home-header-wishlist" aria-label="Wishlist" onClick={openTestGate}><HeaderHeartIcon /></button>
             <button type="button" className="cart-badge-host" aria-label={cartAriaLabel(cartCount)} onClick={goToCart}>
               <CartIcon />
               <CartBadge count={cartCount} />

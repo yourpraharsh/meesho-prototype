@@ -553,3 +553,8 @@ body.ui-ios:is(.shape-round, .shape-buttons) .dil-ftux-hole {
     column-gap: 6px;
   }
 }
+
+/* no pickup store (?pickup=off): the address card's Change is a capsule like the other buttons */
+body.ui-ios:is(.shape-round, .shape-buttons) .dtr .dtr-ship-change {
+  border-radius: var(--sq-pill);
+}

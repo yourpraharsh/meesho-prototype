@@ -17,6 +17,7 @@ import { rememberFeedPosition } from '../utils/pickupVariants'
 import { searchProducts } from '../utils/search'
 import { HOME_SUBCATEGORIES } from '../constants/homeCategoryNav'
 import { WishlistDrawer } from './Home'
+import { LgCart, LgWishlist, skinIcon } from '../components/ios/LiquidIcons'
 import './Home.css'
 import './SearchResults.css'
 import '../styles/cart-sot/badge.css'
@@ -26,9 +27,12 @@ const SRP_SCROLL_KEY = 'searchResultsScroll'
 const SearchIcon = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
 )
-const CartIcon = () => (
+const CartIconSot = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
 )
+/* iOS: the Liquid Glass icon set for the bar's wishlist and cart */
+const CartIcon = skinIcon(LgCart, CartIconSot)
+const HeaderHeartIcon = skinIcon(LgWishlist, HeartIcon)
 const BackIcon = () => (
   <svg viewBox="0 0 24 24" fill="none" width="24" height="24" aria-hidden>
     <path className="glass-chevron" d="M15 18L9 12L15 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
@@ -196,7 +200,7 @@ export default function SearchResults() {
             )
           )}
           <div className="home-actions srp-actions">
-            <button type="button" className="home-header-wishlist" aria-label="Wishlist" onClick={() => setWishlistOpen(true)}><HeartIcon /></button>
+            <button type="button" className="home-header-wishlist" aria-label="Wishlist" onClick={() => setWishlistOpen(true)}><HeaderHeartIcon /></button>
             <button type="button" className="cart-badge-host" aria-label={cartAriaLabel(cartCount)} onClick={goToCart}>
               <CartIcon />
               <CartBadge count={cartCount} />

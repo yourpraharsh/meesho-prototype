@@ -95,3 +95,20 @@ export const PICKUP_STORES = [
     awning: '#038D63',
   },
 ]
+
+/* ?pickup=off: today's app for a pincode without pickup stores (Design SoT 4557:135346) — the
+   Review shows where and when the order arrives instead of the Home / Pickup choice.
+   ?pickup=on turns it back off. Remembered for the tab. */
+const PICKUP_OFF_KEY = 'meesho-pickup-off'
+export function isPickupOff() {
+  try {
+    const asked = new URLSearchParams(window.location.search).get('pickup')
+    if (asked === 'off') window.sessionStorage.setItem(PICKUP_OFF_KEY, '1')
+    else if (asked === 'on') window.sessionStorage.removeItem(PICKUP_OFF_KEY)
+    return window.sessionStorage.getItem(PICKUP_OFF_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+/* read ?pickup= once on load, before the app tidies the link's params away */
+if (typeof window !== 'undefined') isPickupOff()

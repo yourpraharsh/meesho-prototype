@@ -17,7 +17,7 @@ import { REVIEW_VARIANT } from '../constants/reviewVariants'
 import ReviewShell, { ReviewConfirmButton } from '../components/review/ReviewShell'
 import DeliveryTypeReview from '../components/review/DeliveryTypeReview'
 import SkinText from '../components/SkinText'
-import { DELIVERY_TYPE } from '../utils/deliveryTypes'
+import { DELIVERY_TYPE, isPickupOff } from '../utils/deliveryTypes'
 import { getPickupVariantById, getPickupVariantForProduct } from '../utils/pickupVariants'
 import { isCodTestUser } from '../utils/testPincode'
 import AddressPicker from '../components/review/AddressPicker'
@@ -299,7 +299,9 @@ export default function ReviewOrder() {
      Pickup-anytime lab (Figma 2146:110053): first 8 feed products each carry
      one education variant; ?pv=1..8 overrides for demos. COD-cohort testers
      see the plain card instead — their education is the UPI-only strip. */
-  const pickupVariant = isCodTestUser()
+  /* ?pickup=off: no pickup store here — home delivery only, no pickup lab */
+  const pickupOff = isPickupOff()
+  const pickupVariant = isCodTestUser() || pickupOff
     ? null
     : getPickupVariantById(searchParams.get('pv')) ??
       getPickupVariantForProduct(product.product_id ?? product.id)
@@ -313,12 +315,14 @@ export default function ReviewOrder() {
         returnTypeLabel={returnTypeLabel}
         deliveryEta={deliveryEta}
         address={address}
-        deliveryTypeId={deliveryTypeId}
+        deliveryTypeId={pickupOff ? DELIVERY_TYPE.HOME : deliveryTypeId}
         onSelectDeliveryType={setDeliveryTypeId}
         onBack={handleBack}
         onChangeAddress={() => setShowPicker(true)}
-        onContinue={({ storeId = null } = {}) => goToPaymentStep({ deliveryTypeId, storeId })}
+        onContinue={({ storeId = null } = {}) =>
+          goToPaymentStep(pickupOff ? { deliveryTypeId: DELIVERY_TYPE.HOME, storeId: null } : { deliveryTypeId, storeId })}
         pickupVariant={pickupVariant}
+        pickupOff={pickupOff}
       />
       {showPicker && (
         <AddressPicker

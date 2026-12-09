@@ -14,9 +14,9 @@ import { useCommittedPosture, useCommittedSplit, useUiLayout, useUiTheme } from 
 import PdpSimilarStrip from '../components/pdp/PdpSimilarStrip'
 import sotBackIcon from '../assets/pdp-sot/top/appbar-back.svg'
 import sotLanguageIcon from '../assets/pdp-sot/top/appbar-language.svg'
-import glassLanguageIcon from '../assets/account/language.svg'
 import sotSearchIcon from '../assets/pdp-sot/top/appbar-search.svg'
 import SearchSheet from '../components/search/SearchSheet'
+import { LgCart, LgLanguages, LgSearch, LgWishlist, skinIcon } from '../components/ios/LiquidIcons'
 import sotWishlistIcon from '../assets/pdp-sot/top/appbar-wishlist.svg'
 import sotCartIcon from '../assets/pdp-sot/top/appbar-cart.svg'
 import sotMoreLikeIcon from '../assets/pdp-sot/top/more-like-this.svg'
@@ -102,18 +102,11 @@ const IMAGE_FALLBACK = 'https://placehold.co/400x400/e2e8f0/64748b?text=Product'
 const BackIcon = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path className="glass-chevron" d="m15 18-6-6 6-6"/><path className="glass-arrow" d="M10 17L5 12L9.99996 7M5 12H19" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" opacity="0.9" /></svg>
 )
-const SearchIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-)
-const HeartIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
-)
 const HeartFilledIcon = () => (
   <svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
 )
-const CartIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
-)
+/* app bar, saved: the Liquid Glass heart filled (red) on iOS */
+const HeaderHeartFilledIcon = skinIcon((p) => <LgWishlist filled {...p} />, HeartFilledIcon)
 const ShareIcon = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
 )
@@ -1163,12 +1156,12 @@ export default function ProductDetails() {
         <div className="pdp-actions">
           {/* Android: the SoT app-bar image; iOS: Meesho's coloured अ/A in a glass capsule */}
           {showHeaderLanguage && (
-            <button type="button" className="pdps-appbar-lang" aria-label="Language"><span className="pdps-appbar-legacy"><img className="pdp-header-lang-glyph" src={glassLanguageIcon} alt="" /></span><img className="pdps-appbar-img pdps-appbar-img--language" src={sotLanguageIcon} alt="" /></button>
+            <button type="button" className="pdps-appbar-lang" aria-label="Language"><span className="pdps-appbar-legacy"><LgLanguages /></span><img className="pdps-appbar-img pdps-appbar-img--language" src={sotLanguageIcon} alt="" /></button>
           )}
-          <button type="button" aria-label="Search" onClick={() => searchSheetRef.current?.open('')}><span className="pdps-appbar-legacy"><SearchIcon /></span><img className="pdps-appbar-img" src={sotSearchIcon} alt="" /></button>
-          <button type="button" className={has(product?.product_id) ? 'pdp-header-wishlist selected' : 'pdp-header-wishlist'} aria-label={has(product?.product_id) ? 'Remove from wishlist' : 'Add to wishlist'} onClick={() => product?.product_id && toggle(product.product_id)}>{has(product?.product_id) ? <HeartFilledIcon /> : <><span className="pdps-appbar-legacy"><HeartIcon /></span><img className="pdps-appbar-img pdps-appbar-img--wishlist" src={sotWishlistIcon} alt="" /></>}</button>
+          <button type="button" aria-label="Search" onClick={() => searchSheetRef.current?.open('')}><span className="pdps-appbar-legacy"><LgSearch /></span><img className="pdps-appbar-img" src={sotSearchIcon} alt="" /></button>
+          <button type="button" className={has(product?.product_id) ? 'pdp-header-wishlist selected' : 'pdp-header-wishlist'} aria-label={has(product?.product_id) ? 'Remove from wishlist' : 'Add to wishlist'} onClick={() => product?.product_id && toggle(product.product_id)}>{has(product?.product_id) ? <HeaderHeartFilledIcon /> : <><span className="pdps-appbar-legacy"><LgWishlist /></span><img className="pdps-appbar-img pdps-appbar-img--wishlist" src={sotWishlistIcon} alt="" /></>}</button>
           <button type="button" className="cart-badge-host" aria-label={cartAriaLabel(cartCount)} onClick={goToCart}>
-            <span className="pdps-appbar-legacy"><CartIcon /></span><img className="pdps-appbar-img pdps-appbar-img--cart" src={sotCartIcon} alt="" />
+            <span className="pdps-appbar-legacy"><LgCart /></span><img className="pdps-appbar-img pdps-appbar-img--cart" src={sotCartIcon} alt="" />
             <CartBadge count={cartCount} />
           </button>
         </div>

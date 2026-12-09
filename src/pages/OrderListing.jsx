@@ -2,22 +2,26 @@ import { useNavigate } from 'react-router-dom'
 import BottomNav from '../components/BottomNav'
 import { deliveryOtp, getOrdersForListing, isOutForDelivery, shortEta } from '../utils/orders'
 import { DELIVERY_TYPE } from '../utils/deliveryTypes'
+import { LgFilter, LgSearch, skinIcon } from '../components/ios/LiquidIcons'
 import './OrderListing.css'
 
 const IMAGE_FALLBACK = 'https://placehold.co/400x400/e2e8f0/64748b?text=Product'
 
-const SearchIcon = () => (
+const SearchIconSot = () => (
   <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
     <circle cx="11" cy="11" r="7" />
     <path d="m20 20-3.8-3.8" strokeLinecap="round" />
   </svg>
 )
 
-const FilterIcon = () => (
+const FilterIconSot = () => (
   <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
     <path d="M4 7h16M7 12h10M10 17h4" />
   </svg>
 )
+/* iOS: the Liquid Glass icon set (the search glyph keeps the pill's 20px slot) */
+const SearchIcon = skinIcon(LgSearch, SearchIconSot, { style: { margin: -2 } })
+const FilterIcon = skinIcon(LgFilter, FilterIconSot, { style: { margin: -1 } })
 
 const ChevronIcon = () => (
   <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>

@@ -6,6 +6,7 @@ import SearchSheet from '../components/search/SearchSheet'
 import { HeartFilledIcon } from '../components/ProductCard'
 import { useRailActions } from '../context/RailContext'
 import { WishlistDrawer } from './Home'
+import { LgCart, LgSearch, skinIcon } from '../components/ios/LiquidIcons'
 /* Visual Library icons (yjtiUIeUX7iqKQG2NOYbHZ); Pay Later, Loans and Share recoloured */
 import notificationIcon from '../assets/account/notification.svg'
 import phoneIcon from '../assets/account/phone.svg'
@@ -25,19 +26,22 @@ const BackIcon = () => (
     <path className="glass-arrow" d="M10 17L5 12L9.99996 7M5 12H19" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" opacity="0.9" />
   </svg>
 )
-const SearchIcon = () => (
+const SearchIconSot = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
     <circle cx="11" cy="11" r="7" />
     <path d="m20 20-3.8-3.8" strokeLinecap="round" />
   </svg>
 )
-const CartIcon = () => (
+const CartIconSot = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
     <circle cx="9" cy="21" r="1" />
     <circle cx="20" cy="21" r="1" />
     <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 )
+/* iOS: the Liquid Glass icon set */
+const SearchIcon = skinIcon(LgSearch, SearchIconSot)
+const CartIcon = skinIcon(LgCart, CartIconSot)
 const ChevronIcon = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
     <path d="m9 6 6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />

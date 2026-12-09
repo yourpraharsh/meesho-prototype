@@ -21,6 +21,7 @@ import metaWalkSrc from '../assets/review-sot/meta-walk.svg'
 import actionMapSrc from '../assets/review-sot/action-map.svg'
 import actionCallSrc from '../assets/review-sot/action-call.svg'
 import helpSrc from '../assets/odp-sot/help.svg'
+import { LgHelp } from '../components/ios/LiquidIcons'
 import mallLogoSrc from '../assets/odp-sot/mall-logo.svg'
 import statusIconSrc from '../assets/odp-sot/status-on-the-way.svg'
 import tickSrc from '../assets/odp-sot/tick.svg'
@@ -49,14 +50,6 @@ const BackIcon = () => (
     <path className="glass-arrow" d="M10 17L5 12L9.99996 7M5 12H19" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" opacity="0.9" />
   </svg>
 )
-
-const HelpIcon = () => (
-  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden>
-    <path d="M9.5 3.5 11 7l-2 1.5a10 10 0 0 0 6.5 6.5L17 13l3.5 1.5V19a1.5 1.5 0 0 1-1.6 1.5A16.5 16.5 0 0 1 3.5 5.1 1.5 1.5 0 0 1 5 3.5h4.5Z" strokeLinejoin="round" />
-    <path d="M13 3.5h7v5h-4l-2 2v-2h-1v-5Z" strokeLinejoin="round" />
-  </svg>
-)
-
 
 /* timeline mark: 18px disc (green when done, T3 when not) with a white 1.5px ring and the 14px tick */
 const CheckNode = ({ done }) => (
@@ -600,7 +593,7 @@ export default function OrderDetails() {
         </button>
         <h1 className="odp-title">Order Details</h1>
         <button type="button" className="odp-help">
-          <SkinText ios={<HelpIcon />} android={<img className="odp-help-icon" src={helpSrc} alt="" aria-hidden />} /> Help
+          <SkinText ios={<LgHelp />} android={<img className="odp-help-icon" src={helpSrc} alt="" aria-hidden />} /> Help
         </button>
       </header>
 

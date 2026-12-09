@@ -18,6 +18,19 @@ import { getUiTheme, useCommittedPosture, useUiLayout, useUiTheme } from '../uti
 import { useScrollChrome } from '../hooks/useScrollChrome'
 import { loanNavOn, useVariants } from '../utils/homeVariants'
 import LoanFtux, { useLoanFtux } from './LoanFtux'
+import {
+  LgCategories,
+  LgCategoriesActive,
+  LgHome,
+  LgHomeActive,
+  LgMall,
+  LgMallActive,
+  LgOrders,
+  LgOrdersActive,
+  LgTab,
+  LgVideo,
+  LgVideoActive,
+} from './ios/LiquidIcons'
 
 /* SoT bottom-nav icons (Design SoT · 158:20084), exported from Figma. Each tab has its own
    idle (grey line) and selected (filled, coloured) art. Every icon is a 26×26 <svg> that
@@ -64,12 +77,20 @@ const OrdersIcon = ({ active }) => (
 /* Loan new design: a ₹ in a circle, drawn to the other tabs' line weight (1.3px at 26px) */
 const LoansIcon = ({ active }) => <NavGlyph parts={[[active ? loansActiveSrc : loansSrc, 0, 0, 26, 26]]} />
 
+/* iOS skin: the Liquid Glass icon set (Figma Liquid Glass · 748:12154) — grey line idle, the
+   set's filled colour art selected — drawn at 24px in the same 26px slot */
+const glassTab = (Idle, Active, Sot) =>
+  function TabIcon({ active }) {
+    const [theme] = useUiTheme()
+    return theme === 'ios' ? <LgTab Icon={active ? Active : Idle} /> : <Sot active={active} />
+  }
+
 export const NAV_ITEMS = [
-  { id: 'home', label: 'Home', to: '/', Icon: HomeIcon },
-  { id: 'categories', label: 'Categories', Icon: CategoriesIcon },
-  { id: 'mall', label: 'Mall', Icon: MallIcon },
-  { id: 'live', label: 'Live Video', Icon: LiveIcon },
-  { id: 'orders', label: 'My Orders', to: '/orders', Icon: OrdersIcon },
+  { id: 'home', label: 'Home', to: '/', Icon: glassTab(LgHome, LgHomeActive, HomeIcon) },
+  { id: 'categories', label: 'Categories', Icon: glassTab(LgCategories, LgCategoriesActive, CategoriesIcon) },
+  { id: 'mall', label: 'Mall', Icon: glassTab(LgMall, LgMallActive, MallIcon) },
+  { id: 'live', label: 'Live Video', Icon: glassTab(LgVideo, LgVideoActive, LiveIcon) },
+  { id: 'orders', label: 'My Orders', to: '/orders', Icon: glassTab(LgOrders, LgOrdersActive, OrdersIcon) },
 ]
 
 /* loan new design (variant loanNav=on): Loans takes Live Video's place and My Orders reads
