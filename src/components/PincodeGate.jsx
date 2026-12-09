@@ -25,7 +25,6 @@ import { resetRetainedSession, syncRetainedWishlist } from '../utils/retained'
 import { RETAINED_PICKUP_SAVINGS } from '../utils/deliveryTypes'
 import { feedPriceChosen, getFeedPriceVariant, setFeedPriceVariant } from '../utils/feedPrice'
 import { checkoutChosen, getCheckoutVariant, setCheckoutVariant } from '../utils/checkoutVariant'
-import { commsChosen, getCommsVariant, pickupCopy, setCommsVariant } from '../utils/pickupComms'
 import { useWishlist } from '../context/WishlistContext'
 import { IS_DUO_COVER } from '../utils/duoCoverEmbed'
 import { setUiState, useUiTheme } from '../utils/uiTheme'
@@ -120,8 +119,8 @@ const initialPicks = () =>
     VARIANT_GROUPS.map(({ name }) => [name, getStoredVariant(name) ?? VARIANT_DEFAULTS[name]]),
   )
 
-/* asked after "Pickup regular": what this regular sees — the feed comms, their wording (store
-   pickup or their shop by name) and the checkout. ?feedPrice= ?comms= ?checkout= (all three)
+/* asked after "Pickup regular": what this regular sees — the feed comms and the checkout (the
+   comms always name their shop, utils/pickupComms). ?feedPrice= ?checkout= (both)
    skip it. The wording lines quote the real copy for the participant's own shop. */
 const PICKUP_GROUPS = [
   {
@@ -136,16 +135,6 @@ const PICKUP_GROUPS = [
     ],
   },
   {
-    name: 'comms',
-    label: 'Wording',
-    options: [
-      { value: 'store', label: 'Store' },
-      { value: 'at', label: 'At shop' },
-      { value: 'from', label: 'From shop' },
-      { value: 'your', label: 'Your store' },
-    ],
-  },
-  {
     name: 'checkout',
     label: 'Checkout',
     options: [
@@ -154,14 +143,13 @@ const PICKUP_GROUPS = [
     ],
   },
 ]
-const PICKUP_DEFAULTS = { feed: 'roll', comms: 'store', checkout: 'sheet' }
+const PICKUP_DEFAULTS = { feed: 'roll', checkout: 'sheet' }
 /* what this tab already holds (a link's params or an earlier pick), else the defaults */
 const initialPickupPicks = () => ({
   feed: feedPriceChosen() ? getFeedPriceVariant() : PICKUP_DEFAULTS.feed,
-  comms: commsChosen() ? getCommsVariant() : PICKUP_DEFAULTS.comms,
   checkout: checkoutChosen() ? getCheckoutVariant() ?? PICKUP_DEFAULTS.checkout : PICKUP_DEFAULTS.checkout,
 })
-const pickupVariantsChosen = () => feedPriceChosen() && commsChosen() && checkoutChosen()
+const pickupVariantsChosen = () => feedPriceChosen() && checkoutChosen()
 
 const COHORT_OPTIONS = [
   { value: 'cod', label: 'Cash on Delivery', meta: 'I usually pay cash when my order arrives' },
@@ -205,7 +193,6 @@ export default function PincodeGate({ children }) {
       /* a new participant: the design variants are asked again too */
       clearVariants()
       setFeedPriceVariant(null)
-      setCommsVariant(null)
       setCheckoutVariant(null)
       setPickupDone(false)
       setPickupPicks({ ...PICKUP_DEFAULTS })
@@ -254,7 +241,6 @@ export default function PincodeGate({ children }) {
 
   const confirmPickup = () => {
     setFeedPriceVariant(pickupPicks.feed)
-    setCommsVariant(pickupPicks.comms)
     setCheckoutVariant(pickupPicks.checkout)
     setPickupDone(true)
   }
@@ -378,7 +364,7 @@ export default function PincodeGate({ children }) {
               const picked = group.options.find((o) => o.value === pickupPicks[group.name]) ?? group.options[0]
               const labelId = `gate-pickup-${group.name}`
               /* the wording line quotes the real banner copy for this participant's shop */
-              const meta = group.name === 'comms' ? `“${pickupCopy('banner', RETAINED_PICKUP_SAVINGS, picked.value)}”` : picked.meta
+              const { meta } = picked
               return (
                 <div key={group.name} className="pincode-gate-variant">
                   <span id={labelId} className="pincode-gate-variant-label">{group.label}</span>
