@@ -420,8 +420,8 @@ export default function BottomNav({ active }) {
           const tappable = Boolean(to)
           let onClick
           if (tappable && !isActive) onClick = () => navigate(to)
-          /* no loans page: tapping Loans is the FTUX's "got it" */
-          else if (isLoans && ftux.showing) onClick = ftux.dismiss
+          /* Loans: the personal-loan journey (the FTUX strip's tap does the same) */
+          else if (isLoans) onClick = ftux.openLoans
           const interactive = tappable || Boolean(onClick)
           return (
             <button
@@ -444,13 +444,23 @@ export default function BottomNav({ active }) {
                 <span className="bottom-nav-glyph bottom-nav-glyph--on">
                   <Icon active />
                 </span>
+                {/* after the Loans FTUX: Highlight → New (LoanFtux.jsx decides how long) */}
+                {isLoans && ftux.newTag && <span className="bottom-nav-new">NEW</span>}
               </span>
               <span className="bottom-nav-label">{label}</span>
             </button>
           )
         })}
       </nav>
-      {ftux.showing && <LoanFtux anchorRef={loansRef} leaving={ftux.leaving} onDismiss={ftux.dismiss} />}
+      {ftux.showing && (
+        <LoanFtux
+          anchorRef={loansRef}
+          leaving={ftux.leaving}
+          playing={ftux.playing}
+          onDismiss={ftux.dismiss}
+          onOpen={ftux.openLoans}
+        />
+      )}
     </>
   )
 }

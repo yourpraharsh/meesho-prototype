@@ -119,7 +119,26 @@
   border-radius: 0 0 18px 18px;
   background: var(--loan-join, #d2f0fa);
   pointer-events: none;
-  animation: bottom-nav-spot-in 300ms ease 450ms both;
+  /* the icon's Default → Highlight: an opacity overlay, before the Lottie plays (LoanFtux) */
+  animation: bottom-nav-spot-in 250ms ease both;
+}
+
+/* the Loans icon's "New" state after its FTUX: a red NEW tag on the icon's top-right */
+.bottom-nav-new {
+  position: absolute;
+  top: -5px;
+  left: calc(50% + 5px);
+  z-index: 1;
+  height: 13px;
+  padding: 0 4px 0 5px; /* the letter-spacing trails the last letter */
+  border-radius: 7px;
+  background: var(--red-base);
+  box-shadow: 0 0 0 1.5px var(--white);
+  font: 700 8px/13px var(--font-mier);
+  letter-spacing: 1px;
+  color: var(--white);
+  white-space: nowrap;
+  pointer-events: none;
 }
 
 /* the card waits while a post-order bar holds the spot above the bar (LoanFtux.css), so does this */

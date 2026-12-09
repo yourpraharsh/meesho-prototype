@@ -92,11 +92,18 @@ const FTUX_KEYS = [
   /* cart review FTUX, one budget per card variant (open / ?card=closed) */
   'meesho-cart-ftux-open-runs',
   'meesho-cart-ftux-closed-runs',
+  /* Loans FTUX strip (LoanFtux.jsx): sessions counted, views, last view's session */
+  'meesho-loan-sessions',
+  'meesho-loan-ftux-views',
+  'meesho-loan-ftux-last-view',
 ]
 
 export function resetFtuxBudgets() {
   try {
     FTUX_KEYS.forEach((key) => window.localStorage.removeItem(key))
+    /* the Loans FTUX counts this tab as session 1 again */
+    window.sessionStorage.removeItem('meesho-loan-session-counted')
+    window.sessionStorage.removeItem('meesho-loan-ftux-dismissed')
   } catch {
     /* noop */
   }
