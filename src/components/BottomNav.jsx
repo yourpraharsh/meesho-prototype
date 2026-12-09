@@ -358,15 +358,15 @@ export default function BottomNav({ active }) {
     holdChrome(false)
   }, [holdChrome])
 
-  /* A tap on the minimised bar only EXPANDS it (iOS 26), at once — on pointer-down, on a
-     quicker curve — and nothing else happens: no tab switch, no lens move, no press dip.
-     The tap's own click, and any tap while it is still growing, are swallowed; once it is
-     full the tabs work as usual. (Keyboard: Enter / Space expands it the same way.) */
+  /* A tap on the minimised bar: FIRST it expands, at once (on pointer-down, on a quicker
+     curve), with nothing else visible meanwhile (no press dip, no lens move); THEN the tap
+     goes through — the lens glides to the tapped tab and the tab changes with it — and the
+     bar stays full until the page is scrolled again. Keyboard (Enter / Space) does the same. */
   const [tapExpanding, setTapExpanding] = useState(false)
-  const swallowClick = useRef(false)
   const expandingUntil = useRef(0)
+  const deferredTap = useRef(0)
+  const replaying = useRef(false)
   const expandFromTap = () => {
-    swallowClick.current = true
     expandingUntil.current = performance.now() + TAP_EXPAND_MS
     setTapExpanding(true)
     holdChrome(false)
@@ -376,17 +376,29 @@ export default function BottomNav({ active }) {
     const t = window.setTimeout(() => setTapExpanding(false), TAP_EXPAND_MS)
     return () => window.clearTimeout(t)
   }, [tapExpanding])
+  useEffect(() => () => window.clearTimeout(deferredTap.current), [])
   const onNavPointerDown = () => {
     if (minimized) expandFromTap()
   }
   const onNavClick = (e) => {
-    if (minimized) expandFromTap()
-    const growing = performance.now() < expandingUntil.current
-    if (swallowClick.current || growing || minimized) {
-      swallowClick.current = false
-      e.preventDefault()
-      e.stopPropagation()
+    /* the held tap, let through once the bar is full */
+    if (replaying.current) {
+      replaying.current = false
+      return
     }
+    if (minimized) expandFromTap()
+    const wait = expandingUntil.current - performance.now()
+    if (wait <= 0) return
+    /* still growing: hold the tap, then replay it on the full bar */
+    e.preventDefault()
+    e.stopPropagation()
+    const tab = e.target.closest?.('.bottom-nav-item')
+    if (!tab || tab.classList.contains('bottom-nav-item--static')) return
+    window.clearTimeout(deferredTap.current)
+    deferredTap.current = window.setTimeout(() => {
+      replaying.current = true
+      tab.click()
+    }, wait)
   }
 
   return (
