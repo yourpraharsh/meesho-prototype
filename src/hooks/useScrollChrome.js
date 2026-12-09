@@ -40,7 +40,7 @@ export function nextChromeState(prev, { y }, o = CHROME_DEFAULTS) {
  *   (`upTravel`), not only near the top.
  * - `hold(collapsed)`: set the bar for a jump the page makes itself (e.g. back up to the top
  *   of a newly picked feed), so that jump is not read as the user scrolling up.
- * The tab bar never minimizes: it stays full while the feed scrolls.
+ * The iOS tab bar (BottomNav) uses the same rule to minimise (icons only, narrower, lower).
  * Inert when `enabled` is false (Meesho/Android skin).
  */
 export function useScrollChrome({ enabled = true, rootKey = 'window', ...overrides } = {}) {

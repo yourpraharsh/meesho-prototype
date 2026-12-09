@@ -14,7 +14,8 @@ import ordersSrc from '../assets/bottom-nav/orders.svg'
 import ordersActiveSrc from '../assets/bottom-nav/orders-active.svg'
 import loansSrc from '../assets/loans/loans.svg'
 import loansActiveSrc from '../assets/loans/loans-active.svg'
-import { getUiTheme, useUiTheme } from '../utils/uiTheme'
+import { getUiTheme, useCommittedPosture, useUiLayout, useUiTheme } from '../utils/uiTheme'
+import { useScrollChrome } from '../hooks/useScrollChrome'
 import { loanNavOn, useVariants } from '../utils/homeVariants'
 import LoanFtux, { useLoanFtux } from './LoanFtux'
 
@@ -220,17 +221,40 @@ export default function BottomNav({ active }) {
       lensAt.current = { id: shownRef.current, box: to }
     })
     ro.observe(nav)
-    return () => ro.disconnect()
+    /* the bar and its tabs resize on one curve when it minimises: settle the lens on the
+       final boxes once they land */
+    const settle = (e) => {
+      if (e.propertyName !== 'height' && e.propertyName !== 'width') return
+      const lens = lensRef.current
+      const to = lensBox(itemRefs.current[shownRef.current])
+      if (!lens || !to || lensAnims.current.some((a) => a.playState === 'running')) return
+      placeLens(lens, to)
+      lensAt.current = { id: shownRef.current, box: to }
+    }
+    nav.addEventListener('transitionend', settle)
+    return () => {
+      ro.disconnect()
+      nav.removeEventListener('transitionend', settle)
+    }
   }, [])
 
   /* ---- loan new design: the FTUX card + a highlight capsule on Loans while it shows ---- */
   const ftux = useLoanFtux(loans && active === 'home')
   const loansRef = useRef(null)
 
+  /* ---- iOS 26 tab bar: minimised while the page scrolls down ----
+     Narrower, a little lower, icons only (labels fade away); back to full on a scroll up or at
+     the top. Same rule (and thresholds) as Home's top bar, so the two move together. Never
+     while the Loans FTUX card stands on the bar. */
+  const [uiLayout] = useUiLayout()
+  const committedPosture = useCommittedPosture()
+  const scrollChrome = useScrollChrome({ enabled: glass, rootKey: `${uiLayout}:${committedPosture ?? ''}` })
+  const minimized = glass && scrollChrome.collapsed && !ftux.showing
+
   return (
     <>
       <div className="bottom-nav-wash" aria-hidden />
-      <nav ref={navRef} className="bottom-nav" aria-label="Primary">
+      <nav ref={navRef} className={`bottom-nav${minimized ? ' bottom-nav--min' : ''}`} aria-label="Primary">
         <span ref={lensRef} className="bottom-nav-lens" aria-hidden />
         {items.map(({ id, label, to, Icon }) => {
           const isActive = id === active
