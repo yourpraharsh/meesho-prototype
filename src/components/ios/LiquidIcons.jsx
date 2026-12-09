@@ -186,9 +186,10 @@ export function LgOrdersActive(p) {
   )
 }
 
-/** A tab icon in the bar's 26px slot: the 24px glyph at 1:1, centred (same box as the SoT art). */
+/** A tab icon in the bar's 26px slot: the 24px glyph at 1:1, centred (same box as the SoT art).
+    No inline size, so each host's CSS sizes the slot (26px bar, 22/24px Duo rail). */
 export function LgTab({ Icon }) {
-  return <Icon size={26} box="-1 -1 26 26" />
+  return <Icon size={26} box="-1 -1 26 26" style={{ width: undefined, height: undefined }} />
 }
 
 /* ---------- app bar, search pill, actions ---------- */
@@ -266,6 +267,18 @@ export function LgHelp(p) {
       <circle cx="17" cy="7" r="0.75" fill="currentColor" />
       <circle cx="14.75" cy="7" r="0.75" fill="currentColor" />
       <circle cx="19.25" cy="7" r="0.75" fill="currentColor" />
+    </Svg>
+  )
+}
+
+const ACCOUNT_BODY = 'M12 12C16.8856 12 19.1191 14.6707 20.1402 17.1024C20.9975 19.1443 19.2006 21 16.9861 21H7.01393C4.79936 21 3.00245 19.1443 3.85982 17.1024C4.88087 14.6707 7.11438 12 12 12Z'
+
+/** Account (person) — the set's ic/user_profile/outline. */
+export function LgAccount(p) {
+  return (
+    <Svg {...p}>
+      <circle cx="12" cy="7" r="3.35" stroke="currentColor" style={LINE} />
+      <InsideStroke d={ACCOUNT_BODY} />
     </Svg>
   )
 }
