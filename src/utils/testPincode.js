@@ -112,7 +112,8 @@ export function isRetainedUser() {
   return getSelectedUserType() === 'retained' && getSelectedTestCohort() !== 'cod'
 }
 
-/** Re-launch the gate flow (pincode → cohort → shopper type) from anywhere in the app. */
+/** Re-launch the gate flow (iOS design variants → pincode → cohort → shopper type) from anywhere
+ *  in the app. */
 export const OPEN_GATE_EVENT = 'meesho-open-gate'
 
 /** First-time-experience budgets (e.g. the review-page spotlight's 3 runs). */
@@ -122,11 +123,18 @@ const FTUX_KEYS = [
   /* cart review FTUX, one budget per card variant (open / ?card=closed) */
   'meesho-cart-ftux-open-runs',
   'meesho-cart-ftux-closed-runs',
+  /* Loans FTUX strip (LoanFtux.jsx): sessions counted, views, last view's session */
+  'meesho-loan-sessions',
+  'meesho-loan-ftux-views',
+  'meesho-loan-ftux-last-view',
 ]
 
 export function resetFtuxBudgets() {
   try {
     FTUX_KEYS.forEach((key) => window.localStorage.removeItem(key))
+    /* the Loans FTUX counts this tab as session 1 again */
+    window.sessionStorage.removeItem('meesho-loan-session-counted')
+    window.sessionStorage.removeItem('meesho-loan-ftux-dismissed')
   } catch {
     /* noop */
   }

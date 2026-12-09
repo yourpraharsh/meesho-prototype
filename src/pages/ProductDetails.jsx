@@ -8,15 +8,20 @@ import CartBadge, { cartAriaLabel } from '../components/cart/CartBadge'
 import { useToast } from '../context/ToastContext'
 import { useRailActions } from '../context/RailContext'
 import { scrollRootTo } from '../utils/scrollRoot'
-import { useCommittedPosture, useCommittedSplit, useUiLayout } from '../utils/uiTheme'
+import { usePdpBarGlass } from '../hooks/usePdpBarGlass'
+import { getStoredVariant, useVariants } from '../utils/homeVariants'
+import { useCommittedPosture, useCommittedSplit, useUiLayout, useUiTheme } from '../utils/uiTheme'
 import PdpSimilarStrip from '../components/pdp/PdpSimilarStrip'
 import QuickBuySheet from '../components/pdp/QuickBuySheet'
-import { getLastOrderPrice, getLastOrderSizeLabel, getRetainedProfile, isRetainedUser } from '../utils/retained'
-import { useFeedPickupPrice, withPickupPrice } from '../utils/feedPrice'
-import { isFashionProduct } from '../utils/plpCardAttributes'
+import { getRetainedProfile, isRetainedUser } from '../utils/retained'
+import { isBoldCheckout } from '../utils/checkoutVariant'
+import { pickupMrpOf, pickupPriceOf, useFeedPickupPrice, withPickupPrice } from '../utils/feedPrice'
+import { reachDays, weekdayIn } from '../components/order/odp/orderHelpers'
 import sotBackIcon from '../assets/pdp-sot/top/appbar-back.svg'
 import sotLanguageIcon from '../assets/pdp-sot/top/appbar-language.svg'
+import glassLanguageIcon from '../assets/account/language.svg'
 import sotSearchIcon from '../assets/pdp-sot/top/appbar-search.svg'
+import SearchSheet from '../components/search/SearchSheet'
 import sotWishlistIcon from '../assets/pdp-sot/top/appbar-wishlist.svg'
 import sotCartIcon from '../assets/pdp-sot/top/appbar-cart.svg'
 import sotMoreLikeIcon from '../assets/pdp-sot/top/more-like-this.svg'
@@ -39,6 +44,24 @@ import { getPdpFlavour } from '../utils/pdpFlavour'
 import { PdpPriceTags, PdpQualityRow, PdpTitleRow } from '../components/pdp/PdpTags'
 import PdpFastDeliveryBand from '../components/pdp/PdpFastDeliveryBand'
 import PdpDeliveryAddressRow from '../components/pdp/PdpDeliveryAddressRow'
+import { useCohort } from '../context/CohortContext'
+import { getMallBrand } from '../data/mallBrands'
+import {
+  getBrandBannerImages,
+  getBrandProducts,
+  getMallRailProducts,
+  resolvePremiumPdpKind,
+} from '../components/pdp/premium/premiumPdp'
+import {
+  PdpMallBrandProducts,
+  PdpMallBrandShowcase,
+  PdpMallExchangeStrip,
+  PdpMallStage,
+  PdpMallTitle,
+  PdpMallTrustRow,
+  PdpMallWidget,
+} from '../components/pdp/premium/PdpMall'
+import { PdpGoldAppBarLogo, PdpGoldCoins, PdpGoldQualityRow, PdpGoldStage } from '../components/pdp/premium/PdpGold'
 import pdpsMarkerCod from '../assets/pdp-sot/bottom/marker-cod.svg'
 import pdpsMarkerReturns from '../assets/pdp-sot/bottom/marker-returns.svg'
 import pdpsMarkerLowestPrice from '../assets/pdp-sot/bottom/marker-lowest-price.svg'
@@ -164,7 +187,6 @@ function applyPreselect(selected, layers, preselect) {
 }
 
 /* apparel and footwear: where "wrong size" returns happen */
-const isWearable = (product) => isFashionProduct(product) || product?.categoryId === 'mens_shoes'
 
 /** Hero image priority: VALUE.selected.image.asset_ref → VISUAL.selected.image.asset_ref → base_media.hero_image. */
 function resolveHeroAssetRef(product, selectedOptions) {
@@ -210,6 +232,9 @@ export default function ProductDetails() {
   const { id } = useParams()
   const navigate = useNavigate()
   const location = useLocation()
+  /* the top bar's search opens the same full-screen search as Home; a term goes to the results */
+  const searchSheetRef = useRef(null)
+  const goToSearch = useCallback((term) => navigate(`/search?q=${encodeURIComponent(term)}`), [navigate])
   const product = getProductById(id)
 
   /* Back opens the page the product came from when that was a search, a shelf or an order page
@@ -248,14 +273,8 @@ export default function ProductDetails() {
   /* Pickup regulars: Buy Now opens Quick Buy ("Your order") instead of the review */
   const [showQuickBuy, setShowQuickBuy] = useState(false)
   const retained = isRetainedUser()
-  const retainedProfile = useMemo(() => (retained ? getRetainedProfile() : null), [retained])
   /* Pickup regulars, feedPrice drop / switch ON: product rails price as the feed cards do */
   const { showPickupPrice: feedPickupPrice } = useFeedPickupPrice()
-  const usualSize = retainedProfile && product ? retainedProfile.usualSizeFor(product) : null
-  const lastOrderPrice = useMemo(
-    () => (retained ? getLastOrderPrice(id) : null),
-    [retained, id],
-  )
   /* which CTA opened the size sheet: 'buy' (Buy Now → review) or 'cart' (Add to Cart) */
   const [sheetCta, setSheetCta] = useState('buy')
   const { items: cartItems, count: cartCount, addItem: addCartItem } = useCart()
@@ -315,14 +334,8 @@ export default function ProductDetails() {
 
   const handleBuyNow = useCallback(() => {
     if (!product) return
-    if (retained) {
-      /* Quick Buy opens on what they bought last time (a buy-again item), else their usual size */
-      const layer = buyNowFunctionalLayer
-      if (layer && !selectedOptions[layer.axis_id]) {
-        const wanted = getLastOrderSizeLabel(product.product_id) ?? usualSize
-        const option = layer.options?.find((o) => o.label === wanted && !buyNowOosIds?.has(o.option_id))
-        if (option) setOption(layer.axis_id, option.option_id, layers)
-      }
+    /* bold checkout: Quick Buy sheet; soft keeps the usual Buy Now → review → payment */
+    if (retained && isBoldCheckout()) {
       setShowQuickBuy(true)
       return
     }
@@ -334,7 +347,7 @@ export default function ProductDetails() {
     }
     setSheetCta('buy')
     setShowBuyNowSheet(true)
-  }, [product, retained, buyNowFunctionalLayer, selectedOptions, buyNowOosIds, goToReview, layers, usualSize, setOption])
+  }, [product, retained, buyNowFunctionalLayer, selectedOptions, buyNowOosIds, goToReview, layers])
 
   /* Cart icons (app bar, Duo rail) and the toast's "View Cart" */
   const goToCart = useCallback(() => {
@@ -396,6 +409,46 @@ export default function ProductDetails() {
         : null,
     [product, displayPrice, displayMrp, discountPercent, location.state?.plpIndex],
   )
+
+  /* Pickup regulars on the pickup price (feedPrice drop / switch ON): the page shows what the card
+     showed — ₹10 less per item (UPI + store pickup), % off from the MRP, COD unchanged — and the
+     delivery rows name their store. New shoppers never get any of it. */
+  const pickupPdp = retained && feedPickupPrice
+  const pickupStore = pickupPdp ? getRetainedProfile().lastStore ?? null : null
+  const shownFlavour = useMemo(
+    () =>
+      pickupPdp && pdpFlavour
+        ? {
+            ...pdpFlavour,
+            price: pickupPriceOf(pdpFlavour.price),
+            mrp: pickupMrpOf(pdpFlavour.mrp, pdpFlavour.price),
+            discountPct: null,
+          }
+        : pdpFlavour,
+    [pickupPdp, pdpFlavour],
+  )
+  const pickupReach = pickupPdp && product ? weekdayIn(reachDays(product)) : null
+
+  /* Mall and Gold products open their own page (Figma Mall PDP 167:172757, Gold PDP
+     3563:101424): the same flavour that put the Mall badge / Gold tag on the feed card decides
+     it, so the card and the page agree. A card on a Mall rail asks for the Mall page itself. */
+  const { flavourOptions } = useCohort()
+  const premiumKind = useMemo(
+    () =>
+      resolvePremiumPdpKind({
+        product,
+        flavour: pdpFlavour,
+        flavourOptions,
+        returnTo: location.state?.returnTo,
+        override: location.state?.premiumKind,
+      }),
+    [product, pdpFlavour, flavourOptions, location.state?.returnTo, location.state?.premiumKind],
+  )
+  const isMallPdp = premiumKind === 'mall'
+  const isGoldPdp = premiumKind === 'gold'
+  const mallBrand = useMemo(() => (isMallPdp ? getMallBrand(product) : null), [isMallPdp, product])
+  /* VISIT BRAND: the brand's catalogue, i.e. its category in search */
+  const mallBrandTo = product ? `/search?q=${encodeURIComponent(product.category ?? product.title)}` : '/search'
 
   const ratingValue = pdpFlavour?.rating ?? Math.min(4.9, Number(product?.rating?.value ?? 0))
   const ratingCount = pdpFlavour?.ratingCountRaw ?? product?.rating?.count ?? 0
@@ -576,10 +629,17 @@ export default function ProductDetails() {
   }, [selectedOptions])
 
   const { has, toggle } = useWishlist()
+  /* the language (अ/A) action: 0–4 orders-delivered shoppers only, never on a Gold or Mall
+     page (both skins, top bar and Duo rail). Android asks od on the gate too; only when od was
+     never picked (e.g. the Duo cover) does Android keep today's language image */
+  const [uiTheme] = useUiTheme()
+  const { od: odPick } = useVariants()
+  const ordersDelivered = uiTheme !== 'ios' && getStoredVariant('od') == null ? '0-4' : odPick
+  const showHeaderLanguage = ordersDelivered === '0-4' && !premiumKind
   /* iPhone Duo folded: the PDP has no top bar — its actions live in the right rail */
   useRailActions([
     { id: 'back', icon: 'back', label: 'Back', onClick: handleBack },
-    { id: 'translate', icon: 'translate', label: 'Language' },
+    ...(showHeaderLanguage ? [{ id: 'translate', icon: 'translate', label: 'Language' }] : []),
     { id: 'search', icon: 'search', label: 'Search' },
     { id: 'wishlist', icon: 'heart', label: has(product?.product_id) ? 'Remove from wishlist' : 'Add to wishlist', active: has(product?.product_id), onClick: () => product?.product_id && toggle(product.product_id) },
     { id: 'cart', icon: 'cart', label: 'Cart', badge: cartCount, onClick: goToCart },
@@ -631,10 +691,26 @@ export default function ProductDetails() {
     return [...sameCategory, ...rest].slice(0, needed)
   }, [product?.category, id, isWebPdp])
 
+  /* Mall page rails: the brand's images in Highlights, the violet Mall rail, "<Brand> Products" */
+  const mallBanners = useMemo(
+    () => (isMallPdp ? getBrandBannerImages(product, heroImages) : []),
+    [isMallPdp, product, heroImages],
+  )
+  const mallRailProducts = useMemo(() => (isMallPdp ? getMallRailProducts(product) : []), [isMallPdp, product])
+  const mallBrandProducts = useMemo(() => (isMallPdp ? getBrandProducts(product) : []), [isMallPdp, product])
+
+  /* iOS top bar: clear over the photo, glass once the photo has scrolled out from under it
+     (the web layout keeps the floating capsules: its photo sits in a column, not under the bar) */
+  const pdpHeaderRef = useRef(null)
+  const pdpBarGlass = usePdpBarGlass(pdpHeaderRef, {
+    enabled: Boolean(product) && !isWebPdp,
+    rootKey: `${uiLayout}:${committedPosture ?? ''}:${id}`,
+  })
   if (!product) {
     return (
       <div className="pdp">
-        <header className="pdp-header">
+        {/* no photo to sit over: the iOS bar is glass from the start */}
+        <header className="pdp-header pdp-header--glass">
           <button type="button" className="pdp-back" onClick={handleBack} aria-label="Back"><BackIcon /></button>
           <span>Product not found</span>
         </header>
@@ -645,10 +721,8 @@ export default function ProductDetails() {
 
   const soldBy = getSoldByInfo(product)
   /* Pickup regulars: today's price under their last order of this product */
-  const buyAgainLess =
-    lastOrderPrice != null && pdpFlavour ? Math.max(0, Math.round(lastOrderPrice - pdpFlavour.price)) : 0
+  /* today's price: the strip applies the pickup price itself, as the feed cards do */
   const similarCompare = retained ? { price: pdpFlavour?.price ?? displayPrice, rating: ratingValue } : null
-  const showStoreReturn = retained && isWearable(product)
   const productDetailRows = getProductDetailRows(product, productDetailGlobalIndex(product.product_id))
 
   const heroBlock = (
@@ -682,8 +756,9 @@ export default function ProductDetails() {
   const infoHeadBlock = (
     <div className="pdps-info">
         <PdpTitleRow
-          title={product.title}
-          isMall={pdpFlavour?.isMall}
+          title={isMallPdp ? <PdpMallTitle brand={mallBrand} title={product.title} /> : product.title}
+          /* no small Mall pill any more: a Mall card opens the Mall page, which has its own badge */
+          isMall={false}
           flavour={pdpFlavour}
           actions={
             <div className="pdp-wish-share">
@@ -694,11 +769,24 @@ export default function ProductDetails() {
         />
         {pdpFlavour && (
           <>
-            <PdpPriceTags flavour={pdpFlavour} productId={product.product_id} buyAgainLess={buyAgainLess} />
-            <PdpQualityRow flavour={pdpFlavour} />
+            <PdpPriceTags
+              flavour={shownFlavour}
+              productId={product.product_id}
+              pickupOffer={pickupPdp}
+            />
+            {/* Gold shows only on the Gold page: a Mall-rail card opened as a Mall page, or a
+                fmcg-mall card dealt without Gold, must not carry the Gold tag in its rating row */}
+            {isGoldPdp ? (
+              <PdpGoldQualityRow flavour={pdpFlavour} />
+            ) : (
+              <PdpQualityRow
+                flavour={pdpFlavour.qualityTag === 'gold' ? { ...pdpFlavour, qualityTag: null } : pdpFlavour}
+              />
+            )}
           </>
         )}
         {/* the "N Day Delivery" promise row is no longer shown under the price */}
+        {isGoldPdp && <PdpGoldCoins price={shownFlavour?.price ?? displayPrice} />}
     </div>
   )
   const variantBlocks = (
@@ -715,15 +803,10 @@ export default function ProductDetails() {
               return (
                 <div key={layer.axis_id} className={`pdp-vsku-block ${isShimmerSection ? 'pdp-vsku-block--shimmer' : ''}`}>
                   <div className="pdp-vsku-title">Select {layer.axis_label}</div>
-                  <div
-                    className={`pdp-vsku-options-wrap${
-                      usualSize && layer.axis_id === 'size' ? ' pdps-usual-wrap' : ''
-                    }`}
-                  >
+                  <div className="pdp-vsku-options-wrap">
                     <div className="pdp-vsku-options">
                       {layer.options?.map((opt) => {
                         const isSelected = opt.option_id === selectedId
-                        const isUsual = usualSize != null && layer.axis_id === 'size' && opt.label === usualSize
                         const isOos = oosSet.has(opt.option_id)
                         const price = getOptionPrice(product, selectedOptions, layer, opt)
                         /* SoT: a size unavailable in this selection but sold in other options reads "N Options"; one sold nowhere is crossed out */
@@ -740,14 +823,14 @@ export default function ProductDetails() {
                               type="button"
                               className={`pdp-vsku-pill ${isSelected ? 'selected' : ''} ${isOos ? 'oos' : ''} ${isOos && otherOptionsCount === 0 ? 'pdps-pill--crossed' : ''}`}
                               aria-pressed={isSelected}
-                              aria-label={isUsual && !opt.value_badge ? `${opt.label}, you usually buy` : undefined}
                               onClick={() => handleVskuOptionClick(layer, opt, isOos)}
                             >
                               {opt.value_badge && <span className="badge">{opt.value_badge}</span>}
-                              {isUsual && !opt.value_badge && <span className="pdps-usual-tag">You usually buy</span>}
                               {opt.label}
                             </button>
-                            {!isOos && <span className="pdp-vsku-pill-price">₹{price}</span>}
+                            {!isOos && (
+                              <span className="pdp-vsku-pill-price">₹{pickupPdp ? pickupPriceOf(price) : price}</span>
+                            )}
                             {isOos && otherOptionsCount > 0 && (
                               <span className="pdp-vsku-pill-price pdps-pill-options">
                                 {otherOptionsCount} Option{otherOptionsCount === 1 ? '' : 's'}
@@ -783,25 +866,28 @@ export default function ProductDetails() {
     </>
   )
   const ctaBlock = (
-        <div className="pdp-cta-wrap">
+        /* Gold page: the two buttons take the Gold theme (PdpPremium.css). --cta-icon lets the
+           glyphs be recoloured to the theme (used as masks there) */
+        <div className={`pdp-cta-wrap${isGoldPdp ? ' pdp-cta-wrap--gold' : ''}`}>
           <button
             type="button"
             className="pdp-add-to-cart"
             aria-label={inCart ? 'View Cart' : 'Add to Cart'}
             onClick={inCart ? goToCart : handleAddToCart}
           >
-            <span className="pdps-cta-icon pdps-cta-icon--cart" aria-hidden="true"><img src={pdpsCartIcon} alt="" /></span>
+            <span className="pdps-cta-icon pdps-cta-icon--cart" aria-hidden="true" style={{ '--cta-icon': `url("${pdpsCartIcon}")` }}><img src={pdpsCartIcon} alt="" /></span>
             {inCart ? 'View Cart' : 'Add to Cart'}
           </button>
           <button type="button" className="pdp-buy-now" onClick={handleBuyNow}>
-            <span className="pdps-cta-icon pdps-cta-icon--buy" aria-hidden="true"><img src={pdpsBuyNowIcon} alt="" /></span>
+            <span className="pdps-cta-icon pdps-cta-icon--buy" aria-hidden="true" style={{ '--cta-icon': `url("${pdpsBuyNowIcon}")` }}><img src={pdpsBuyNowIcon} alt="" /></span>
             Buy Now
           </button>
         </div>
   )
-  const valueMarkersBlock = (
+  /* a Mall page has its own promises row: Only Exchange · Cash on Delivery · Lowest Price */
+  const valueMarkersBlock = isMallPdp ? <PdpMallTrustRow /> : (
     <section
-      className={`pdps-value-markers${showStoreReturn ? ' pdps-value-markers--store' : ''}`}
+      className="pdps-value-markers"
       aria-label="Meesho promises"
     >
       <div className="pdps-value-marker">
@@ -824,16 +910,6 @@ export default function ProductDetails() {
         </span>
         <span className="pdps-value-marker__label">Lowest Price Guaranteed</span>
       </div>
-      {showStoreReturn && (
-        <p className="pdps-store-return">
-          <span className="pdps-store-return__icon" aria-hidden="true">
-            <img src={pdpsSoldByStoreIcon} alt="" />
-          </span>
-          <span>
-            <strong>Wrong size?</strong> Return it on your next store visit.
-          </span>
-        </p>
-      )}
     </section>
   )
   const detailBlocks = (
@@ -871,6 +947,9 @@ export default function ProductDetails() {
               COPY
             </button>
           </div>
+          {isMallPdp && (
+            <PdpMallBrandShowcase brand={mallBrand} images={mallBanners} visitTo={mallBrandTo} returnTo={location.pathname} />
+          )}
           <div className="pdp-specs-grid">
             {productDetailRows.map((s) => (
               <div key={s.key} className="pdp-specs-row">
@@ -885,6 +964,8 @@ export default function ProductDetails() {
           </button>
         </section>
       )}
+
+      {isMallPdp && <PdpMallExchangeStrip />}
 
       {alsoViewed.length > 0 && (
         <section className="pdps-yml" aria-label="You Might Also Like">
@@ -955,9 +1036,10 @@ export default function ProductDetails() {
 
       {deliveryPromise?.isFast && (
         <PdpFastDeliveryBand
-          deliveryEta={deliveryEta}
-          addressSnippet={addressSnippet}
+          deliveryEta={pickupReach ?? deliveryEta}
+          addressSnippet={pickupStore ? pickupStore.name : addressSnippet}
           onChangeAddress={openAddressPicker}
+          pickup={Boolean(pickupStore)}
         />
       )}
       {deliveryPromise?.isFast && valueMarkersBlock}
@@ -1117,9 +1199,10 @@ export default function ProductDetails() {
 
       {deliveryPromise && !deliveryPromise.isFast && (
         <PdpDeliveryAddressRow
-          deliveryEta={deliveryEta}
-          addressSnippet={addressSnippet}
+          deliveryEta={pickupReach ?? deliveryEta}
+          addressSnippet={pickupStore ? pickupStore.name : addressSnippet}
           onChangeAddress={openAddressPicker}
+          pickup={Boolean(pickupStore)}
         />
       )}
       {!deliveryPromise?.isFast && valueMarkersBlock}
@@ -1140,12 +1223,24 @@ export default function ProductDetails() {
   )
 
   return (
-    <div className={`pdp${isWebPdp ? ' pdp--web' : ''}`}>
-      <header className="pdp-header">
+    <div className={`pdp${isWebPdp ? ' pdp--web' : ''}${isGoldPdp ? ' pdp--gold' : ''}`}>
+      <header
+        ref={pdpHeaderRef}
+        className={`pdp-header${pdpBarGlass ? ' pdp-header--glass' : ''}${isGoldPdp ? ' pdp-header--gold' : ''}`}
+      >
         <button type="button" className="pdp-back" onClick={handleBack} aria-label="Back"><span className="pdps-appbar-legacy"><BackIcon /></span><img className="pdps-appbar-img" src={sotBackIcon} alt="" /></button>
+        {/* Gold page: "✦ Gold | Premium Quality" beside Back (GOLD-v3 app bar) */}
+        {isGoldPdp && (
+          <span className="pdp-header-brand">
+            <PdpGoldAppBarLogo />
+          </span>
+        )}
         <div className="pdp-actions">
-          <button type="button" className="pdps-appbar-lang" aria-label="Language"><img className="pdps-appbar-img pdps-appbar-img--language" src={sotLanguageIcon} alt="" /></button>
-          <button type="button" aria-label="Search"><span className="pdps-appbar-legacy"><SearchIcon /></span><img className="pdps-appbar-img" src={sotSearchIcon} alt="" /></button>
+          {/* Android: the SoT app-bar image; iOS: Meesho's coloured अ/A in a glass capsule */}
+          {showHeaderLanguage && (
+            <button type="button" className="pdps-appbar-lang" aria-label="Language"><span className="pdps-appbar-legacy"><img className="pdp-header-lang-glyph" src={glassLanguageIcon} alt="" /></span><img className="pdps-appbar-img pdps-appbar-img--language" src={sotLanguageIcon} alt="" /></button>
+          )}
+          <button type="button" aria-label="Search" onClick={() => searchSheetRef.current?.open('')}><span className="pdps-appbar-legacy"><SearchIcon /></span><img className="pdps-appbar-img" src={sotSearchIcon} alt="" /></button>
           <button type="button" className={has(product?.product_id) ? 'pdp-header-wishlist selected' : 'pdp-header-wishlist'} aria-label={has(product?.product_id) ? 'Remove from wishlist' : 'Add to wishlist'} onClick={() => product?.product_id && toggle(product.product_id)}>{has(product?.product_id) ? <HeartFilledIcon /> : <><span className="pdps-appbar-legacy"><HeartIcon /></span><img className="pdps-appbar-img pdps-appbar-img--wishlist" src={sotWishlistIcon} alt="" /></>}</button>
           <button type="button" className="cart-badge-host" aria-label={cartAriaLabel(cartCount)} onClick={goToCart}>
             <span className="pdps-appbar-legacy"><CartIcon /></span><img className="pdps-appbar-img pdps-appbar-img--cart" src={sotCartIcon} alt="" />
@@ -1153,6 +1248,7 @@ export default function ProductDetails() {
           </button>
         </div>
       </header>
+      <SearchSheet ref={searchSheetRef} onSubmit={goToSearch} />
 
       {isWebPdp ? (
         <div className="pdp-web">
@@ -1173,7 +1269,14 @@ export default function ProductDetails() {
         </div>
       ) : (
         <>
-          {heroBlock}
+          {/* Mall: lavender band + brand strip; Gold: brown-to-cream band — the photo becomes a card on it */}
+          {isMallPdp ? (
+            <PdpMallStage>{heroBlock}</PdpMallStage>
+          ) : isGoldPdp ? (
+            <PdpGoldStage>{heroBlock}</PdpGoldStage>
+          ) : (
+            heroBlock
+          )}
           <PdpSimilarStrip product={product} products={alsoViewed} returnTo={location.pathname} onNext={scrollToAlsoViewed} compare={similarCompare} />
           <section className="pdp-info">
             {infoHeadBlock}
@@ -1181,6 +1284,20 @@ export default function ProductDetails() {
             {ctaBlock}
           </section>
           {detailBlocks}
+        </>
+      )}
+
+      {/* Mall page: the violet Mall rail and the brand's other products, above People Also Viewed */}
+      {isMallPdp && (
+        <>
+          <PdpMallWidget products={mallRailProducts} returnTo={location.pathname} pickupPrice={feedPickupPrice} />
+          <PdpMallBrandProducts
+            brand={mallBrand}
+            products={mallBrandProducts}
+            visitTo={mallBrandTo}
+            returnTo={location.pathname}
+            pickupPrice={feedPickupPrice}
+          />
         </>
       )}
 
@@ -1194,9 +1311,9 @@ export default function ProductDetails() {
           onSelectOption={(axisId, optionId) => setOption(axisId, optionId, layers)}
           oosOptionIds={buyNowOosIds}
           onClose={() => setShowBuyNowSheet(false)}
+          theme={isGoldPdp ? 'gold' : undefined}
           onConfirm={sheetCta === 'cart' ? addToCart : goToReview}
           ctaLabel={sheetCta === 'cart' ? 'Add to Cart' : 'Buy Now'}
-          usualSize={usualSize}
         />
       )}
 
@@ -1207,7 +1324,6 @@ export default function ProductDetails() {
           selectedOptions={selectedOptions}
           onSelectOption={(axisId, optionId) => setOption(axisId, optionId, layers)}
           oosOptionIds={buyNowOosIds}
-          usualSize={usualSize}
           image={heroImg}
           onClose={() => setShowQuickBuy(false)}
         />

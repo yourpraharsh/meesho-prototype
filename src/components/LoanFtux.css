@@ -1,0 +1,199 @@
+/* =====================================================================
+   Loan new design (loanNav=on) · the FTUX strip for the Loans tab (LoanFtux.jsx).
+   The card is the designers' Lottie ("Final Dev Handover"): card, red NEW tag, copy and the
+   hand with the cash bundle, cropped out of its 720 × 180 frame. It stands right on the bottom
+   bar and is joined to the Loans tab: the tab's highlight (BottomNav.css / glassNav.css) runs
+   up into the card's bottom edge in the card's own blue there, with concave fillets where the
+   two meet. Dark × on its top-right corner. The wrapper spans the same width as the bar (both
+   centred), so JS only has to measure where the Loans tab sits (--loan-ftux-tail, its centre
+   from the card's right edge; --loan-ftux-tab-w, its width).
+   ===================================================================== */
+
+:root {
+  /* the joint colour: the Lottie card's bottom edge above the Loans tab, and the tab's highlight */
+  --loan-join: #baeafd;
+  --loan-ftux-r: 12px; /* the fillets' radius */
+}
+
+.loan-ftux {
+  position: fixed;
+  left: 50%;
+  bottom: calc(56px + var(--safe-bottom, 0px)); /* on the bar's top edge */
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 430px;
+  box-sizing: border-box;
+  padding: 0 12px;
+  z-index: 31; /* over the bar's top edge, under sheets and toasts */
+  display: flex;
+  justify-content: flex-end;
+  pointer-events: none;
+}
+
+.loan-ftux-card {
+  position: relative;
+  isolation: isolate; /* the tail tucks behind the card body, not behind the page */
+  width: min(300px, calc(100% - 40px));
+  pointer-events: auto;
+  font-family: var(--font-mier);
+  transform-origin: calc(100% - var(--loan-ftux-tail, 60px)) 100%;
+  /* the Lottie brings the card in itself */
+}
+
+.loan-ftux--leaving .loan-ftux-card {
+  animation: loan-ftux-out 200ms ease both;
+  pointer-events: none;
+}
+
+@keyframes loan-ftux-out {
+  to {
+    opacity: 0;
+    transform: translateY(8px) scale(0.95);
+  }
+}
+
+/* the strip is one button (the PL journey); it shows the Lottie's card + NEW tag crop
+   (510 × 156 of the 720 × 180 frame, LoanFtux.jsx CROP), the SVG scaled and shifted so only that
+   box shows */
+.loan-ftux-body {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--lf-crop-ratio, 510 / 156);
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  overflow: hidden;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.loan-ftux-lottie {
+  position: absolute;
+  left: var(--lf-svg-x, -36.27%);
+  top: var(--lf-svg-y, -15.38%);
+  width: var(--lf-svg-w, 141.18%);
+  height: var(--lf-svg-h, 115.38%);
+  /* lifted upward only, along the card's own outline */
+  filter: drop-shadow(0 -3px 6px rgba(16, 62, 92, 0.14));
+  pointer-events: none;
+}
+
+.loan-ftux-lottie svg {
+  display: block;
+}
+
+.loan-ftux-close {
+  position: absolute;
+  top: calc(var(--lf-card-top, 9.6%) - 10px); /* on the card's top-right corner */
+  right: 8px;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid var(--white);
+  border-radius: 50%;
+  background: var(--grey-base);
+  color: var(--white);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 40px touch target around the 24px circle */
+.loan-ftux-close::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+}
+
+.loan-ftux-close svg {
+  display: block;
+}
+
+/* the joint: under the card's bottom edge, either side of the Loans tab's highlight, a
+   quarter-square of the joint cyan with a circle cut from its outer-bottom corner, so the bar's
+   edge curves up into the card (the design's merged tab) */
+.loan-ftux-fillet {
+  display: none;
+  position: absolute;
+  top: 100%;
+  width: var(--loan-ftux-r);
+  height: var(--loan-ftux-r);
+  pointer-events: none;
+}
+
+.loan-ftux-card--joined .loan-ftux-fillet {
+  display: block;
+}
+
+.loan-ftux-fillet--l {
+  right: calc(var(--loan-ftux-tail) + var(--loan-ftux-tab-w) / 2);
+  background: radial-gradient(
+    circle at 0 100%,
+    transparent calc(var(--loan-ftux-r) - 0.5px),
+    var(--loan-join) var(--loan-ftux-r)
+  );
+}
+
+.loan-ftux-fillet--r {
+  right: calc(var(--loan-ftux-tail) - var(--loan-ftux-tab-w) / 2 - var(--loan-ftux-r));
+  background: radial-gradient(
+    circle at 100% 100%,
+    transparent calc(var(--loan-ftux-r) - 0.5px),
+    var(--loan-join) var(--loan-ftux-r)
+  );
+}
+
+/* ---------- iOS Liquid Glass: standing on the floating glass bar ----------
+   Its right edge stops where the capsule's round end begins (half the bar's height in), so the
+   square bottom stands on the bar's straight top edge */
+body.ui-ios .loan-ftux {
+  bottom: calc(var(--glass-tab-bottom) + var(--glass-tab-h));
+  width: calc(100% - 2 * var(--glass-inset-x));
+  max-width: calc(430px - 2 * var(--glass-inset-x));
+  padding: 0 calc(var(--glass-tab-h) / 2) 0 0;
+}
+
+/* iPhone Duo's inner display lets the glass bar run up to 560px (duoDevice.css): the card's row
+   follows, so the card stays flush with the bar's right edge instead of the 430px frame's */
+body.duo-device .app .loan-ftux {
+  max-width: 560px;
+}
+
+/* ---------- one floating card at a time ----------
+   A post-order bar (rate · refund · out for delivery …) takes the same spot above the bar and
+   matters more, so the loan card waits until it is gone. */
+body:has(.home-nudge, .ofd-bar) .loan-ftux {
+  display: none;
+}
+
+/* the Duo rail replaces the bottom bar, so there is no tab to point at */
+body.layout-duo .loan-ftux {
+  display: none !important;
+}
+
+/* the research skin control is right-aligned above the bar too: lift it clear of the card
+   (and of the × poking above the card's top edge) */
+body:has(.loan-ftux:not(.loan-ftux--leaving)):not(:has(.home-nudge, .ofd-bar)) .ui-skin {
+  bottom: calc(56px + 92px + 12px + var(--safe-bottom, 0px));
+}
+
+body.ui-ios:has(.loan-ftux:not(.loan-ftux--leaving)):not(:has(.home-nudge, .ofd-bar)) .ui-skin {
+  bottom: calc(var(--glass-tab-bottom) + var(--glass-tab-h) + 92px + 12px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loan-ftux--leaving .loan-ftux-card {
+    animation: loan-ftux-fade-out 160ms ease both;
+  }
+}
+
+@keyframes loan-ftux-fade-out {
+  to {
+    opacity: 0;
+  }
+}

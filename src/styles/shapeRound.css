@@ -1,8 +1,12 @@
 /* =====================================================================
-   Rounded variant — iOS skin and iPhone Duo only (body.ui-ios.shape-round; switch with
-   ?shape=round|default or the "Rounded" button in the skin control). Swiggy / Zomato style:
-   every button, chip and pill is a capsule; cards, panels, sheets and image tiles get
-   squircle corners (CSS corner-shape, with plain rounded corners where it isn't supported).
+   Rounded variant — iOS skin and iPhone Duo only; two options in the skin control's
+   "Rounded" (?shape=round|buttons|default):
+   - All (body.shape-round): Swiggy / Zomato style. Every button, chip and pill is a capsule;
+     cards, panels, sheets and image tiles get squircle corners (CSS corner-shape, with plain
+     rounded corners where it isn't supported).
+   - Buttons (body.shape-buttons): the capsule buttons, chips and pills, and the selectable
+     cards (delivery type, payment method, return type) a little rounded to match; other cards
+     stay as today. Those rules are written body.ui-ios:is(.shape-round, .shape-buttons).
    Android never gets these rules. One file per area of the app (./shape-round/), all scoped
    under body.ui-ios.shape-round and using the tokens below.
    ===================================================================== */
@@ -20,6 +24,16 @@ body.ui-ios.shape-round {
   --sq-page-bg: #f3f3f7;  /* the page behind inset cards */
   --sq-gap: 8px;          /* between inset cards / grid cards */
   --sq-inset: 12px;       /* side margin of inset cards */
+}
+
+/* 'Rounded: buttons': the pill token, plus plain rounded corners for the selectable cards
+   (delivery type, payment method, return type) so they speak the buttons' language; every other
+   card, panel and photo keeps its corners */
+body.ui-ios.shape-buttons {
+  --sq-pill: 999px;
+  --sq-shape: round;
+  --sq-card: 16px;
+  --sq-tile: 12px;
 }
 
 /* a squircle reads smaller than a circular corner of the same radius, so it takes a larger one */

@@ -50,8 +50,7 @@ const OfferIcon = () => (
 /**
  * Figma 1766:14540 — size + return type bottom sheet on Buy Now.
  * Add to Cart opens the same sheet with `ctaLabel="Add to Cart"`; `onConfirm` gets the
- * checkout state (buildCheckoutState) either way. `usualSize` (Pickup regulars) tags that
- * size's pill "You usually buy" without selecting it.
+ * checkout state (buildCheckoutState) either way.
  */
 export default function BuyNowSheet({
   product,
@@ -62,7 +61,8 @@ export default function BuyNowSheet({
   onClose,
   onConfirm,
   ctaLabel = 'Buy Now',
-  usualSize = null,
+  /* 'gold': a Gold product page's sheet takes its brown / gold theme (PdpPremium.css) */
+  theme,
 }) {
   const [returnTypeId, setReturnTypeId] = useState('all_easy')
 
@@ -110,7 +110,7 @@ export default function BuyNowSheet({
   return (
     <div className="buy-now-sheet-backdrop" onClick={onClose} aria-hidden="true">
       <div
-        className="buy-now-sheet"
+        className={`buy-now-sheet${theme ? ` buy-now-sheet--${theme}` : ''}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby="buy-now-sheet-title"
@@ -129,9 +129,7 @@ export default function BuyNowSheet({
 
         {functionalLayer && (
           <>
-            <div
-              className={`pdp-vsku-options-wrap buy-now-sheet-size-options${usualSize ? ' pdps-usual-wrap' : ''}`}
-            >
+            <div className="pdp-vsku-options-wrap buy-now-sheet-size-options">
               <div className="pdp-vsku-options">
                 {functionalLayer.options?.map((opt) => {
                   const isSelected = opt.option_id === sizeOptionId
@@ -142,12 +140,8 @@ export default function BuyNowSheet({
                         type="button"
                         disabled={isOos}
                         className={`pdp-vsku-pill${isSelected ? ' selected' : ''}${isOos ? ' oos' : ''}`}
-                        aria-label={usualSize != null && opt.label === usualSize ? `${opt.label}, you usually buy` : undefined}
                         onClick={() => onSelectOption(functionalLayer.axis_id, opt.option_id)}
                       >
-                        {usualSize != null && opt.label === usualSize && (
-                          <span className="pdps-usual-tag">You usually buy</span>
-                        )}
                         {opt.label}
                       </button>
                       {sizePrices && !isOos && (
@@ -204,14 +198,17 @@ export default function BuyNowSheet({
           </div>
         </section>
 
-        <button
-          type="button"
-          className="buy-now-sheet-cta"
-          disabled={!canConfirm}
-          onClick={handleConfirm}
-        >
-          {ctaLabel}
-        </button>
+        {/* a glass bar on the iOS skin; a plain wrapper (display: contents) on Android */}
+        <div className="buy-now-sheet-footer">
+          <button
+            type="button"
+            className="buy-now-sheet-cta"
+            disabled={!canConfirm}
+            onClick={handleConfirm}
+          >
+            {ctaLabel}
+          </button>
+        </div>
       </div>
     </div>
   )

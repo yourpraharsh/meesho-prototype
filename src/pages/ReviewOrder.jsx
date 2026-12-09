@@ -17,8 +17,8 @@ import { REVIEW_VARIANT } from '../constants/reviewVariants'
 import ReviewShell, { ReviewConfirmButton } from '../components/review/ReviewShell'
 import DeliveryTypeReview from '../components/review/DeliveryTypeReview'
 import SkinText from '../components/SkinText'
-import { DELIVERY_TYPE } from '../utils/deliveryTypes'
-import { getPickupVariantById, getPickupVariantForProduct } from '../utils/pickupVariants'
+import { DELIVERY_TYPE, isPickupOff } from '../utils/deliveryTypes'
+import { RETAINED_EYEBROW_VARIANT, getPickupVariantById, getPickupVariantForProduct } from '../utils/pickupVariants'
 import { isCodTestUser } from '../utils/testPincode'
 import { getRetainedProfile, isRetainedUser } from '../utils/retained'
 import { getPickupSelectionVariant, pickupFirst } from '../utils/pickupSelection'
@@ -334,10 +334,12 @@ export default function ReviewOrder() {
      one education variant; ?pv=1..8 overrides for demos. COD-cohort testers
      see the plain card instead — their education is the UPI-only strip — and
      so do retained shoppers unless ?pv= forces an arm. */
-  const pickupVariant = isCodTestUser()
+  /* ?pickup=off: no pickup store here — home delivery only, no pickup lab */
+  const pickupOff = isPickupOff()
+  const pickupVariant = isCodTestUser() || pickupOff
     ? null
     : getPickupVariantById(searchParams.get('pv')) ??
-      (retained ? null : getPickupVariantForProduct(product.product_id ?? product.id))
+      (retained ? RETAINED_EYEBROW_VARIANT : getPickupVariantForProduct(product.product_id ?? product.id))
 
   return (
     <div className="review-page">
@@ -348,13 +350,15 @@ export default function ReviewOrder() {
         returnTypeLabel={returnTypeLabel}
         deliveryEta={deliveryEta}
         address={address}
-        deliveryTypeId={deliveryTypeId}
+        deliveryTypeId={pickupOff ? DELIVERY_TYPE.HOME : deliveryTypeId}
         onSelectDeliveryType={setDeliveryTypeId}
         onBack={handleBack}
         onChangeAddress={() => setShowPicker(true)}
         /* the chosen store rides to payment, so the placed order and ODP name it */
-        onContinue={({ storeId = null } = {}) => goToPaymentStep({ deliveryTypeId, storeId })}
+        onContinue={({ storeId = null } = {}) =>
+          goToPaymentStep(pickupOff ? { deliveryTypeId: DELIVERY_TYPE.HOME, storeId: null } : { deliveryTypeId, storeId })}
         pickupVariant={pickupVariant}
+        pickupOff={pickupOff}
         initialStoreId={initialStoreId}
         lastChoice={lastChoice}
         selection={selection}

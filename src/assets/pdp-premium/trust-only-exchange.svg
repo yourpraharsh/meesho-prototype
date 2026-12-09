@@ -1,0 +1,30 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="Frame 1116600273" clip-path="url(#clip0_0_33)">
+<circle id="Ellipse 111" cx="12" cy="12" r="12" fill="white"/>
+<g id="Group 22084">
+<g id="Vector">
+<use xlink:href="#stroke0_0_33" fill="white"/>
+<mask id="stroke1_0_33" fill="white">
+<use xlink:href="#stroke0_0_33"/>
+</mask>
+<path d="M2.43359 4.17969H21.9119V20.0467C21.907 20.5818 21.7171 21.0934 21.3832 21.4708C21.0492 21.8483 20.598 22.0613 20.1269 22.0641H4.22777C3.75509 22.0641 3.3015 21.8522 2.96556 21.4745C2.62961 21.0967 2.43844 20.5837 2.43359 20.0467V4.17969Z" stroke-width="2" stroke="#353543" mask="url(#stroke1_0_33)"/>
+</g>
+<rect id="Rectangle 2191" x="7.33407" y="12.4376" width="20.2196" height="12.703" rx="6.35148" fill="white" stroke-width="0.894711" stroke="#353543"/>
+<rect id="Rectangle 892" x="0.5" y="2.29492" width="23.3478" height="3.76916" rx="0.5" fill="#ADC6FF" stroke="#353543"/>
+<g id="Group 22086">
+<path id="Vector 920" d="M19.1105 16.0596H21.7123C23.1807 16.0596 24.3711 17.2499 24.3711 18.7183C24.3711 20.1867 23.1807 21.3771 21.7123 21.3771H19.1105" stroke-width="0.894711" stroke-linecap="round" stroke="#9F2089"/>
+<path id="Vector 923" d="M20.0754 17.7558L18.5039 16.1509L20.0754 14.364" stroke-width="0.728903" stroke-linecap="round" stroke-linejoin="round" stroke="#9F2089"/>
+</g>
+<g id="Group 22087">
+<path id="Vector 920_2" d="M16.491 21.2646L13.8892 21.2646C12.4208 21.2646 11.2305 20.0743 11.2305 18.6059C11.2305 17.1375 12.4208 15.9471 13.8892 15.9471L16.491 15.9471" stroke-width="0.894711" stroke-linecap="round" stroke="#9F2089"/>
+<path id="Vector 923_2" d="M15.5262 19.5684L17.0977 21.1733L15.5262 22.9602" stroke-width="0.728903" stroke-linecap="round" stroke-linejoin="round" stroke="#9F2089"/>
+</g>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_0_33">
+<rect width="28" height="28" fill="white"/>
+</clipPath>
+<path id="stroke0_0_33" d="M2.43359 4.17969H21.9119V20.0467C21.907 20.5818 21.7171 21.0934 21.3832 21.4708C21.0492 21.8483 20.598 22.0613 20.1269 22.0641H4.22777C3.75509 22.0641 3.3015 21.8522 2.96556 21.4745C2.62961 21.0967 2.43844 20.5837 2.43359 20.0467V4.17969Z"/>
+</defs>
+</svg>

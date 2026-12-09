@@ -1,0 +1,198 @@
+/* Feed version 'address' (StoreAddressIntro.jsx): their shop's address as a card over a dim
+   scrim, which then morphs into Home's "Delivering to" strip before the store-discount drop. */
+.sai {
+  position: fixed;
+  inset: 0;
+  z-index: 41;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.sai-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.sai-scrim {
+  position: absolute;
+  inset: 0;
+  /* the same dim as the delivery-type sheet's backdrop */
+  background: rgba(23, 23, 33, 0.55);
+  animation: sai-scrim-in 300ms ease-out both;
+}
+
+/* the scrim lifts as the card leaves, so the strip it lands on is in plain view */
+.sai--fly .sai-scrim,
+.sai--land .sai-scrim {
+  animation: sai-scrim-out 520ms cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+
+.sai-card {
+  position: relative;
+  box-sizing: border-box;
+  width: min(312px, calc(100vw - 48px));
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--white);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.24);
+  font-family: var(--font-mier);
+  animation: sai-card-in 460ms cubic-bezier(0.2, 0.9, 0.25, 1.2) both;
+}
+
+/* on its way it takes the strip's look: the announce green, no shadow */
+.sai--fly .sai-card {
+  animation: sai-card-tint 720ms cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+
+.sai--land .sai-card {
+  background: var(--green-t2);
+  box-shadow: none;
+  animation: sai-card-out 260ms ease-out both;
+}
+
+.sai-card-full {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 20px 20px 18px;
+  text-align: center;
+}
+
+.sai--fly .sai-card-full,
+.sai--land .sai-card-full {
+  position: absolute;
+  top: 0;
+  left: 0;
+  animation: sai-fade-out 220ms ease-in both;
+}
+
+.sai-card-photo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  margin-bottom: 8px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--green-t2);
+}
+
+.sai-card-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sai-card-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: var(--caption1);
+  color: var(--grey-t1);
+}
+
+.sai-card-eyebrow-glyph,
+.sai-card-mini-glyph {
+  display: block;
+  flex: none;
+  width: 16px;
+  height: 14px;
+  background: var(--green-base);
+  -webkit-mask: var(--store-icon) center / contain no-repeat;
+  mask: var(--store-icon) center / contain no-repeat;
+}
+
+.sai-card-name {
+  font: var(--headline6);
+  color: var(--grey-base);
+  text-wrap: balance;
+}
+
+.sai-card-meta {
+  font: var(--caption1);
+  color: var(--grey-t1);
+}
+
+/* the strip's own line (Android strip: 13/16, 16px sides): it takes over from the big content
+   early, so the box carries the shop's name all the way into the strip */
+.sai-card-mini {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 16px;
+  opacity: 0;
+  font: 400 13px/16px var(--font-mier);
+  color: var(--grey-base);
+  white-space: nowrap;
+}
+
+.sai-card-mini-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sai-card-mini strong {
+  font-weight: 600;
+  color: var(--green-base);
+}
+
+.sai--fly .sai-card-mini {
+  animation: sai-fade-in 260ms ease-out 140ms both;
+}
+
+.sai--land .sai-card-mini {
+  opacity: 1;
+}
+
+@keyframes sai-scrim-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes sai-scrim-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes sai-card-in {
+  0% { opacity: 0; transform: translateY(16px) scale(0.86); }
+  70% { opacity: 1; transform: translateY(0) scale(1.03); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes sai-card-tint {
+  0% { background-color: var(--white); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.24); }
+  100% { background-color: var(--green-t2); box-shadow: 0 0 0 rgba(0, 0, 0, 0); }
+}
+
+@keyframes sai-card-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes sai-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes sai-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sai { display: none; }
+}

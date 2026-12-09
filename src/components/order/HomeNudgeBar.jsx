@@ -10,9 +10,9 @@ import starOkOk from '../../assets/home-bar/star-ok-ok.svg'
 import starGood from '../../assets/home-bar/star-good.svg'
 import starVeryGood from '../../assets/home-bar/star-very-good.svg'
 import { useWishlist } from '../../context/WishlistContext'
-import { getHoldArm, isRetainedUser } from '../../utils/retained'
+import { isRetainedUser } from '../../utils/retained'
 import { lovedItPicks, refundShelf, savedPriceDrops } from '../../utils/homeBar'
-import { canShopForTrip, refundTarget } from './odp/orderHelpers'
+import { refundTarget } from './odp/orderHelpers'
 import { getScrollY } from '../../utils/scrollRoot'
 import './HomeNudgeBar.css'
 
@@ -288,9 +288,6 @@ export default function HomeNudgeBar({ kind, order, storeName, amount, onView, o
     )
   }
 
-  /* a Pickup regular's parcel held for their new order (hold arm A) */
-  const held = retained && Boolean(order?.holdExtended)
-  const shopTrip = () => go(`/orders/${order.id}`, { focus: 'trip' })
 
   /* a Pickup regular's refund goes back to the app they paid with (as on the order page) */
   const refundTo = retained ? refundTarget(order) : 'Google Pay'
@@ -321,7 +318,7 @@ export default function HomeNudgeBar({ kind, order, storeName, amount, onView, o
           Reached <span className="home-nudge-green">{storeName}</span>
         </span>
       ),
-      sub: held ? "We'll hold it till your new order arrives" : 'Go to store and pickup now',
+      sub: 'Go to store and pickup now',
     },
     lastday: {
       label: `Last day to pickup order. Order is at ${storeName}`,
@@ -333,22 +330,8 @@ export default function HomeNudgeBar({ kind, order, storeName, amount, onView, o
 
   /* a Pickup regular's next step, on a second row */
   let ask = null
-  /* the trip card's "Shop" only while something new can reach before the parcel leaves */
-  if (retained && !held && kind === 'reached' && canShopForTrip(order, getHoldArm())) {
-    ask = {
-      text: 'Need anything else? Order now and collect both together',
-      cta: 'Shop',
-      ctaLabel: 'Shop and collect both together',
-      onClick: shopTrip,
-    }
-  } else if (retained && !held && kind === 'lastday' && getHoldArm() === 'a') {
-    ask = {
-      text: "Ordering something else? We'll hold it till your new order arrives",
-      cta: 'Shop',
-      ctaLabel: 'Shop for something else',
-      onClick: shopTrip,
-    }
-  } else if (retained && kind === 'refund') {
+  /* (the Reached / Last-day bars stay about this one order: no "collect both" ask) */
+  if (retained && kind === 'refund') {
     const shelf = refundShelf(order, amount)
     if (shelf) {
       ask = {

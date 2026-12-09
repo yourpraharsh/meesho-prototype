@@ -18,6 +18,8 @@ const REGISTRY = {
   steady: { cardTreatment: DIL.treatmentSteady },
   /* cart review Variant 2 (?card=closed): card closed until pickup is chosen */
   'steady-closed': { cardTreatment: DIL.treatmentSteadyClosed },
+  /* Pickup regulars: the "₹X OFF" eyebrow at rest, nothing else */
+  'eyebrow-rest': { cardTreatment: DIL.treatmentEyebrowRest },
   /* 4–14 (offer sheet, swing tag, banners, scratch card, countdown, confetti…) removed */
 }
 

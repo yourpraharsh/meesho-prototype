@@ -6,9 +6,11 @@ import { useCart } from '../context/CartContext'
 import CartBadge, { cartAriaLabel } from '../components/cart/CartBadge'
 import ProductCardGrid from '../components/ProductCardGrid'
 import SearchSheet from '../components/search/SearchSheet'
+import VisualFilters from '../components/search/VisualFilters'
+import { buildVisualFilters, fitsVisualFilters } from '../components/search/visualFilterTiles'
 import { HeartIcon } from '../components/ProductCard'
 import { useRailActions } from '../context/RailContext'
-import { useCommittedPosture, useCommittedSplit, useUiLayout } from '../utils/uiTheme'
+import { useCommittedPosture, useCommittedSplit, useUiLayout, useUiTheme } from '../utils/uiTheme'
 import { buildMixedFeed } from '../utils/cohortFeed'
 import { getScrollY, scrollRootTo } from '../utils/scrollRoot'
 import { rememberFeedPosition } from '../utils/pickupVariants'
@@ -37,15 +39,10 @@ const BackIcon = () => (
     <path className="glass-arrow" d="M10 17L5 12L9.99996 7M5 12H19" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" opacity="0.9" />
   </svg>
 )
-const SortIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="14" height="14"><path d="m7 15 5 5 5-5M7 9l5-5 5 5"/></svg>
-)
-const ChevronDownIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="14" height="14"><path d="m6 9 6 6 6-6"/></svg>
-)
-const FilterIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="14" height="14"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
-)
+/* the picked visual filter tiles ride in the URL, so a product's Back (to returnTo) comes
+   back to the same filtered list at the same depth */
+const HVF_SIZE_PARAM = 'fsize'
+const HVF_CATEGORY_PARAM = 'fcat'
 
 const ratingOf = (p) => Number(p.rating?.value ?? 0)
 const priceOf = (p) => Number(p.price_summary?.price ?? 0)
@@ -101,9 +98,11 @@ function shelfProducts(allProducts, params, { pool = null, exclude = null, shown
 
 /**
  * Search results (/search?q=): the Home feed's layout without the tab bar. One row up top —
- * back · the keyword in the search bar · wishlist · cart — the sort / filter row under it,
- * then the products: the catalogue's real matches first (each once), then everything else
- * so the page always fills. Tapping the bar reopens the search sheet on the keyword.
+ * back · the keyword in the search bar · wishlist · cart — then, as page content, the visual
+ * filter row (round photo tiles: the results' sizes, then their sub-categories; no sort /
+ * filter pills), then the products: the catalogue's real matches first (each once), then
+ * everything else so the page always fills. A picked tile (&fsize= / &fcat=) filters both.
+ * Tapping the bar reopens the search sheet on the keyword.
  *
  * Category landing page (/category/:id, DCLP — from Home's shop-by-category row): the same
  * products for that category, but it isn't a search, so the top row is back · the category
@@ -119,7 +118,8 @@ function shelfProducts(allProducts, params, { pool = null, exclude = null, shown
 export default function SearchResults({ shelf = false }) {
   const location = useLocation()
   const navigate = useNavigate()
-  const [params] = useSearchParams()
+  const [params, setParams] = useSearchParams()
+  const [uiTheme] = useUiTheme()
   const { categoryId } = useParams()
   const category = categoryId
     ? findHomeCategory(categoryId) ?? { label: categoryId, searchTerm: categoryId }
@@ -140,7 +140,40 @@ export default function SearchResults({ shelf = false }) {
     if (!firstPicks) return list
     return [...list].sort((a, b) => ratingOf(b) - ratingOf(a) || priceOf(a) - priceOf(b))
   }, [searched, firstPicks])
-  const others = searched?.others ?? []
+  const others = useMemo(() => searched?.others ?? [], [searched])
+
+  /* a search's visual filter row: tiles from the full results (so picking one never shrinks
+     the row), the picked ones read back from the URL; both grids keep only what fits */
+  const isSearch = !category && !shelf
+  const filterTiles = useMemo(
+    () => (isSearch ? buildVisualFilters(matches, others) : []),
+    [isSearch, matches, others],
+  )
+  const sizeKey = params.get(HVF_SIZE_PARAM)
+  const categoryKey = params.get(HVF_CATEGORY_PARAM)
+  const sizePick = filterTiles.find((t) => t.kind === 'size' && t.key === sizeKey) ?? null
+  const categoryPick = filterTiles.find((t) => t.kind === 'category' && t.key === categoryKey) ?? null
+  const shownMatches = useMemo(
+    () =>
+      sizePick || categoryPick
+        ? matches.filter((p) => fitsVisualFilters(p, { size: sizePick, category: categoryPick }))
+        : matches,
+    [matches, sizePick, categoryPick],
+  )
+  const shownOthers = useMemo(
+    () =>
+      sizePick || categoryPick
+        ? others.filter((p) => fitsVisualFilters(p, { size: sizePick, category: categoryPick }))
+        : others,
+    [others, sizePick, categoryPick],
+  )
+  const toggleFilter = (tile) => {
+    const name = tile.kind === 'size' ? HVF_SIZE_PARAM : HVF_CATEGORY_PARAM
+    const next = new URLSearchParams(params)
+    if (next.get(name) === tile.key) next.delete(name)
+    else next.set(name, tile.key)
+    setParams(next, { replace: true })
+  }
 
   /* the shelf: one grid, or (a pickup regular's budget shelf) one section per category they
      order from, then the rest */
@@ -268,9 +301,12 @@ export default function SearchResults({ shelf = false }) {
     <div className={`srp${category || shelf ? ' srp--clp' : ''}${shelf ? ' srp--shelf' : ''}`}>
       <div className="srp-top">
         <header className="srp-header">
-          <button type="button" className="srp-back" aria-label="Back" onClick={goBack}>
-            <BackIcon />
-          </button>
+          {/* iOS search results: Back rides inside the search pill instead (below) */}
+          {!(uiTheme === 'ios' && isSearch) && (
+            <button type="button" className="srp-back" aria-label="Back" onClick={goBack}>
+              <BackIcon />
+            </button>
+          )}
           {shelf ? (
             <div className="srp-titles">
               <h1 className="srp-title">{shelfTitle}</h1>
@@ -279,10 +315,28 @@ export default function SearchResults({ shelf = false }) {
           ) : category ? (
             <h1 className="srp-title">{category.label}</h1>
           ) : (
-            <button type="button" className="home-search srp-search" aria-label={`Search: ${query}`} onClick={() => sheetRef.current?.open(query)}>
-              <SearchIcon />
-              <span className="srp-search-text">{query}</span>
-            </button>
+            uiTheme === 'ios' ? (
+              /* iOS: one capsule — Back · the keyword (reopens the search sheet on it) · × (opens
+                 the sheet empty, for a new search) */
+              <div className="home-search srp-search srp-search--merged" role="search">
+                <button type="button" className="srp-search-back" aria-label="Back" onClick={goBack}>
+                  <BackIcon />
+                </button>
+                <button type="button" className="srp-search-query" aria-label={`Search: ${query}`} onClick={() => sheetRef.current?.open(query)}>
+                  <span className="srp-search-text">{query}</span>
+                </button>
+                <button type="button" className="srp-search-clear" aria-label="Clear search" onClick={() => sheetRef.current?.open('')}>
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden>
+                    <path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                  </svg>
+                </button>
+              </div>
+            ) : (
+              <button type="button" className="home-search srp-search" aria-label={`Search: ${query}`} onClick={() => sheetRef.current?.open(query)}>
+                <SearchIcon />
+                <span className="srp-search-text">{query}</span>
+              </button>
+            )
           )}
           <div className="home-actions srp-actions">
             <button type="button" className="home-header-wishlist" aria-label="Wishlist" onClick={() => setWishlistOpen(true)}><HeartIcon /></button>
@@ -292,23 +346,16 @@ export default function SearchResults({ shelf = false }) {
             </button>
           </div>
         </header>
-        {!category && !shelf && (
-        <div className="home-toolbar srp-toolbar">
-          <button type="button" className="home-toolbar-btn">
-            <SortIcon /> <span>Sort</span>
-          </button>
-          <button type="button" className="home-toolbar-btn">
-            <span>Category</span> <ChevronDownIcon />
-          </button>
-          <button type="button" className="home-toolbar-btn">
-            <span>Price</span> <ChevronDownIcon />
-          </button>
-          <button type="button" className="home-toolbar-btn">
-            <FilterIcon /> <span>Filters</span>
-          </button>
-        </div>
-        )}
       </div>
+
+      {isSearch && (
+        <VisualFilters
+          tiles={filterTiles}
+          sizeKey={sizePick?.key ?? null}
+          categoryKey={categoryPick?.key ?? null}
+          onToggle={toggleFilter}
+        />
+      )}
 
       {shelf &&
         shelfSections.map((section, i) => (
@@ -340,22 +387,25 @@ export default function SearchResults({ shelf = false }) {
           <span className="srp-more-sub">Best rated, lowest price first</span>
         </h2>
       )}
-      {matches.length > 0 && (
+      {shownMatches.length > 0 && (
         <ProductCardGrid
           {...gridProps}
-          products={matches}
+          products={shownMatches}
           onNavigate={openProduct}
         />
       )}
-      {others.length > 0 && (
+      {shownOthers.length > 0 && (
         <>
-          {matches.length > 0 && <h2 className="srp-more">More products you may like</h2>}
+          {shownMatches.length > 0 && <h2 className="srp-more">More products you may like</h2>}
           <ProductCardGrid
             {...gridProps}
-            products={others}
-            onNavigate={(product, index) => openProduct(product, matches.length + index)}
+            products={shownOthers}
+            onNavigate={(product, index) => openProduct(product, shownMatches.length + index)}
           />
         </>
+      )}
+      {isSearch && shownMatches.length === 0 && shownOthers.length === 0 && (
+        <p className="srp-empty">No products for these filters. Tap a picked tile to clear it.</p>
       )}
 
       {!category && !shelf && <SearchSheet ref={sheetRef} onSubmit={runSearch} />}

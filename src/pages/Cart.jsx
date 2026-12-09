@@ -13,6 +13,7 @@ import { DELIVERY_TYPE, applyDeliveryType, getPickupStores } from '../utils/deli
 import { reachDays, weekdayIn } from '../components/order/odp/orderHelpers'
 import { getRetainedProfile, isRetainedUser } from '../utils/retained'
 import { getPickupSelectionVariant, pickupFirst } from '../utils/pickupSelection'
+import { isBoldCheckout } from '../utils/checkoutVariant'
 import { getUserPaymentCohort } from '../utils/userPaymentProfile'
 import { REVIEW_VARIANT } from '../constants/reviewVariants'
 import SkinText from '../components/SkinText'
@@ -113,7 +114,8 @@ export default function Cart() {
     lastChoice && cartDelivery.deliveryTypeId === DELIVERY_TYPE.PICKUP
       ? getPickupStores().find((s) => s.id === (cartDelivery.storeId ?? lastChoice.storeId)) ?? null
       : null
-  const twoStep = pickupStore != null
+  /* soft checkout (?checkout=soft) keeps the usual three steps: cart → review → payment */
+  const twoStep = pickupStore != null && isBoldCheckout()
   /* pickup prices the whole cart once: the store pickup saving (getPickupSavings, per unit for
      a Pickup regular) comes off its total */
   const payOrder = twoStep ? applyDeliveryType(order, DELIVERY_TYPE.PICKUP) : order

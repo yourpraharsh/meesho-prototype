@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { getHeroImageForProduct } from '../data/categoryProductImages'
 import { usePlpCardVariant } from '../context/PlpCardVariantContext'
@@ -32,9 +33,11 @@ import { KeepRatePillIcon } from './KeepRatePillIcon'
 import { MTrustedBadgeIcon } from './MTrustedBadgeIcon'
 import { getDeliveryPromiseForPdp } from '../utils/deliveryPromise'
 import { deriveCodPayable } from '../utils/pdpFlavour'
-import { pickupMrpOf, pickupPriceOf, useFeedPickupPrice, withPickupPrice } from '../utils/feedPrice'
+import { pickupMrpOf, pickupPriceOf, useFeedPickupPrice, useFeedRevealOpen, withPickupPrice } from '../utils/feedPrice'
+import RollingNumber, { useRevealOnView } from './RollingNumber'
 import sotMallIcon from '../assets/plp-sot/mall-icon.svg'
 import sotTimerIcon from '../assets/plp-sot/timer-icon.svg'
+import goldChipWordmark from '../assets/pdp-premium/gold-chip-wordmark.svg'
 import './ProductCard.css'
 import { publicUrl } from '../utils/publicUrl'
 
@@ -242,12 +245,10 @@ function QualityTagChip({ tag, keepRatePercent, purchaseCount }) {
   }
   if (tag === 'gold') {
     return (
-      <span className="product-card-quality-tag product-card-quality-tag--gold">
+      /* the Gold product page's "✦ Gold" chip (gold-chip-wordmark.svg), on the warm rating band */
+      <span className="product-card-quality-tag product-card-quality-tag--gold" aria-label="Gold">
         <span className="product-card-quality-gold-inner">
-          <span className="product-card-quality-gold-jewel" aria-hidden>
-            ◆
-          </span>
-          Gold
+          <img className="product-card-quality-gold-wordmark" src={goldChipWordmark} alt="" aria-hidden />
         </span>
       </span>
     )
@@ -359,7 +360,7 @@ const HIDDEN_CARD_TAGS = new Set([
 
 /** PLP price block — row 1: floor + primary tag; row 2: deal timer.
  *  feedPrice (Pickup regulars): showPickupPrice re-prices the card at the pickup price;
- *  showPickupOffer puts the pickup + UPI price in the COD line's place. */
+ *  the COD line always stays at today's COD price. */
 function OptimizedTileContent({ flavour, productId, globalIndex, feedPrice }) {
   /* product cards no longer show the "New" chip or any pink selection pill
      ("Best of 2026", "Top in Bengaluru", "#N in <category>", trend labels) */
@@ -368,8 +369,16 @@ function OptimizedTileContent({ flavour, productId, globalIndex, feedPrice }) {
   const legacyTitle = getLegacyTitleDisplay(flavour)
   const showComprehension = shouldShowComprehensionBlock(flavour)
   const hasUpi = flavour.primaryPriceTag === 'upi'
-  const showPickupPrice = Boolean(feedPrice?.showPickupPrice)
-  const showPickupOffer = Boolean(feedPrice?.showPickupOffer)
+  /* the pickup price (and its "UPI + Store" tag) arrives together as the card comes on screen
+     ('drop', and 'switch' while ON); later switch taps change it straight away */
+  const priceFloorRef = useRef(null)
+  /* …and waits for the store-discount overlay to finish before rolling */
+  const revealOpen = useFeedRevealOpen()
+  const pickupActive = Boolean(feedPrice?.showPickupPrice)
+  const rolledIn = useRevealOnView(pickupActive && Boolean(feedPrice?.animated), priceFloorRef)
+  /* 'roll' waits for the card to come on screen (and the overlay) and rolls; 'banner' / 'toggle'
+     show the pickup price straight away (a toggle tap still rolls it) */
+  const showPickupPrice = (feedPrice?.animated ? rolledIn : pickupActive) && revealOpen
   const price = showPickupPrice ? pickupPriceOf(flavour.price) : flavour.price
   /* a pickup price re-derives % off from the MRP (discountPct null), and only from an MRP that
      was above today's price: one at or below it stays hidden, as without the pickup price */
@@ -380,6 +389,9 @@ function OptimizedTileContent({ flavour, productId, globalIndex, feedPrice }) {
   const saleAmountOff =
     showPickupPrice && mrp != null ? Math.max(mrp - price, 0) : flavour.saleAmountOff
   const upiAmountOff = hasUpi && saleAmountOff != null ? Math.round(saleAmountOff) : null
+  /* a long pickup row ("UPI + Store" plus 9+ digits) drops the struck MRP on narrow cards */
+  const longPickupRow =
+    showPickupPrice && showMrp && `${price}${mrp}${showPctOff ? discountPct : ''}`.length >= 9
 
   /* Design SoT card: one title line — the brand in bold, then what the product is
      (Mall moved onto the image as a badge; Ad stays as a small label) */
@@ -388,9 +400,8 @@ function OptimizedTileContent({ flavour, productId, globalIndex, feedPrice }) {
     [chips.find((c) => c.type === 'sscat')?.label, chips.find((c) => c.type === 'pack')?.label]
       .filter(Boolean)
       .join(' · ') || (brandLabel ? '' : legacyTitle ?? '')
-  /* COD keeps today's gap over the online price; the pickup saving comes off it too */
-  const codBase = deriveCodPayable(flavour.price)
-  const codPayable = codBase != null ? codBase - (flavour.price - price) : null
+  /* COD stays at today's price: the pickup saving is UPI-only */
+  const codPayable = deriveCodPayable(flavour.price)
   void comprehensionRows
   void showComprehension
 
@@ -409,32 +420,44 @@ function OptimizedTileContent({ flavour, productId, globalIndex, feedPrice }) {
         <div className="product-card-price-row1">
           {/* SoT: every card's price sits on the UPI strip (the shown price is the online
               price; "₹X with COD" follows underneath) */}
-          <div className="product-card-price-floor product-card-price-floor--has-offer product-card-price-floor--upi">
-            <span className="product-card-price-final">₹{price}</span>
+          <div
+            ref={priceFloorRef}
+            className={`product-card-price-floor product-card-price-floor--has-offer product-card-price-floor--upi${feedPrice?.showPickupPrice ? ' product-card-price-floor--pickup' : ''}${longPickupRow ? ' product-card-price-floor--long' : ''}`}
+          >
+            <span className="product-card-price-final">
+              <RollingNumber value={price} prefix="₹" />
+            </span>
             {showMrp && <span className="product-card-price-mrp">₹{mrp}</span>}
             {showPctOff && (
-              <span className="product-card-price-discount">{discountPct}% off</span>
+              <span className="product-card-price-discount">
+                <RollingNumber value={discountPct} suffix="% off" />
+              </span>
             )}
             {hasUpi && upiAmountOff != null && upiAmountOff > 0 && (
-              <span className="product-card-price-amount-off">₹{upiAmountOff} off</span>
+              <span className="product-card-price-amount-off">
+                <RollingNumber value={upiAmountOff} prefix="₹" suffix=" off" />
+              </span>
             )}
-            <span className="product-card-price-tag product-card-price-tag--upi">UPI</span>
+            {/* a pickup price is the UPI + store-pickup price: "+ Store" slides in with it */}
+            <span
+              className={`product-card-price-tag product-card-price-tag--upi${showPickupPrice ? ' product-card-price-tag--store' : ''}`}
+            >
+              UPI
+              <span className="product-card-price-tag-store" aria-hidden={!showPickupPrice}>
+                {' + Store'}
+              </span>
+            </span>
           </div>
         </div>
-        {showPickupOffer ? (
-          <p className="product-card-sot-cod product-card-sot-cod--pickup">
-            <strong>₹{pickupPriceOf(flavour.price)}</strong> with Store pickup + UPI
+        {/* the COD line stays as it is today, in black, for every shopper */}
+        {codPayable != null && (
+          <p className="product-card-sot-cod">
+            <strong>₹{codPayable}</strong> with COD
           </p>
-        ) : (
-          codPayable != null && (
-            <p className="product-card-sot-cod">
-              <strong>₹{codPayable}</strong> with COD
-            </p>
-          )
         )}
       </div>
 
-      <div className="product-card-quality-block">
+      <div className={`product-card-quality-block${flavour.qualityTag === 'gold' ? ' product-card-quality-block--gold' : ''}`}>
         <div className="product-card-quality-floor">
           <span className="product-card-rating-pill">
             {formatRatingDisplay(flavour.rating)}

@@ -53,17 +53,39 @@ export default function UiSkinToggle() {
             {o.label}
           </button>
         ))}
-        {/* iOS / Duo only: the rounded variant (capsule buttons, squircle cards) */}
+        {/* iOS / Duo only: the rounded variant, two options — All (capsule buttons + squircle
+            cards) or Buttons (capsule buttons, chips and pills only). Rounded switches it on
+            (All) / off; while it is on, the pair beside it picks the option */}
         {theme === 'ios' && (
           <button
             type="button"
-            className={`ui-skin-btn ui-skin-shape${shape === 'round' ? ' ui-skin-btn--on' : ''}`}
-            aria-pressed={shape === 'round'}
+            className={`ui-skin-btn ui-skin-shape${shape !== 'default' ? ' ui-skin-btn--on' : ''}`}
+            aria-pressed={shape !== 'default'}
             title="Rounded variant: capsule buttons, squircle cards"
-            onClick={() => setUiState({ shape: shape === 'round' ? 'default' : 'round' })}
+            onClick={() => setUiState({ shape: shape === 'default' ? 'round' : 'default' })}
           >
             Rounded
           </button>
+        )}
+        {theme === 'ios' && shape !== 'default' && (
+          <span className="ui-skin-shape-opts" role="radiogroup" aria-label="Rounded option">
+            {[
+              { id: 'buttons', label: 'Buttons', title: 'Rounded buttons, chips and pills only' },
+              { id: 'round', label: 'All', title: 'Rounded buttons and squircle cards (the full variant)' },
+            ].map((o) => (
+              <button
+                key={o.id}
+                type="button"
+                role="radio"
+                aria-checked={shape === o.id}
+                title={o.title}
+                className={`ui-skin-shape-opt${shape === o.id ? ' ui-skin-shape-opt--on' : ''}`}
+                onClick={() => setUiState({ shape: o.id })}
+              >
+                {o.label}
+              </button>
+            ))}
+          </span>
         )}
       </div>
       {isDuo && (

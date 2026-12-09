@@ -1,0 +1,50 @@
+/* Odometer number (RollingNumber.jsx): while rolling, each digit is a wheel (a 0–9 strip in a
+   one-line window) moved every frame; at rest it is plain text. A drop glows green while it
+   rolls, then eases back to its own colour. */
+.rolling-num {
+  position: relative;
+  display: inline-flex;
+}
+
+.rolling-num-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.rolling-num-digits {
+  display: inline-flex;
+  white-space: pre;
+}
+
+.rolling-num-wheel {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  /* soft top and bottom edges, so a digit glides in and out of the window */
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%);
+}
+
+.rolling-num-strip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  will-change: transform;
+}
+
+.rolling-num-strip > span {
+  display: block;
+}
+
+.rolling-num--drop {
+  color: #038d63;
+  transition: color 0s;
+}
+
+.rolling-num:not(.rolling-num--drop) {
+  transition: color 900ms ease-out 300ms;
+}

@@ -391,6 +391,15 @@ export const treatmentSteady = {
   panelBody: true,
 }
 
+/* Pickup regulars (both reviews): the "₹10 OFF" eyebrow sits on the pickup card's top edge at
+   rest from the start — no FTUX, no grow-in or mint flash (they know pickup) */
+const RestEyebrow = (props) => <SteadyEyebrow {...props} settled />
+export const treatmentEyebrowRest = {
+  pickupCardClass: 'dil-spot-card dil-steady-card',
+  PickupEyebrow: RestEyebrow,
+  panelBody: true,
+}
+
 /* Cart review, Variant 2 (test gate: "Card closed until tapped", or ?card=closed): band + header only until pickup is chosen; choosing
    pickup opens the card, choosing Home closes it. Same FTUX and Steady State as Variant 1. */
 export const treatmentSteadyClosed = {

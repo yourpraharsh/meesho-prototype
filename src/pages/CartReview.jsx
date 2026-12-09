@@ -7,8 +7,8 @@ import { getDeliveryEtaForPin } from '../utils/checkoutConfig'
 import { getUserPaymentCohort } from '../utils/userPaymentProfile'
 import { REVIEW_VARIANT } from '../constants/reviewVariants'
 import DeliveryTypeReview from '../components/review/DeliveryTypeReview'
-import { DELIVERY_TYPE } from '../utils/deliveryTypes'
-import { STEADY_CLOSED_VARIANT, STEADY_STATE_VARIANT, getPickupVariantById } from '../utils/pickupVariants'
+import { DELIVERY_TYPE, isPickupOff } from '../utils/deliveryTypes'
+import { RETAINED_EYEBROW_VARIANT, STEADY_CLOSED_VARIANT, STEADY_STATE_VARIANT, getPickupVariantById } from '../utils/pickupVariants'
 import { getSelectedCardVariant, isCodTestUser } from '../utils/testPincode'
 import { getRetainedProfile, isRetainedUser } from '../utils/retained'
 import { getPickupSelectionVariant, pickupFirst } from '../utils/pickupSelection'
@@ -116,6 +116,9 @@ export default function CartReview() {
     else navigate({ pathname: '/cart', search: location.search }, { replace: true })
   }
 
+  /* ?pickup=off: no pickup store here — the whole cart goes home, no pickup card or lab */
+  const pickupOff = isPickupOff()
+
   const goToPaymentStep = ({ storeId = null } = {}) => {
     /* mark this review's history entry first: Back from Payment (the button or the browser's)
        returns to it, and a `settled` entry shows the pickup card at rest — no FTUX, no beats */
@@ -133,8 +136,8 @@ export default function CartReview() {
           /* Every payment entry re-applies the delivery-type rule —
              pickup → pay-online default, home → nothing selected. No carry-over. */
           paymentMethodId: null,
-          deliveryTypeId,
-          storeId,
+          deliveryTypeId: pickupOff ? DELIVERY_TYPE.HOME : deliveryTypeId,
+          storeId: pickupOff ? null : storeId,
           ...(twoStep ? { twoStep: true } : {}),
         },
       },
@@ -148,9 +151,9 @@ export default function CartReview() {
      arm; COD-cohort testers see the plain card (their education is the UPI-only strip), and
      retained shoppers the plain card unless ?pv= forces an arm. */
   const cardVariant = getSelectedCardVariant() === 'closed' ? STEADY_CLOSED_VARIANT : STEADY_STATE_VARIANT
-  const pickupVariant = isCodTestUser()
+  const pickupVariant = isCodTestUser() || pickupOff
     ? null
-    : getPickupVariantById(searchParams.get('pv')) ?? (retained ? null : cardVariant)
+    : getPickupVariantById(searchParams.get('pv')) ?? (retained ? RETAINED_EYEBROW_VARIANT : cardVariant)
 
   return (
     <div className="review-page">
@@ -159,12 +162,13 @@ export default function CartReview() {
         order={order}
         deliveryEta={deliveryEta}
         address={address}
-        deliveryTypeId={deliveryTypeId}
+        deliveryTypeId={pickupOff ? DELIVERY_TYPE.HOME : deliveryTypeId}
         onSelectDeliveryType={setDeliveryTypeId}
         onBack={handleBack}
         onChangeAddress={() => setShowPicker(true)}
         onContinue={goToPaymentStep}
         pickupVariant={pickupVariant}
+        pickupOff={pickupOff}
         initialStoreId={initialStoreId}
         onStoreChange={(id) => setDelivery({ storeId: id })}
         lastChoice={lastChoice}

@@ -72,6 +72,17 @@
   height: 20px;
 }
 
+/* mic and camera right of the × (as in the Home pill): 24px glyph boxes, 12px apart */
+.search-sheet-field .home-search-icon-btn:not(.search-sheet-clear) {
+  flex: none;
+  margin-left: 12px;
+}
+
+.search-sheet-field .home-search-icon-btn:not(.search-sheet-clear) svg {
+  width: 20px;
+  height: 20px;
+}
+
 /* the field's native clear "x" would double ours */
 .search-sheet .home-search-input::-webkit-search-cancel-button {
   -webkit-appearance: none;
@@ -81,7 +92,7 @@
 body.ui-ios .search-sheet-bar {
   padding: var(--glass-inset-top) var(--glass-inset-x) 16px;
   border-bottom: 4px solid var(--grey-t4-bg);
-  background: var(--glass-wash);
+  background: #fff; /* white, as the Home and results bars */
 }
 
 /* ---- suggestions / popular searches ---- */
@@ -140,14 +151,21 @@ body.ui-ios .search-sheet-bar {
 
 .search-suggest-fill {
   flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 40px;
   height: 40px;
   padding: 0;
   border: none;
   background: none;
-  font: 400 18px/1 var(--font-mier);
   color: var(--grey-t2);
   cursor: pointer;
+}
+
+.search-suggest-fill svg {
+  width: 20px;
+  height: 20px;
 }
 
 .search-popular {

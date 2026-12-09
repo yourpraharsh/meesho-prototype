@@ -28,6 +28,9 @@ export const STEADY_STATE_VARIANT = { id: 'steady', key: 'steady', group: 'Defau
    pickup opens it, choosing Home closes it. Same first-visit FTUX and Steady State as Variant 1. */
 export const STEADY_CLOSED_VARIANT = { id: 'steady-closed', key: 'steady-closed', group: 'Default', name: 'Card closed until pickup is selected' }
 
+/* Pickup regulars on both reviews: the "₹10 OFF" eyebrow on the pickup card, at rest (PM, 4 Dec) */
+export const RETAINED_EYEBROW_VARIANT = { id: 'eyebrow-rest', key: 'eyebrow-rest', group: 'Default', name: 'Pickup regulars: ₹ OFF eyebrow at rest' }
+
 const VARIANT_PRODUCT_COUNT = PICKUP_VARIANTS.length
 
 let feedIdsCache = null

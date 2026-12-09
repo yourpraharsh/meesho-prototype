@@ -1,0 +1,29 @@
+<svg width="88" height="72" viewBox="0 0 88 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+<!-- Loan FTUX art: a hand offering a banded bundle of ₹ notes. Flat marketing illustration. -->
+<!-- sparkles -->
+<path d="M77 6.5L78.1 9.4L81 10.5L78.1 11.6L77 14.5L75.9 11.6L73 10.5L75.9 9.4L77 6.5Z" fill="#FFFFFF"/>
+<circle cx="84" cy="25" r="1.6" fill="#F4B619"/>
+<circle cx="12" cy="14" r="1.4" fill="#5585F8"/>
+<!-- the bundle, tilted: two notes behind give it depth -->
+<g transform="rotate(-12 48 30)">
+<rect x="25" y="19.5" width="50" height="29" rx="3.5" fill="#0E6B45"/>
+<rect x="22.5" y="16.5" width="50" height="29" rx="3.5" fill="#178553"/>
+<rect x="20" y="13.5" width="50" height="29" rx="3.5" fill="#28A466"/>
+<rect x="22.75" y="16.25" width="44.5" height="23.5" rx="2" stroke="#8BE0B2" stroke-width="1"/>
+<!-- ₹ -->
+<path d="M30.5 20.5H40.5M30.5 24.5H40.5M30.5 20.5H34.2C36.8 20.5 38.2 22 38.2 24.2C38.2 26.4 36.6 28 34.2 28H31.2L38.6 34.5" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+<!-- paper band -->
+<rect x="51" y="11.5" width="8" height="33" rx="1.2" fill="#E8508F"/>
+<rect x="51" y="11.5" width="2.4" height="33" rx="1" fill="#F58AB6"/>
+</g>
+<!-- sleeve -->
+<path d="M-2 56.5L13.5 46.5L25 65L9 74H-2V56.5Z" fill="#5585F8"/>
+<path d="M13.5 46.5L16.4 44.8L28 63.3L25 65L13.5 46.5Z" fill="#3F6FE0"/>
+<!-- palm cupping the bundle from below, fingers curling up its right side -->
+<path d="M16.4 44.8C21 41.2 27 40.6 33.5 41.6L55 44.2C60.5 44.9 64.8 43.2 68.6 40.4C71.4 38.4 74.6 39.9 74 43.2C73.4 46.3 70.6 49 66.8 51.4C61 55 53.5 58 45 59.3L35.5 60.8C32.6 61.3 30.2 62.3 28 63.3L16.4 44.8Z" fill="#F2A36B"/>
+<path d="M66.8 51.4C61 55 53.5 58 45 59.3L35.5 60.8C32.6 61.3 30.2 62.3 28 63.3L26.6 61.1C29 59.8 31.8 58.7 35 58.1L44.5 56.6C52.4 55.3 59.4 52.6 64.9 49.3C68.3 47.2 70.9 44.8 72.4 42C73.7 43.8 73.4 46.3 71.6 48.2C70.2 49.5 68.6 50.5 66.8 51.4Z" fill="#DE8A52"/>
+<path d="M66.5 41.6C68.8 39.9 71.5 37.6 73.8 38.6C75.4 39.3 75.2 41.4 73.8 43" stroke="#DE8A52" stroke-width="1.2" stroke-linecap="round"/>
+<!-- thumb over the face of the bundle -->
+<path d="M22.6 44.6C24.4 40.8 27.6 37.4 31.4 36.4C34 35.7 35.6 37.6 34.4 39.8C33.2 41.9 31.1 43.4 30.4 45.8L22.6 44.6Z" fill="#F2A36B"/>
+<path d="M31.4 36.4C32.6 36.1 33.6 36.4 34.1 37.1" stroke="#FFD2B0" stroke-width="1" stroke-linecap="round"/>
+</svg>

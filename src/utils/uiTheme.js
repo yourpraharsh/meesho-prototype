@@ -4,8 +4,10 @@
  *   NAVIGATION CHROME ONLY: top bars, tab bar, CTA footers). ?ui=ios|android
  * - layout: 'phone' (default 430px frame) or 'duo' (iPhone Duo). ?layout=duo|phone
  * - posture (Duo only): folded · stand · landscape · book · portrait · laptop. ?posture=…
- * - shape (iOS skin and Duo only): 'default', or 'round' — capsule buttons and squircle cards,
- *   Swiggy / Zomato style (body.shape-round, styles in src/styles/shapeRound.css). ?shape=round|default
+ * - shape (iOS skin and Duo only): 'default'; 'round' — capsule buttons and squircle cards,
+ *   Swiggy / Zomato style (body.shape-round); or 'buttons' — the capsule buttons, chips and pills
+ *   only, cards as today (body.shape-buttons). Styles in src/styles/shapeRound.css.
+ *   ?shape=round|buttons|default
  *
  * URL params are consumed ONCE at module load with explicit precedence and written to
  * sessionStorage; every getter afterwards reads storage only, so the body classes applied
@@ -21,7 +23,7 @@ const LAYOUT_KEY = 'meesho-layout'
 const POSTURE_KEY = 'meesho-posture'
 const SPLIT_KEY = 'meesho-split'
 const SHAPE_KEY = 'meesho-shape'
-export const UI_SHAPES = ['default', 'round']
+export const UI_SHAPES = ['default', 'round', 'buttons']
 const EVENT = 'meesho-ui-change'
 const COMMIT_EVENT = 'meesho-posture-commit'
 
@@ -85,9 +87,11 @@ function consumeUrlParams() {
   }
 }
 
-/** 'round' (capsule buttons, squircle cards) or 'default'; it only shows on the iOS skin / Duo */
+/** 'round' (capsule buttons + squircle cards), 'buttons' (capsule buttons only) or 'default';
+ *  it only shows on the iOS skin / Duo */
 export function getUiShape() {
-  return read(SHAPE_KEY) === 'round' ? 'round' : 'default'
+  const v = read(SHAPE_KEY)
+  return v === 'round' || v === 'buttons' ? v : 'default'
 }
 
 export function getUiTheme() {
@@ -146,6 +150,7 @@ function applyBodyClasses() {
   document.body.classList.toggle('ui-ios', getUiTheme() === 'ios')
   /* the rounded variant belongs to the iOS skin (Duo included); Android keeps Meesho's shapes */
   document.body.classList.toggle('shape-round', getUiTheme() === 'ios' && getUiShape() === 'round')
+  document.body.classList.toggle('shape-buttons', getUiTheme() === 'ios' && getUiShape() === 'buttons')
   document.body.classList.toggle('duo-device', layout === 'duo')
   if (layout !== 'duo') {
     if (getCommittedPosture() !== null || lastLayout === null) commitPostureClasses(null)

@@ -45,6 +45,8 @@
   height: 26px;
 }
 
+/* the SoT tab frame (60 × 42): the label's baseline 39px under the icon's top edge, regular
+   weight in both states — grey idle, dark when selected */
 .bottom-nav-label {
   font: 400 11px/16px var(--font-mier);
   letter-spacing: 0.132px;
@@ -64,4 +66,94 @@
 /* room for the nav on pages that carry it */
 .has-bottom-nav {
   padding-bottom: calc(68px + var(--safe-bottom, 0px)) !important;
+}
+
+/* idle and selected art are stacked in one 26px box; only the selected tab's coloured art shows.
+   (The iOS glass bar cross-fades them; here the swap is instant, as before.) */
+.bottom-nav-icon {
+  position: relative;
+  display: block;
+  flex: none;
+}
+
+.bottom-nav-glyph {
+  display: block;
+}
+
+.bottom-nav-glyph--on {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+.bottom-nav-item--active .bottom-nav-glyph--on {
+  opacity: 1;
+}
+
+.bottom-nav-item--active .bottom-nav-glyph--idle {
+  opacity: 0;
+}
+
+/* the sliding selection lens belongs to the iOS skin */
+.bottom-nav-lens {
+  display: none;
+}
+
+/* loan new design: while its FTUX card shows, Loans carries the card's cyan, the full height
+   of the bar — up over its top edge into the card's bottom (LoanFtux draws the fillets at the
+   joint) and down to the screen's edge, safe area included — curved at the bottom, as in the
+   design */
+.bottom-nav-item--spot {
+  position: relative;
+  isolation: isolate;
+}
+
+.bottom-nav-item--spot::before {
+  content: '';
+  position: absolute;
+  top: -1px; /* over the bar's 1px top divider */
+  right: 0;
+  bottom: calc(-1 * var(--safe-bottom, 0px));
+  left: 0;
+  z-index: -1;
+  border-radius: 0 0 18px 18px;
+  background: var(--loan-join, #d2f0fa);
+  pointer-events: none;
+  /* the icon's Default → Highlight: an opacity overlay, before the Lottie plays (LoanFtux) */
+  animation: bottom-nav-spot-in 250ms ease both;
+}
+
+/* the Loans icon's "New" state after its FTUX: a red NEW tag on the icon's top-right */
+.bottom-nav-new {
+  position: absolute;
+  top: -5px;
+  left: calc(50% + 5px);
+  z-index: 1;
+  height: 13px;
+  padding: 0 4px 0 5px; /* the letter-spacing trails the last letter */
+  border-radius: 7px;
+  background: var(--red-base);
+  box-shadow: 0 0 0 1.5px var(--white);
+  font: 700 8px/13px var(--font-mier);
+  letter-spacing: 1px;
+  color: var(--white);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* the card waits while a post-order bar holds the spot above the bar (LoanFtux.css), so does this */
+body:has(.home-nudge, .ofd-bar) .bottom-nav-item--spot::before {
+  display: none;
+}
+
+@keyframes bottom-nav-spot-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bottom-nav-item--spot::before {
+    animation: none;
+  }
 }

@@ -84,3 +84,9 @@ body.layout-duo[data-posture='stand'] .app .app-toast {
     transform: none;
   }
 }
+
+/* the store glyph (DS sold-by store icon) in white on the dark bar */
+.app-toast-icon--store {
+  filter: brightness(0) invert(1);
+  object-fit: contain;
+}

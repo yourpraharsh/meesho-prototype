@@ -6,45 +6,10 @@
   margin-bottom: 12px;
 }
 
-/* ---------- item ---------- */
-.qb-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 16px;
-}
-
-.qb-item-img {
-  flex: none;
-  width: 48px;
-  height: 64px;
-  border: 1px solid var(--grey-t3-divider);
-  border-radius: 4px;
-  object-fit: cover;
-  background: var(--grey-t5-subdued);
-}
-
-.qb-item-body {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-}
-
-.qb-item-title {
-  display: -webkit-box;
-  margin: 0;
-  overflow: hidden;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  font: 400 15px/20px var(--font-mier);
-  color: var(--grey-t1);
-}
-
-.qb-item-meta {
-  margin: 0;
-  font: 600 13px/16px var(--font-mier);
-  color: var(--grey-base);
+/* the first section sits right under the header (the product row was removed): no top rule */
+.quick-buy-sheet .buy-now-sheet-header + .qb-section {
+  padding-top: 4px;
+  border-top: none;
 }
 
 /* ---------- sections ---------- */
@@ -257,10 +222,6 @@ body.ui-ios.shape-round .quick-buy-sheet :is(.qb-option, .qb-price) {
   corner-shape: var(--sq-shape);
 }
 
-body.ui-ios.shape-round .quick-buy-sheet .qb-item-img {
-  border-radius: calc(var(--sq-tile) * 0.67);
-  corner-shape: var(--sq-shape);
-}
 
 /* "optimise selection" ?sel=hide: the home row slides in once the pickup row's Change is tapped */
 .qb-option--revealed {
@@ -282,4 +243,98 @@ body.ui-ios.shape-round .quick-buy-sheet .qb-item-img {
   .qb-option--revealed {
     animation: none;
   }
+}
+
+/* ---------- pickup option = the review page's store card (photo · name · landmark · walk) ---------- */
+.qb-option--store {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  padding-right: 0;
+}
+
+.qb-option--store .qb-option-main {
+  align-items: center;
+  padding: 12px;
+}
+
+.qb-store {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* 0.5px #CECEDE stroke, 8px radius, as on the review card (a little smaller in the sheet) */
+.qb-store-photo {
+  flex: none;
+  width: 84px;
+  height: 64px;
+  border: 0.5px solid #cecede;
+  border-radius: 8px;
+  object-fit: cover;
+  background: var(--grey-t4-bg);
+}
+
+.qb-store-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+/* Subtitle1 — Demi 15/20, Grey Base */
+.qb-store-name {
+  font: 600 15px/20px var(--font-mier);
+  letter-spacing: 0.015px;
+  color: var(--grey-base);
+  overflow-wrap: break-word;
+}
+
+/* Body3 — Book 13/16, Grey T1; 16px blue icon bubble */
+.qb-store-meta {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 16px;
+  font: 400 13px/16px var(--font-mier);
+  letter-spacing: 0.0325px;
+  color: var(--grey-t1);
+}
+
+.qb-meta-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: rgba(85, 133, 248, 0.1);
+  box-shadow: inset 0 0 0 0.2px rgba(85, 133, 248, 0.2);
+}
+
+.qb-meta-icon > img {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+/* radio buttons on the right of each delivery option (PM, 4 Dec) */
+.qb-options .qb-option-main > .qb-radio {
+  order: 10;
+}
+
+/* Home delivery: the label with "+₹10" in red beside it (what it costs over store pickup) */
+.qb-option-body--row {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.qb-option-extra {
+  font: 600 15px/20px var(--font-mier);
+  color: var(--red-base);
 }

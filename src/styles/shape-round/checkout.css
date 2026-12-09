@@ -72,17 +72,17 @@ body.ui-ios.shape-round .cart-page .cart-item-media::after {
 }
 
 /* Size / Qty pickers, Change, the rating pill: capsules */
-body.ui-ios.shape-round .cart-page :is(.cart-pill, .cart-ghost-btn, .cart-item-rating) {
+body.ui-ios:is(.shape-round, .shape-buttons) .cart-page :is(.cart-pill, .cart-ghost-btn, .cart-item-rating) {
   border-radius: var(--sq-pill);
 }
 
 /* capsules a touch tighter than their square selves need, so Size + Qty stay on one line and
    the address keeps its two lines inside the narrower inset card */
-body.ui-ios.shape-round .cart-page .cart-pill {
+body.ui-ios:is(.shape-round, .shape-buttons) .cart-page .cart-pill {
   padding: 0 5px 0 7px;
 }
 
-body.ui-ios.shape-round .cart-page .cart-ghost-btn {
+body.ui-ios:is(.shape-round, .shape-buttons) .cart-page .cart-ghost-btn {
   padding-left: 10px;
   padding-right: 10px;
 }
@@ -102,12 +102,12 @@ body.ui-ios.shape-round .cart-page .cart-price-banner {
   corner-shape: var(--sq-shape);
 }
 
-body.ui-ios.shape-round .cart-page :is(.cart-footer-continue, .cart-empty-cta) {
+body.ui-ios:is(.shape-round, .shape-buttons) .cart-page :is(.cart-footer-continue, .cart-empty-cta) {
   border-radius: var(--sq-pill);
 }
 
 /* STEP n/3 pill in the nav (Cart, Review, Payment) */
-body.ui-ios.shape-round .cart-step-pill {
+body.ui-ios:is(.shape-round, .shape-buttons) .cart-step-pill {
   border-radius: var(--sq-pill);
 }
 
@@ -117,7 +117,7 @@ body.ui-ios.shape-round .app-toast {
   corner-shape: var(--sq-shape);
 }
 
-body.ui-ios.shape-round .app-toast-action {
+body.ui-ios:is(.shape-round, .shape-buttons) .app-toast-action {
   padding-left: 12px;
   padding-right: 12px;
   border-radius: var(--sq-pill);
@@ -153,13 +153,13 @@ body.ui-ios.shape-round .dtr :is(.dtr-item-img, .dtr-citem-img) {
   corner-shape: var(--sq-shape);
 }
 
-body.ui-ios.shape-round .dtr .dtr-citem-rating {
+body.ui-ios:is(.shape-round, .shape-buttons) .dtr .dtr-citem-rating {
   border-radius: var(--sq-pill);
 }
 
 /* the delivery-type cards (home / pickup) */
-body.ui-ios.shape-round .dtr .dtr-card,
-body.ui-ios.shape-round .dtr .dtr-card.dil-panel-card > .dtr-card-panel {
+body.ui-ios:is(.shape-round, .shape-buttons) .dtr .dtr-card,
+body.ui-ios:is(.shape-round, .shape-buttons) .dtr .dtr-card.dil-panel-card > .dtr-card-panel {
   border-radius: var(--sq-card);
   corner-shape: var(--sq-shape);
 }
@@ -171,7 +171,7 @@ body.ui-ios.shape-round .dtr .dtr-delivery .dtr-store-photo {
 }
 
 /* See Map / Call Store, Save chips, the footer's ₹ OFF chip, Continue: capsules */
-body.ui-ios.shape-round .dtr :is(
+body.ui-ios:is(.shape-round, .shape-buttons) .dtr :is(
   .dtr-store-action,
   .dtr-card-save-chip,
   .dtr-footer-off-chip,
@@ -180,12 +180,12 @@ body.ui-ios.shape-round .dtr :is(
   border-radius: var(--sq-pill);
 }
 
-body.ui-ios.shape-round .dtr .dtr-card-save-chip {
+body.ui-ios:is(.shape-round, .shape-buttons) .dtr .dtr-card-save-chip {
   padding-left: 6px;
   padding-right: 6px;
 }
 
-body.ui-ios.shape-round .dtr .dtr-footer-off-chip {
+body.ui-ios:is(.shape-round, .shape-buttons) .dtr .dtr-footer-off-chip {
   padding-left: 7px;
   padding-right: 7px;
 }
@@ -201,23 +201,23 @@ body.ui-ios.shape-round .dtr .dtr-cprice-banner {
    band's foot so the green shows in the body's rounded top corners: with the larger squircle
    corner the overlap grows to one corner radius, the visible green strip stays as it was
    (5px, 7px selected). */
-body.ui-ios.shape-round .dtr .dtr-card.dil-spot-card .dil-save-eyebrow,
-body.ui-ios.shape-round .dtr .dtr-card.dil-spot-card .dil-save-eyebrow::after {
+body.ui-ios:is(.shape-round, .shape-buttons) .dtr .dtr-card.dil-spot-card .dil-save-eyebrow,
+body.ui-ios:is(.shape-round, .shape-buttons) .dtr .dtr-card.dil-spot-card .dil-save-eyebrow::after {
   border-radius: var(--sq-card) var(--sq-card) 0 0;
   corner-shape: var(--sq-shape);
 }
 
-body.ui-ios.shape-round .dtr .dtr-card.dil-panel-card .dil-save-eyebrow--in {
+body.ui-ios:is(.shape-round, .shape-buttons) .dtr .dtr-card.dil-panel-card .dil-save-eyebrow--in {
   max-height: calc(28px + var(--sq-card));
   padding-bottom: calc(5px + var(--sq-card));
 }
 
-body.ui-ios.shape-round .dtr .dtr-card.dil-panel-card.dtr-card--selected .dil-save-eyebrow--in {
+body.ui-ios:is(.shape-round, .shape-buttons) .dtr .dtr-card.dil-panel-card.dtr-card--selected .dil-save-eyebrow--in {
   max-height: calc(30px + var(--sq-card));
   padding-bottom: calc(7px + var(--sq-card));
 }
 
-body.ui-ios.shape-round .dtr .dtr-card.dil-panel-card:has(.dil-save-eyebrow--in) > .dtr-card-panel {
+body.ui-ios:is(.shape-round, .shape-buttons) .dtr .dtr-card.dil-panel-card:has(.dil-save-eyebrow--in) > .dtr-card-panel {
   margin-top: calc(-1 * var(--sq-card));
 }
 
@@ -225,31 +225,31 @@ body.ui-ios.shape-round .dtr .dtr-card.dil-panel-card:has(.dil-save-eyebrow--in)
    edge, 8px tall, so its corners could never get rounder than 8px. It grows to one corner radius
    and the head moves up under it by the same amount (the band's negative bottom margin), so the
    white body under the band has the card's own squircle corners and nothing else moves. */
-body.ui-ios.shape-round .dtr .dtr-card.dil-spot-card:not(.dil-panel-card) {
+body.ui-ios:is(.shape-round, .shape-buttons) .dtr .dtr-card.dil-spot-card:not(.dil-panel-card) {
   --sq-lip-extra: calc(var(--sq-card) - 8px);
 }
 
-body.ui-ios.shape-round .dtr .dtr-card.dil-spot-card:not(.dil-panel-card) .dil-save-eyebrow::after {
+body.ui-ios:is(.shape-round, .shape-buttons) .dtr .dtr-card.dil-spot-card:not(.dil-panel-card) .dil-save-eyebrow::after {
   height: var(--sq-card);
 }
 
-body.ui-ios.shape-round .dtr .dtr-card.dil-spot-card:not(.dil-panel-card) .dil-save-eyebrow--in {
+body.ui-ios:is(.shape-round, .shape-buttons) .dtr .dtr-card.dil-spot-card:not(.dil-panel-card) .dil-save-eyebrow--in {
   max-height: calc(64px + var(--sq-lip-extra));
   margin-bottom: calc(-7px - var(--sq-lip-extra));
 }
 
-body.ui-ios.shape-round .dtr .dtr-card.dil-steady-card:not(.dil-panel-card) .dil-save-eyebrow--in {
+body.ui-ios:is(.shape-round, .shape-buttons) .dtr .dtr-card.dil-steady-card:not(.dil-panel-card) .dil-save-eyebrow--in {
   max-height: calc(36px + var(--sq-lip-extra));
 }
 
-body.ui-ios.shape-round .dtr .dtr-card.dil-steady-card.dtr-card--selected:not(.dil-panel-card) .dil-save-eyebrow--in {
+body.ui-ios:is(.shape-round, .shape-buttons) .dtr .dtr-card.dil-steady-card.dtr-card--selected:not(.dil-panel-card) .dil-save-eyebrow--in {
   max-height: calc(38px + var(--sq-lip-extra));
 }
 
 /* the cart FTUX dim's hole is the card's outline (DiscountIdeasLoud.jsx writes an 8px radius
    inline, so only !important can follow the squircle card) */
-body.ui-ios.shape-round .dil-ftux-hole,
-body.ui-ios.shape-round .dil-spot-hole {
+body.ui-ios:is(.shape-round, .shape-buttons) .dil-ftux-hole,
+body.ui-ios:is(.shape-round, .shape-buttons) .dil-spot-hole {
   border-radius: var(--sq-card) !important;
   corner-shape: var(--sq-shape);
 }
@@ -271,7 +271,7 @@ body.ui-ios.shape-round:not(.layout-duo) .address-picker-sheet {
 }
 
 /* grabbers */
-body.ui-ios.shape-round :is(.cod-switch-handle, .address-picker-handle) {
+body.ui-ios:is(.shape-round, .shape-buttons) :is(.cod-switch-handle, .address-picker-handle) {
   border-radius: var(--sq-pill);
 }
 
@@ -288,7 +288,7 @@ body.ui-ios.shape-round .dtr .dtr-stores-sheet .dtr-store-photo {
 }
 
 /* sheet CTAs and inline actions: capsules (the Duo 24px pills too) */
-body.ui-ios.shape-round :is(
+body.ui-ios:is(.shape-round, .shape-buttons) :is(
   .dtr-stores-confirm,
   .dtr-faq-map,
   .cod-switch-online,
@@ -304,7 +304,7 @@ body.ui-ios.shape-round :is(
 }
 
 /* icon-only closes: circles */
-body.ui-ios.shape-round :is(.dtr-stores-close, .address-picker-close, .cod-switch-close, .upi-sheet-close) {
+body.ui-ios:is(.shape-round, .shape-buttons) :is(.dtr-stores-close, .address-picker-close, .cod-switch-close, .upi-sheet-close) {
   border-radius: 50%;
 }
 
@@ -400,22 +400,22 @@ body.ui-ios.shape-round .payment-page :is(.payment-page-section, .pays-row) {
 
 /* method cards (COD, Pay Online, Pay Later — also on the older inline-payment review) and the
    open Pay Online block */
-body.ui-ios.shape-round :is(.pays-card, .payment-method-card, .payment-page-pay-online-wrap) {
+body.ui-ios:is(.shape-round, .shape-buttons) :is(.pays-card, .payment-method-card, .payment-page-pay-online-wrap) {
   border-radius: var(--sq-card);
   corner-shape: var(--sq-shape);
 }
 
 /* inside the open block the card is clipped by the block */
-body.ui-ios.shape-round .payment-page .payment-page-pay-online-wrap--selected > :is(.pays-card, .payment-method-card) {
+body.ui-ios:is(.shape-round, .shape-buttons) .payment-page .payment-page-pay-online-wrap--selected > :is(.pays-card, .payment-method-card) {
   border-radius: 0;
 }
 
 /* Save chips, the address Add / Change: capsules */
-body.ui-ios.shape-round :is(.payment-method-save, .checkout-address-btn) {
+body.ui-ios:is(.shape-round, .shape-buttons) :is(.payment-method-save, .checkout-address-btn) {
   border-radius: var(--sq-pill);
 }
 
-body.ui-ios.shape-round .payment-method-save {
+body.ui-ios:is(.shape-round, .shape-buttons) .payment-method-save {
   padding-left: 6px;
   padding-right: 6px;
 }
@@ -427,7 +427,7 @@ body.ui-ios.shape-round :is(.payment-method-qr-frame, .payment-instrument-list, 
 }
 
 /* every checkout footer CTA (Confirm / Place Order / Pay / Deliver here) and address action */
-body.ui-ios.shape-round :is(
+body.ui-ios:is(.shape-round, .shape-buttons) :is(
   .review-shell-confirm,
   .review-shell-address-btn,
   .review-shell-deliver-btn,
@@ -459,7 +459,7 @@ body.ui-ios.shape-round .review-shell :is(.review-shell-item-img, .review-shell-
 
 /* the savings strip is a fixed 372px (wider than the phone's content box): inside the narrower
    inset card it keeps to the card's padding instead of being cut by its edge */
-body.ui-ios.shape-round .review-shell:not(.dtr) .review-shell-discount-chip {
+body.ui-ios:is(.shape-round, .shape-buttons) .review-shell:not(.dtr) .review-shell-discount-chip {
   max-width: 100%;
 }
 
@@ -522,11 +522,11 @@ body.ui-ios.shape-round .delivery-ribbon-band {
 }
 
 /* spotlight holes concentric with the lifted card they frame */
-body.ui-ios.shape-round .dil-spot-hole {
+body.ui-ios:is(.shape-round, .shape-buttons) .dil-spot-hole {
   border-radius: calc(var(--sq-card) * 1.04 + 6px) !important;
 }
 
-body.ui-ios.shape-round .dil-ftux-hole {
+body.ui-ios:is(.shape-round, .shape-buttons) .dil-ftux-hole {
   border-radius: calc(var(--sq-card) * 1.0427) !important;
 }
 
@@ -552,4 +552,9 @@ body.ui-ios.shape-round .dil-ftux-hole {
   body.ui-ios.shape-round .cart-page .cart-item-meta {
     column-gap: 6px;
   }
+}
+
+/* no pickup store (?pickup=off): the address card's Change is a capsule like the other buttons */
+body.ui-ios:is(.shape-round, .shape-buttons) .dtr .dtr-ship-change {
+  border-radius: var(--sq-pill);
 }

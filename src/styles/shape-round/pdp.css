@@ -143,7 +143,7 @@ body.ui-ios.shape-round .pdp .pdp-also-grid .product-card--floor .product-card-i
 }
 
 /* on the cards: every pill, tag and button is a capsule, the wishlist button a circle */
-body.ui-ios.shape-round .pdp .pdp-also-grid :is(
+body.ui-ios:is(.shape-round, .shape-buttons) .pdp .pdp-also-grid :is(
   .product-card-rating-pill,
   .product-card-floor-rating-pill,
   .product-card-layer-rating-pill,
@@ -170,11 +170,11 @@ body.ui-ios.shape-round .pdp .pdp-also-grid :is(
   border-radius: var(--sq-pill);
 }
 
-body.ui-ios.shape-round .pdp .pdp-also-grid .product-card-sot-promo:has(.product-card-price-tag--combo) {
+body.ui-ios:is(.shape-round, .shape-buttons) .pdp .pdp-also-grid .product-card-sot-promo:has(.product-card-price-tag--combo) {
   border-radius: var(--sq-pill);
 }
 
-body.ui-ios.shape-round .pdp .pdp-also-grid .product-card-wishlist {
+body.ui-ios:is(.shape-round, .shape-buttons) .pdp .pdp-also-grid .product-card-wishlist {
   border-radius: 50%;
 }
 
@@ -194,24 +194,24 @@ body.ui-ios.shape-round[data-posture='book'][data-split='full'] .pdp .pdp-also-g
 }
 
 /* ---------- capsules: buttons, chips, tags ---------- */
-body.ui-ios.shape-round .pdp .pdp-cta-wrap :is(.pdp-add-to-cart, .pdp-buy-now, .pdp-cta-notify-me),
-body.ui-ios.shape-round .pdp .pdp-more-like,
-body.ui-ios.shape-round .pdp .pdp-vsku-pill, /* the size block's pills and the Buy Now sheet's */
-body.ui-ios.shape-round .pdp .pdp-vsku-notify-me,
-body.ui-ios.shape-round .pdp .pdp-delivery-address-row__change,
-body.ui-ios.shape-round .pdp .pdp-fast-delivery-band__change,
-body.ui-ios.shape-round .pdp .pdps-info .pdps-upi-offer,
-body.ui-ios.shape-round .pdp .pdps-info .pdp-tags-deal-timer-pill,
-body.ui-ios.shape-round .pdp .pdps-info .pdp-tags-quality-row .pdp-rating-chip,
-body.ui-ios.shape-round .pdp .pdp-tags-mall-pill,
-body.ui-ios.shape-round .pdp .pdp-tags-quality-tag.product-card-quality-tag--pill,
-body.ui-ios.shape-round .pdp .pdp-price-drop-inline,
-body.ui-ios.shape-round .pdp .pdps-soldby-tag,
-body.ui-ios.shape-round .pdp .pdps-soldby-rating,
-body.ui-ios.shape-round .pdp .pdps-yml-ad,
-body.ui-ios.shape-round .pdp .pdps-yml-chip,
-body.ui-ios.shape-round .pdp .pdp-reviews-tag,
-body.ui-ios.shape-round .pdp .pdp-review-card-badge {
+body.ui-ios:is(.shape-round, .shape-buttons) .pdp .pdp-cta-wrap :is(.pdp-add-to-cart, .pdp-buy-now, .pdp-cta-notify-me),
+body.ui-ios:is(.shape-round, .shape-buttons) .pdp .pdp-more-like,
+body.ui-ios:is(.shape-round, .shape-buttons) .pdp .pdp-vsku-pill, /* the size block's pills and the Buy Now sheet's */
+body.ui-ios:is(.shape-round, .shape-buttons) .pdp .pdp-vsku-notify-me,
+body.ui-ios:is(.shape-round, .shape-buttons) .pdp .pdp-delivery-address-row__change,
+body.ui-ios:is(.shape-round, .shape-buttons) .pdp .pdp-fast-delivery-band__change,
+body.ui-ios:is(.shape-round, .shape-buttons) .pdp .pdps-info .pdps-upi-offer,
+body.ui-ios:is(.shape-round, .shape-buttons) .pdp .pdps-info .pdp-tags-deal-timer-pill,
+body.ui-ios:is(.shape-round, .shape-buttons) .pdp .pdps-info .pdp-tags-quality-row .pdp-rating-chip,
+body.ui-ios:is(.shape-round, .shape-buttons) .pdp .pdp-tags-mall-pill,
+body.ui-ios:is(.shape-round, .shape-buttons) .pdp .pdp-tags-quality-tag.product-card-quality-tag--pill,
+body.ui-ios:is(.shape-round, .shape-buttons) .pdp .pdp-price-drop-inline,
+body.ui-ios:is(.shape-round, .shape-buttons) .pdp .pdps-soldby-tag,
+body.ui-ios:is(.shape-round, .shape-buttons) .pdp .pdps-soldby-rating,
+body.ui-ios:is(.shape-round, .shape-buttons) .pdp .pdps-yml-ad,
+body.ui-ios:is(.shape-round, .shape-buttons) .pdp .pdps-yml-chip,
+body.ui-ios:is(.shape-round, .shape-buttons) .pdp .pdp-reviews-tag,
+body.ui-ios:is(.shape-round, .shape-buttons) .pdp .pdp-review-card-badge {
   border-radius: var(--sq-pill);
 }
 
@@ -245,20 +245,20 @@ body.ui-ios.shape-round .buy-now-sheet {
   corner-shape: var(--sq-shape);
 }
 
-body.ui-ios.shape-round .buy-now-sheet .buy-now-sheet-size-options .pdp-vsku-pill,
-body.ui-ios.shape-round .buy-now-sheet .buy-now-sheet-return-badge,
-body.ui-ios.shape-round .buy-now-sheet .buy-now-sheet-cta {
+body.ui-ios:is(.shape-round, .shape-buttons) .buy-now-sheet .buy-now-sheet-size-options .pdp-vsku-pill,
+body.ui-ios:is(.shape-round, .shape-buttons) .buy-now-sheet .buy-now-sheet-return-badge,
+body.ui-ios:is(.shape-round, .shape-buttons) .buy-now-sheet .buy-now-sheet-cta {
   border-radius: var(--sq-pill);
 }
 
 /* return-type cards: squircle; the offer strip at the foot follows the card's inner corners
    (the card can't clip: its check badge sits over the top-right corner) */
-body.ui-ios.shape-round .buy-now-sheet .buy-now-sheet-return-card {
+body.ui-ios:is(.shape-round, .shape-buttons) .buy-now-sheet .buy-now-sheet-return-card {
   border-radius: var(--sq-tile);
   corner-shape: var(--sq-shape);
 }
 
-body.ui-ios.shape-round .buy-now-sheet .buy-now-sheet-return-offer {
+body.ui-ios:is(.shape-round, .shape-buttons) .buy-now-sheet .buy-now-sheet-return-offer {
   border-radius: 0 0 calc(var(--sq-tile) - 2px) calc(var(--sq-tile) - 2px);
   corner-shape: var(--sq-shape);
 }

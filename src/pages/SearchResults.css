@@ -1,21 +1,24 @@
 /* =====================================================================
    Search results (/search?q=): Home's feed layout without the tab bar. One sticky block
-   holds the single header row (back · keyword in the search bar · wishlist · cart) and the
-   sort / filter row, so on the iOS skin both rows sit on ONE sheet of glass.
-   The search bar, actions and toolbar reuse Home's classes, so each skin styles them as
-   it styles Home (Home.css, glassNav.css).
+   holds the single header row (back · keyword in the search bar · wishlist · cart); on the
+   iOS skin it is one sheet of glass. No sort / filter pills: the visual filter row
+   (components/search/VisualFilters.css) is page content under it and scrolls away with
+   the products. The search bar and actions reuse Home's classes, so each skin styles them
+   as it styles Home (Home.css, glassNav.css).
    ===================================================================== */
 .srp {
   min-height: 100%;
   padding-bottom: calc(24px + var(--safe-bottom, 0px));
 }
 
+/* the bar ends in a divider (the pills used to draw it) */
 .srp-top {
   position: sticky;
   top: 0;
   z-index: 20;
   isolation: isolate;
   background: var(--white);
+  border-bottom: 1px solid var(--grey-t3-divider);
 }
 
 .srp-header {
@@ -79,14 +82,10 @@
   text-overflow: ellipsis;
 }
 
-/* the header row keeps the search bar's 40px height, and ends in a divider (the pills had it) */
+/* the header row keeps the search bar's 40px height */
 .srp--clp .srp-header {
   min-height: 40px;
   box-sizing: content-box;
-}
-
-.srp--clp .srp-top {
-  border-bottom: 1px solid var(--grey-t3-divider);
 }
 
 /* ---------- shelf (/shelf): the title with a sub-line under it ---------- */
@@ -126,11 +125,6 @@
   text-align: center;
 }
 
-/* the sort / filter row rides inside the sticky block, not on its own sticky offset */
-.srp .srp-toolbar {
-  position: static;
-}
-
 .srp-more {
   margin: 0;
   padding: 16px 16px 8px;
@@ -139,25 +133,23 @@
   color: var(--grey-base);
 }
 
-/* ---------- iOS skin: glass bar with the pink wash, capsules, chips on the same glass ---------- */
+/* ---------- iOS skin: white glass bar with capsules; no divider ---------- */
+/* the same white Liquid Glass as Home's bar (glassNav.css): a 60% #f5f5f5 fill lifted by the
+   colour-dodge (≈ brightness 1.17) on a 20px frost, a square bottom edge, soft shadow, bright
+   rim. No pink wash */
 body.ui-ios .srp-top {
-  background: var(--glass-fill-pill);
-  -webkit-backdrop-filter: blur(var(--glass-blur-bar));
-  backdrop-filter: blur(var(--glass-blur-bar));
+  border-bottom: none;
+  border-radius: 0;
+  background: rgba(255, 255, 255, 0.8); /* white glass, as the Home bar — low frost */
+  -webkit-backdrop-filter: blur(var(--glass-blur-bar)) brightness(1.17);
+  backdrop-filter: blur(var(--glass-blur-bar)) brightness(1.17);
+  box-shadow: none; /* no drop shadow onto the visual filters band under it (by request) */
 }
 
-body.ui-ios .srp-top::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: radial-gradient(704px 100% at 50% 0%, rgba(159, 32, 137, 0.36) 0%, rgba(159, 32, 137, 0) 100%);
-}
-
+/* the bar closes 12px under the search pill (the pills row used to sit there) */
 body.ui-ios .srp-header {
   gap: 8px;
-  padding: var(--glass-inset-top) var(--glass-inset-x) 8px;
+  padding: var(--glass-inset-top) var(--glass-inset-x) 12px;
 }
 
 body.ui-ios .srp-back {
@@ -171,6 +163,11 @@ body.ui-ios .srp-back {
   color: var(--glass-ink);
 }
 
+/* one height across the row: the search pill matches the 40px back / wishlist / cart circles */
+body.ui-ios .srp-top .srp-search {
+  height: var(--glass-capsule-size);
+}
+
 /* inside the blurred bar the pill's and capsules' own blur is redundant */
 body.ui-ios .srp-top :is(.srp-search, .srp-back, .srp-actions button) {
   -webkit-backdrop-filter: none;
@@ -178,10 +175,6 @@ body.ui-ios .srp-top :is(.srp-search, .srp-back, .srp-actions button) {
 }
 
 /* category page: the name on the same glass, the bar closes 16px under the capsules */
-body.ui-ios .srp--clp .srp-top {
-  border-bottom: none;
-}
-
 body.ui-ios .srp--clp .srp-header {
   gap: 12px;
   padding-bottom: 16px;
@@ -196,25 +189,19 @@ body.ui-ios .srp-sub {
   font-size: 13px;
 }
 
-body.ui-ios .srp .srp-toolbar {
-  background: transparent;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-
 /* ---------- iPhone Duo ---------- */
 /* rail postures: back, wishlist and cart are in the rail; the bar ends before it */
 body.layout-duo .srp-back {
   display: none;
 }
 
-body.layout-duo .srp-header,
-body.layout-duo .srp .srp-toolbar {
+body.layout-duo .srp-header {
   padding-right: calc(var(--duo-rail-w) + 16px);
 }
 
-/* the bar may run beneath the glass rail; the products keep clear of it (as every page
-   root does in duoLayout.css) */
+/* the bar may run beneath the glass rail; the filter row and the products keep clear of it
+   (as every page root does in duoLayout.css) */
+body.layout-duo .srp > .visual-filters,
 body.layout-duo .srp > .home-grid,
 body.layout-duo .srp-section > .home-grid,
 body.layout-duo .srp-more,
@@ -225,4 +212,59 @@ body.layout-duo .srp-empty {
 /* Portrait / Laptop: the status sits top-right */
 body.duo-device:is([data-posture='portrait'], [data-posture='laptop']) .srp-header {
   padding-right: calc(var(--glass-inset-x, 16px) + var(--duo-status-w));
+}
+
+/* ---------- iOS search results: Back inside the search pill, × on its right ----------
+   One 40px capsule: Back (as the page's back), the keyword (reopens the search sheet on it),
+   × (opens the sheet empty for a new search). The pill keeps its glass from glassNav.css. */
+body.ui-ios .srp-top .srp-search--merged {
+  gap: 0;
+  padding: 0 4px;
+  cursor: default;
+}
+
+.srp-search-back,
+.srp-search-clear {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--glass-ink, var(--grey-base));
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.srp-search-back svg {
+  width: 22px;
+  height: 22px;
+}
+
+.srp-search-query {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  min-width: 0;
+  height: 100%;
+  padding: 0 6px;
+  border: none;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* the Duo rail carries Back */
+body.layout-duo .srp-search-back {
+  display: none;
+}
+
+body.layout-duo .srp-top .srp-search--merged {
+  padding-left: 12px;
 }

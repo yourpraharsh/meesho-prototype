@@ -663,10 +663,15 @@ body:not(.ui-ios) .odp-help {
   margin-top: 12px;
 }
 
+/* the photo is exactly as tall as the details beside it (name → See Map / Call Store): size
+   containment keeps its own aspect ratio out of the row height, the row stretches it, cover crops */
 .odp .odp-store-photo {
   width: 92px;
   height: auto;
-  min-height: 94px;
+  min-height: 0;
+  align-self: stretch;
+  contain: size;
+  object-fit: cover;
   border: 0.5px solid var(--grey-t3-divider);
   border-radius: 8px;
   box-sizing: border-box;

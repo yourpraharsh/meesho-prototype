@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { useDealTimer } from '../../hooks/useDealTimer'
 import { KeepRatePillIcon } from '../KeepRatePillIcon'
 import { MTrustedBadgeIcon } from '../MTrustedBadgeIcon'
@@ -16,6 +17,7 @@ import {
 } from '../../utils/plpCardData'
 import pdpsInfoIcon from '../../assets/pdp-sot/info/info.svg'
 import pdpsUpiIcon from '../../assets/pdp-sot/info/upi.svg'
+import pdpsStoreIcon from '../../assets/pdp-sot/size/soldby-store.svg'
 import pdpsUpiNotch from '../../assets/pdp-sot/info/upi-offer-notch.svg'
 import pdpsDealTimerIcon from '../../assets/pdp-sot/info/deal-timer.svg'
 import pdpsRatingStar from '../../assets/pdp-sot/info/rating-star.svg'
@@ -23,6 +25,9 @@ import './PdpTags.css'
 import '../ProductCard.css'
 import '../plp/PlpPriceMarkers.css'
 import { publicUrl } from '../../utils/publicUrl'
+import { RETAINED_PICKUP_SAVINGS } from '../../utils/deliveryTypes'
+import { getCommsVariant, pickupCopy } from '../../utils/pickupComms'
+import { useRevealOnView } from '../RollingNumber'
 
 function MallBadgeIcon() {
   return (
@@ -217,8 +222,10 @@ export function PdpTitleRow({ title, isMall, flavour, actions }) {
   )
 }
 
-/** `buyAgainLess` (Pickup regulars): ₹ today's price is below their last order of this product. */
-export function PdpPriceTags({ flavour, productId, buyAgainLess = 0 }) {
+/** `buyAgainLess` (Pickup regulars): ₹ today's price is below their last order of this product.
+ *  `pickupOffer` (Pickup regulars on the pickup price): the flavour is already priced for UPI +
+ *  store pickup, so the pill reads "UPI + Store offer" and the line under COD says free pickup. */
+export function PdpPriceTags({ flavour, productId, buyAgainLess = 0, pickupOffer = false }) {
   const hasUpi = SHOW_PLP_UPI_PRIMARY_TAG && flavour.primaryPriceTag === 'upi'
   const hasSale = flavour.primaryPriceTag === 'sale'
   const hasCombo = flavour.primaryPriceTag === 'combo_offer'
@@ -228,6 +235,9 @@ export function PdpPriceTags({ flavour, productId, buyAgainLess = 0 }) {
     flavour.priceConsiderationTag === 'lowest_price_30d' && !flavour.dealTimer
 
   const considerationLabel = getPriceConsiderationLabel(flavour)
+  /* the "UPI + Store offer" pill catches the eye: a gloss sweeps it 3 times once it is on screen */
+  const offerRef = useRef(null)
+  const offerShine = useRevealOnView(pickupOffer, offerRef)
 
   return (
     <div className="pdp-tags">
@@ -252,13 +262,22 @@ export function PdpPriceTags({ flavour, productId, buyAgainLess = 0 }) {
       {/* SoT UPI pill: the price above is the online (UPI) price and COD costs more,
           so the pill shows whenever there is a COD price */}
       {flavour.codPayable != null && (
-        <div className="pdps-upi-offer">
+        <div ref={offerRef} className={`pdps-upi-offer${offerShine ? ' pdps-upi-offer--shine' : ''}`}>
           <img className="pdps-upi-offer-notch" src={pdpsUpiNotch} alt="" aria-hidden />
-          <img className="pdps-upi-offer-icon" src={pdpsUpiIcon} alt="" aria-hidden />
+          {/* the UPI + store-pickup offer leads with the store glyph (DS sold-by store icon) */}
+          <img
+            className={`pdps-upi-offer-icon${pickupOffer ? ' pdps-upi-offer-icon--store' : ''}`}
+            src={pickupOffer ? pdpsStoreIcon : pdpsUpiIcon}
+            alt=""
+            aria-hidden
+          />
           <span className="pdps-upi-offer-text">
-            <span className="pdps-upi-offer-title">UPI Offer</span>
-            <span className="pdps-upi-offer-sub">applied for you!</span>
+            <span className="pdps-upi-offer-title">{pickupOffer ? pickupCopy('pdpPill', RETAINED_PICKUP_SAVINGS) : 'UPI Offer'}</span>
+            {/* a shop-name wording is long enough on its own: no "applied for you!" after it */}
+            {!(pickupOffer && getCommsVariant() !== 'store') && <span className="pdps-upi-offer-sub">applied for you!</span>}
           </span>
+          {/* the sweep runs in its own clipped layer, so the notch above the pill is not cut off */}
+          {offerShine && <span className="pdps-upi-offer-shine" aria-hidden />}
         </div>
       )}
 
@@ -293,7 +312,7 @@ export function PdpPriceTags({ flavour, productId, buyAgainLess = 0 }) {
         </p>
       )}
 
-      <p className="pdps-free-delivery">Free Delivery</p>
+      <p className="pdps-free-delivery">{pickupOffer ? pickupCopy('pdpFree', RETAINED_PICKUP_SAVINGS) : 'Free Delivery'}</p>
 
       {flavour.dealTimer && (
         <PdpDealTimerRow

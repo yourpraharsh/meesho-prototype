@@ -124,8 +124,8 @@ body.layout-duo .has-bottom-nav {
 
 /* ---- Home: pill + mic row only, wash spans the rail too ---- */
 body.layout-duo .home {
-  padding-top: calc(88px + var(--safe-top, 0px));
-  --home-sticky-header-h: calc(88px + var(--safe-top, 0px));
+  padding-top: calc(80px + var(--safe-top, 0px)); /* 24 + 40 search + 16 */
+  --home-sticky-header-h: calc(80px + var(--safe-top, 0px));
 }
 
 body.layout-duo .home-header {

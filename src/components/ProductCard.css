@@ -1073,6 +1073,36 @@
   color: #ffd182;
 }
 
+/* Gold cards: the rating row as on the Gold product page (GOLD-v3 3563:101457): the rating chip
+   and (count) sit on a 20px pill that warms into gold (rgba(255,209,130) 0 → 50%), ending in the
+   dark "✦ Gold" chip (16px, #3F1F11, 2/6/2/4 padding, the page's wordmark art) */
+.product-card-quality-block--gold {
+  gap: 2px;
+  height: 20px;
+  min-height: 20px;
+  padding-right: 1px;
+  border-radius: 24px;
+  background: linear-gradient(90deg, rgba(255, 209, 130, 0) 0%, rgba(255, 209, 130, 0.5) 100%);
+  box-sizing: border-box;
+}
+
+.product-card-quality-block--gold .product-card-quality-gold-inner {
+  height: 16px;
+  padding: 2px 6px 2px 4px;
+  border-radius: 8px;
+  background: #3f1f11;
+  box-sizing: border-box;
+}
+
+/* the exported wordmark is 39.22 x 12 (the Figma frame clips it to 37) */
+.product-card-quality-gold-wordmark {
+  display: block;
+  width: 39.22px;
+  height: 12px;
+  max-width: none;
+  margin: 0 -1.22px 0 -1px;
+}
+
 .product-card-delivery-block {
   display: flex;
   align-items: center;
@@ -1202,6 +1232,50 @@
   letter-spacing: 0.12px;
   text-transform: none;
   color: var(--grey-base);
+}
+
+/* Pickup regulars: the tag reads "UPI + Store", so the row packs a little tighter */
+.product-card--optimized .product-card-price-floor--pickup {
+  container-type: inline-size;
+  gap: 3px;
+  padding-right: 3px;
+}
+
+.product-card--optimized .product-card-price-floor--pickup .product-card-price-tag--upi {
+  flex-shrink: 0;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+/* "+ Store" slides in beside "UPI" with the pickup price (and out when the switch is off) */
+.product-card-price-tag-store {
+  display: inline-block;
+  max-width: 0;
+  overflow: hidden;
+  white-space: pre;
+  vertical-align: bottom;
+  opacity: 0;
+  transition: max-width 420ms cubic-bezier(0.22, 0.8, 0.24, 1), opacity 260ms ease;
+}
+
+.product-card-price-tag--store .product-card-price-tag-store {
+  max-width: 48px;
+  opacity: 1;
+  transition: max-width 420ms cubic-bezier(0.22, 0.8, 0.24, 1), opacity 320ms ease 120ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-card-price-tag-store,
+  .product-card-price-tag--store .product-card-price-tag-store {
+    transition: none;
+  }
+}
+
+/* a long price on a narrow card drops the struck MRP rather than clipping it (% off stays) */
+@container (max-width: 172px) {
+  .product-card-price-floor--long .product-card-price-mrp {
+    display: none;
+  }
 }
 
 .product-card-sot-cod {

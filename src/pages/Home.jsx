@@ -2,20 +2,32 @@ import { useState, useMemo, useEffect, useLayoutEffect, useRef, useCallback } fr
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 
 const HOME_SCROLL_KEY = 'homeScrollPosition'
+/* iOS: scrollY past which the Home bar collapses — the full bar's height minus the collapsed
+   one (162 − 100, glassNav.css), i.e. where the feed row meets the collapsed bar */
+const HOME_BAR_COLLAPSE_AT = 62
 import { getProductsForGrid, getProductById } from '../data/products'
 import { getSelectedPincode, openTestGate } from '../utils/testPincode'
+import { useVariants } from '../utils/homeVariants'
 import { getHeroImageForProduct } from '../data/categoryProductImages'
 import { useWishlist } from '../context/WishlistContext'
 import { useCart } from '../context/CartContext'
 import CartBadge, { cartAriaLabel } from '../components/cart/CartBadge'
 import ProductCardGrid from '../components/ProductCardGrid'
 import PickupPriceSwitch from '../components/PickupPriceSwitch'
-import { useFeedPickupPrice } from '../utils/feedPrice'
+import StoreDiscountOverlay from '../components/StoreDiscountOverlay'
+import StoreAddressIntro from '../components/StoreAddressIntro'
+import { addressIntroDueOnLoad, useFeedPickupPrice, useFeedRevealOpen } from '../utils/feedPrice'
+import SwapText from '../components/SwapText'
+import HomeDeliverySheet from '../components/HomeDeliverySheet'
+import PickupDiscountBanner from '../components/PickupDiscountBanner'
+import storeIcon from '../assets/pdp-sot/size/soldby-store.svg'
+import languageIcon from '../assets/account/language.svg'
+import saleBannerSrc from '../assets/home/sale-banner@3x.png'
 import BottomNav from '../components/BottomNav'
 import OutForDeliveryBar from '../components/order/OutForDeliveryBar'
 import HomeNudgeBar from '../components/order/HomeNudgeBar'
-import { getOutForDeliveryOrder, getPlacedOrders } from '../utils/orders'
-import { getPriceDrops, getRetainedProfile, isRetainedUser, shelfUrl } from '../utils/retained'
+import { getOutForDeliveryOrder } from '../utils/orders'
+import { getPriceDrops, getRetainedProfile, isRetainedUser } from '../utils/retained'
 import { dismissHomeBar, getHomeBar, HOME_BAR_STORAGE_KEYS } from '../utils/homeBar'
 import { postureUsesRail, useCommittedPosture, useCommittedSplit, useUiLayout, useUiTheme } from '../utils/uiTheme'
 import { getScrollY, onRootScroll, scrollRootTo } from '../utils/scrollRoot'
@@ -28,12 +40,9 @@ import { rememberFeedPosition } from '../utils/pickupVariants'
 import { useCohort } from '../context/CohortContext'
 import { COHORT_TAGS } from '../constants/cohortNavigation'
 import {
-  BUDGET_BANDS,
   CATEGORY_FALLBACK_IMG,
-  DISCOVERY_CATEGORIES,
   HOME_SUBCATEGORIES,
   PARALLEL_FEEDS,
-  budgetTitle,
 } from '../constants/homeCategoryNav'
 import feedCheckIcon from '../assets/review-sot/check-on.svg'
 import './Home.css'
@@ -68,37 +77,38 @@ const LoanIcon = () => (
     />
   </svg>
 )
+/* Personal loan pill (iOS 'pl' variant): a bundle of ₹ notes on the same Jamun tile */
+const CashBundleIcon = () => (
+  <svg className="home-loan-icon" viewBox="0 0 20 20" aria-hidden="true">
+    <rect width="20" height="20" rx="5" fill="var(--jamun-base)" />
+    <rect x="5.4" y="4.6" width="11" height="7" rx="1.4" fill="none" stroke="var(--white)" strokeOpacity="0.55" strokeWidth="1.1" />
+    <rect x="3.6" y="7.4" width="11" height="7.6" rx="1.4" fill="var(--jamun-base)" stroke="var(--white)" strokeWidth="1.3" />
+    <path
+      d="M7.55 9.55h3.1M7.55 10.95h3.1M8.45 9.55c.9 0 1.35.45 1.35 1 0 .6-.5 1.05-1.45 1.05h-.8l1.95 1.95"
+      fill="none"
+      stroke="var(--white)"
+      strokeWidth="1.05"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+)
+/* Refer and Earn pill (iOS 'refer' variant, today's app): a gift badge */
+const GiftIcon = () => (
+  <svg className="home-loan-icon" viewBox="0 0 20 20" aria-hidden="true">
+    <path d="M10 6.2C8.6 3.4 5.6 3 5.2 4.6c-.4 1.5 2.3 1.9 4.8 1.6Z" fill="#F2A31B" />
+    <path d="M10 6.2c1.4-2.8 4.4-3.2 4.8-1.6.4 1.5-2.3 1.9-4.8 1.6Z" fill="#F2A31B" />
+    <rect x="3.5" y="9.5" width="13" height="8" rx="1.4" fill="#C2369E" />
+    <rect x="2.5" y="6.2" width="15" height="3.8" rx="1.2" fill="#9F2089" />
+    <rect x="9" y="6.2" width="2" height="11.3" fill="#F2A31B" />
+  </svg>
+)
 const PinIcon = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="14" height="14"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
 )
 const ChevronRightIcon = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="14" height="14"><path d="m9 18 6-6-6-6"/></svg>
 )
-
-const NEW_FOR_YOU_COUNT = 2
-/* an easy first order: a category whose cheapest product costs more never shows as new */
-const NEW_FOR_YOU_MAX_FROM = 499
-
-/* Pickup regulars: the categories they have never ordered from, cheapest first ("New for you") */
-function newForYouCategories(allProducts) {
-  const ordered = new Set(getRetainedProfile().orderedCategoryIds)
-  for (const order of getPlacedOrders()) {
-    const categoryId = getProductById(order.productId)?.categoryId
-    if (categoryId) ordered.add(categoryId)
-  }
-  return [...HOME_SUBCATEGORIES, ...DISCOVERY_CATEGORIES]
-    .filter((c) => !ordered.has(c.categoryId))
-    .map((c) => {
-      const prices = allProducts
-        .filter((p) => p.categoryId === c.categoryId)
-        .map((p) => p.price_summary?.price)
-        .filter((price) => price > 0)
-      return { ...c, fromPrice: prices.length ? Math.min(...prices) : null }
-    })
-    .filter((c) => c.fromPrice != null && c.fromPrice <= NEW_FOR_YOU_MAX_FROM)
-    .sort((a, b) => a.fromPrice - b.fromPrice)
-    .slice(0, NEW_FOR_YOU_COUNT)
-}
 
 export default function Home() {
   const location = useLocation()
@@ -122,11 +132,6 @@ export default function Home() {
   const openCategory = (id, firstPicks = false) => {
     sessionStorage.setItem(HOME_SCROLL_KEY, String(getScrollY()))
     navigate(`/category/${encodeURIComponent(id)}${firstPicks ? '?first=1' : ''}`)
-  }
-  /* a budget tile (pickup regulars) opens its shelf */
-  const openBudget = (max) => {
-    sessionStorage.setItem(HOME_SCROLL_KEY, String(getScrollY()))
-    navigate(shelfUrl({ max, title: budgetTitle(max), sub: 'Your usual categories first', from: 'budget' }))
   }
   const [isListening, setIsListening] = useState(false)
   const [interimText, setInterimText] = useState('')
@@ -193,23 +198,77 @@ export default function Home() {
   const { cohortId, cohort, tagId, setCohortId, setTagId } = useCohort()
   const allProducts = getProductsForGrid()
   /* shop-by-category row: each tile shows a real product photo of its category */
-  /* pickup regulars: "New for you" categories lead the row, the rest keep their order */
   const retained = isRetainedUser()
-  /* feedPrice drop / switch ON: a tile's "from ₹" is the lowest price its cards show */
-  const { showPickupPrice, pickupPrice } = useFeedPickupPrice()
+  /* Pickup regulars' feed-price demo (roll / banner / toggle) */
+  const { showPickupPrice, variant: feedPriceVariant } = useFeedPickupPrice()
+  /* "Delivering to": the pincode, then — as the pickup prices finish rolling in (after the
+     store-discount overlay) — the regular's store; back to the pincode when the switch is off */
+  const pincodeLabel = getSelectedPincode() ? `Nagpur - ${getSelectedPincode()}` : 'Bengaluru - 560068'
+  /* storeTick: re-read their store after the delivery sheet changes it */
+  const [storeTick, setStoreTick] = useState(0)
+  const pickupStore = useMemo(
+    () => (retained ? getRetainedProfile().lastStore ?? null : null),
+    [retained, storeTick],
+  )
+  const pickupStoreName = pickupStore?.name ?? null
+  const [deliverySheetOpen, setDeliverySheetOpen] = useState(false)
+  const deliverySheetEnabled = Boolean(pickupStoreName) && feedPriceVariant !== 'off'
+  const revealOpen = useFeedRevealOpen()
+  /* 'address': the store-address card plays first and lands on the strip (then the overlay) */
+  const addressFeed = feedPriceVariant === 'address'
+  const [addressIntroPending, setAddressIntroPending] = useState(
+    () => Boolean(pickupStoreName) && addressIntroDueOnLoad(),
+  )
+  const wantStoreLabel = Boolean(
+    pickupStoreName && showPickupPrice && (addressFeed ? !addressIntroPending : revealOpen),
+  )
+  /* 'roll' swaps to the store with an announcement once the prices land; 'address' as its card
+     lands on the strip; 'banner' / 'toggle' simply show the store (a toggle tap swaps it, without
+     the glow) */
+  const animatedFeed = feedPriceVariant === 'roll'
+  const [storeLabelOn, setStoreLabelOn] = useState(() => wantStoreLabel && !animatedFeed)
+  /* the moment it switches, the strip announces itself (green glow + shine, the pin pops into a
+     store) so the eye goes there; then it calms down to the usual strip */
+  const [announceStore, setAnnounceStore] = useState(false)
+  const announceCalmRef = useRef(null)
+  const onAddressLand = useCallback(() => {
+    setAddressIntroPending(false)
+    setAnnounceStore(true)
+    clearTimeout(announceCalmRef.current)
+    announceCalmRef.current = setTimeout(() => setAnnounceStore(false), 2400)
+  }, [])
+  useEffect(() => () => clearTimeout(announceCalmRef.current), [])
+  useEffect(() => {
+    if (!wantStoreLabel) {
+      setStoreLabelOn(false)
+      setAnnounceStore(false)
+      return undefined
+    }
+    if (!animatedFeed) {
+      setStoreLabelOn(true)
+      return undefined
+    }
+    const show = setTimeout(() => {
+      setStoreLabelOn(true)
+      setAnnounceStore(true)
+    }, 1100)
+    const calm = setTimeout(() => setAnnounceStore(false), 1100 + 2400)
+    return () => {
+      clearTimeout(show)
+      clearTimeout(calm)
+    }
+  }, [wantStoreLabel, animatedFeed])
+  const deliveringTo = storeLabelOn ? pickupStoreName : pincodeLabel
   const subcategories = useMemo(() => {
-    const fresh = retained ? newForYouCategories(allProducts) : []
-    const freshIds = new Set(fresh.map((c) => c.id))
-    const row = [...fresh, ...HOME_SUBCATEGORIES.filter((c) => !freshIds.has(c.id))]
-    return row.map((item) => {
+    /* the same row for everyone (the "New for you" tiles were removed, PM 4 Dec) */
+    return HOME_SUBCATEGORIES.map((item) => {
       const product = allProducts.find((p) => p.categoryId === item.categoryId)
       return {
         ...item,
-        isNew: freshIds.has(item.id),
         image: (product && (getHeroImageForProduct(product) || product.hero_image_url)) || CATEGORY_FALLBACK_IMG,
       }
     })
-  }, [allProducts, retained])
+  }, [allProducts])
   const mixedFeed = useMemo(() => buildMixedFeed(allProducts), [allProducts])
   const cohortFeed = useMemo(
     () => (cohortId == null ? mixedFeed : buildCohortFeed(allProducts, cohortId)),
@@ -245,6 +304,15 @@ export default function Home() {
   /* iOS skin: header collapses to the search row on scroll; the tab bar always stays full */
   const [uiTheme] = useUiTheme()
   const isIos = uiTheme === 'ios'
+  /* iOS design variants (picked on the gate's first screen, utils/homeVariants.js): the pill
+     next to the profile picture, the language icon + today's search copy for 0–4 order users,
+     and the red sale bar. Android keeps today's bar (Pay Later pill, no language icon). */
+  const variants = useVariants()
+  const topPill = isIos ? variants.pill : 'bnpl'
+  const showLanguage = isIos && variants.od === '0-4'
+  /* sale variant: the bar is red only at rest (full bar); scrolled (collapsed) it is the usual
+     white glass, and it turns red again when the full bar comes back */
+  const saleBar = isIos && variants.sale === 'on'
   const [uiLayout] = useUiLayout()
   const committedPosture = useCommittedPosture()
   const committedSplit = useCommittedSplit()
@@ -255,9 +323,30 @@ export default function Home() {
     committedSplit === 'full'
       ? 4
       : 2
-  const chrome = useScrollChrome({ enabled: isIos, rootKey: `${uiLayout}:${committedPosture ?? ''}` })
   /* Duo with the side rail: the top bar is the search row only, the same height collapsed or not */
   const railLayout = uiLayout === 'duo' && postureUsesRail(committedPosture)
+  /* The bar collapses once the feed row would reach the collapsed bar (162 − 100 = 62, both
+     with the safe top, glassNav.css): until then the row rides under the full bar, after it
+     under the search row, so there is never an empty band between the bar and the row. It
+     comes back in full on any scroll up (hooks/useScrollChrome.js). */
+  /* sale variant: the full bar also holds the sale banner (between the avatar row and the
+     search), so it is taller by the banner's height — the same sum as --home-sale-banner-h in
+     glassNav.css (the banner image is 1015 × 223, at most 366px wide) */
+  const saleBannerH =
+    saleBar && !railLayout && typeof window !== 'undefined'
+      ? Math.min(window.innerWidth - 32, 366) * (223 / 1015)
+      : 0
+  const chrome = useScrollChrome({
+    enabled: isIos,
+    rootKey: `${uiLayout}:${committedPosture ?? ''}`,
+    collapseAt: Math.round(HOME_BAR_COLLAPSE_AT + saleBannerH),
+  })
+  /* iOS phone (and the upright Duo): the full bar — avatar row, search, "Delivering to" — is
+     out. The parallel-feed row then sticks under the full bar instead of the search row. */
+  const barFull = isIos && !railLayout && !chrome.collapsed
+  /* the "Delivering to" strip lives inside the glass bar on iOS (not on the Duo rail layout,
+     whose bar is the search row only); Android keeps it under the header */
+  const locationInBar = isIos && !railLayout
 
   /* iOS skin (phone and Duo): is the parallel-feed row docked under the bar? Only then does
      the collapsed bar's glass extend behind it (one sheet of glass), never as an empty band.
@@ -267,12 +356,13 @@ export default function Home() {
   const feedsRef = useRef(null)
   const feedsAnchorRef = useRef(null)
   const [feedsDocked, setFeedsDocked] = useState(false)
-  /* the scroll position at which the feed row docks under the top bar */
+  /* the scroll position at which the feed row docks under the (collapsed) top bar. The anchor
+     carries that bar's height as its scroll-margin-top (Home.css); the row's own `top` is not
+     used, as on iOS it follows the full bar while that is out. */
   const feedsDockY = () => {
     const anchor = feedsAnchorRef.current
-    const row = feedsRef.current
-    if (!anchor || !row) return null
-    return anchor.offsetTop - (parseFloat(getComputedStyle(row).top) || 0)
+    if (!anchor) return null
+    return anchor.offsetTop - (parseFloat(getComputedStyle(anchor).scrollMarginTop) || 0)
   }
   useEffect(() => {
     if (!isIos) {
@@ -331,7 +421,12 @@ export default function Home() {
     if ((cohortId ?? null) === id) return
     setCohortId(id)
     const dockY = feedsDockY()
-    if (dockY != null && getScrollY() > dockY) scrollRootTo(dockY)
+    if (dockY != null && getScrollY() > dockY) {
+      /* a jump back up is not the user scrolling up: the bar stays (or goes) collapsed, so the
+         new feed starts right under the docked row */
+      chrome.hold(true)
+      scrollRootTo(dockY)
+    }
   }
 
   /* The bar takes 220ms to collapse (glassNav.css). A jump past the dock point (scroll
@@ -349,10 +444,48 @@ export default function Home() {
   /* iPhone Duo folded: header actions live in the right rail */
   useRailActions([
     { id: 'profile', icon: 'profile', label: 'Account', onClick: () => openAccount() },
-    { id: 'translate', icon: 'translate', label: 'Language' },
+    /* the language button only for 0–4 order users, as in the top bar */
+    ...(showLanguage ? [{ id: 'translate', icon: 'translate', label: 'Language' }] : []),
     { id: 'wishlist', icon: 'heart', label: 'Wishlist', onClick: openTestGate },
     { id: 'cart', icon: 'cart', label: 'Cart', badge: cartCount, onClick: goToCart },
   ])
+
+  /* "Delivering to": inside the glass bar on iOS (under the search row; it stays when the bar
+     collapses, only the avatar row goes), under the header on Android and the Duo rail layout */
+  const locationStrip = (
+    <div
+      className={`home-location${announceStore ? ' home-location--announce' : ''}${
+        deliverySheetEnabled ? ' home-location--tappable' : ''
+      }`}
+      onClick={deliverySheetEnabled ? () => setDeliverySheetOpen(true) : undefined}
+    >
+      <span>
+        {storeLabelOn ? (
+          <span className="home-location-store" style={{ '--store-icon': `url("${storeIcon}")` }} aria-hidden="true" />
+        ) : (
+          <PinIcon />
+        )}{' '}
+        Delivering to{' '}
+        <strong>
+          {/* Pickup regulars: once the pickup prices have rolled in, it swaps to their store */}
+          {pickupStoreName ? <SwapText text={deliveringTo} /> : pincodeLabel}
+        </strong>
+      </span>
+      {/* Pickup regulars on a feed-price demo: the strip opens the delivery-type sheet */}
+      {deliverySheetEnabled ? (
+        <button
+          type="button"
+          className="home-location-open"
+          aria-label="Change delivery type"
+          onClick={() => setDeliverySheetOpen(true)}
+        >
+          <ChevronRightIcon />
+        </button>
+      ) : (
+        <PickupPriceSwitch fallback={<button type="button"><ChevronRightIcon /></button>} />
+      )}
+    </div>
+  )
 
   /* Restore the feed position when coming back from a PDP */
   useEffect(() => {
@@ -370,7 +503,7 @@ export default function Home() {
   return (
     <div
       ref={homeRef}
-      className={`home has-bottom-nav${showOfdBar ? ' home--ofd' : ''}${homeBar ? ' home--nudge' : ''}${feedsDocked && (collapseSettled || railLayout) ? ' home--feeds-docked' : ''}`}
+      className={`home has-bottom-nav${showOfdBar ? ' home--ofd' : ''}${homeBar ? ' home--nudge' : ''}${feedsDocked && (collapseSettled || railLayout) ? ' home--feeds-docked' : ''}${barFull ? ' home--bar-full' : ''}${saleBar ? ' home--sale' : ''}`}
     >
       {isListening && (
         <div className="voice-modal-overlay" onClick={() => recognitionRef.current?.stop()}>
@@ -387,23 +520,48 @@ export default function Home() {
           </div>
         </div>
       )}
-      <header className={`home-header${isIos && chrome.collapsed ? ' home-header--collapsed' : ''}`}>
+      <header
+        className={`home-header${isIos && chrome.collapsed ? ' home-header--collapsed' : ''}${saleBar && !chrome.collapsed ? ' home-header--sale' : ''}`}
+      >
         <div className="home-header-row">
           <div className="home-user-row">
             {/* the profile picture opens the Account screen */}
             <button type="button" className="home-user" aria-label="Profile" onClick={openAccount}>
               <img className="home-avatar" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=80" alt="" />
             </button>
-            {/* loan entry point (in place of the user's name) */}
-            <button type="button" className="home-loan-pill" aria-label="Loan limit up to ₹2000">
-              <LoanIcon />
-              <span>Limit upto ₹2000</span>
-            </button>
+            {/* the pill in place of the user's name: Refer and Earn · Personal loan · Pay Later
+                limit (iOS variant; Android always shows the Pay Later limit) */}
+            {topPill === 'refer' ? (
+              <button type="button" className="home-loan-pill home-loan-pill--refer" aria-label="Refer and Earn">
+                <GiftIcon />
+                <span>Refer and Earn</span>
+              </button>
+            ) : topPill === 'pl' ? (
+              /* "Personal loan upto ₹60,000" does not fit beside the language icon at 430px */
+              <button type="button" className="home-loan-pill home-loan-pill--pl" aria-label="Personal loan up to ₹60,000">
+                <CashBundleIcon />
+                <span>Loan upto ₹60,000</span>
+              </button>
+            ) : (
+              /* Android keeps today's label */
+              <button
+                type="button"
+                className="home-loan-pill"
+                aria-label={isIos ? 'Pay Later limit up to ₹2000' : 'Loan limit up to ₹2000'}
+              >
+                <LoanIcon />
+                <span>Limit upto ₹2000</span>
+              </button>
+            )}
           </div>
           <div className="home-actions">
             {/* wishlist · cart on both skins (line icons on Android, glass capsules on iOS) */}
             {/* the heart is the entry to the user-testing setup (pincode → COD / non-COD cohort);
                 the wishlist itself is on the Account screen */}
+            {showLanguage && (
+              /* Meesho's coloured अ/A language icon, as in today's app (top right, before the heart) */
+              <button type="button" className="home-header-language" aria-label="Language"><img src={languageIcon} alt="" /></button>
+            )}
             <button type="button" className="home-header-wishlist" aria-label="Wishlist" onClick={openTestGate}><HeartIcon /></button>
             <button type="button" className="cart-badge-host" aria-label={cartAriaLabel(cartCount)} onClick={goToCart}>
               <CartIcon />
@@ -411,6 +569,13 @@ export default function Home() {
             </button>
           </div>
         </div>
+        {/* sale variant: the sale banner rides on the red bar between the avatar row and the
+            search; it goes with the avatar row when the bar collapses (to white glass) */}
+        {saleBar && (
+          <div className="home-sale-banner">
+            <img src={saleBannerSrc} alt="First Sunday Maha Sale: up to 70% off, 6th July" draggable="false" />
+          </div>
+        )}
         <div className="home-search-wrap">
           <div className="home-search">
             <SearchIcon />
@@ -421,27 +586,28 @@ export default function Home() {
               onClick={openSearch}
               type="search"
               className="home-search-input"
-              placeholder={isIos ? 'Search for ‘Kurtis’' : "Search for 'kurtis'"}
+              placeholder={showLanguage ? 'Search by Keyword or Product ID' : isIos ? 'Search for ‘Kurtis’' : "Search for 'kurtis'"}
               aria-label="Search products"
             />
-            {!isIos && (
-              <button type="button" className={`home-search-icon-btn${isListening ? ' home-search-icon-btn--listening' : ''}`} aria-label={isListening ? 'Stop listening' : 'Voice search'} onClick={startVoiceSearch}><MicIcon /></button>
-            )}
-            {isIos && <span className="home-search-divider" aria-hidden />}
+            {/* mic and camera sit inside the pill on both skins (iOS: Figma Liquid Glass 47:5246) */}
+            <button type="button" className={`home-search-icon-btn${isListening ? ' home-search-icon-btn--listening' : ''}`} aria-label={isListening ? 'Stop listening' : 'Voice search'} onClick={startVoiceSearch}><MicIcon /></button>
             <button type="button" className="home-search-icon-btn" aria-label="Camera search"><CameraIcon /></button>
           </div>
-          {isIos && (
-            /* Liquid Glass: the mic floats as its own circle beside the search pill */
-            <button type="button" className={`home-search-mic${isListening ? ' home-search-mic--listening' : ''}`} aria-label={isListening ? 'Stop listening' : 'Voice search'} onClick={startVoiceSearch}><MicIcon /></button>
-          )}
         </div>
+        {locationInBar && locationStrip}
       </header>
 
-      <div className="home-location">
-        <span><PinIcon /> Delivering to <strong>{getSelectedPincode() ? `Nagpur - ${getSelectedPincode()}` : 'Bengaluru - 560068'}</strong></span>
-        {/* ?feedPrice=switch (Pickup regulars): "Self pickup" switch in the chevron's place */}
-        <PickupPriceSwitch fallback={<button type="button"><ChevronRightIcon /></button>} />
-      </div>
+      {!locationInBar && locationStrip}
+      {deliverySheetOpen && (
+        <HomeDeliverySheet
+          onClose={() => setDeliverySheetOpen(false)}
+          onStoreChange={() => setStoreTick((n) => n + 1)}
+        />
+      )}
+      {/* 'address': their shop's address first, flying into "Delivering to" */}
+      {addressFeed && <StoreAddressIntro store={pickupStore} onLand={onAddressLand} />}
+      {/* the big green "Store discount" arrow over the feed, just before the prices roll down */}
+      {(feedPriceVariant === 'roll' || addressFeed) && <StoreDiscountOverlay />}
 
       {/* Parallel feeds (in place of the category bar): sticks under the top bar on scroll */}
       <div ref={feedsAnchorRef} className="home-feeds-anchor" aria-hidden="true" />
@@ -501,31 +667,12 @@ export default function Home() {
       {/* shop by category: on the pink band under the feed row, scrolls away with the page */}
       <section className="home-subcats" aria-label="Shop by category">
         <div className="home-subcats-row">
-          {/* pickup regulars: budget tiles first, the price in place of a photo */}
-          {retained &&
-            BUDGET_BANDS.map((max) => (
-              <button
-                key={`budget-${max}`}
-                type="button"
-                className="home-subcat home-subcat--budget"
-                aria-label={budgetTitle(max)}
-                onClick={() => openBudget(max)}
-              >
-                <span className="home-subcat-img home-subcat-price" aria-hidden="true">
-                  <span className="home-subcat-price-rupee">₹</span>
-                  {max}
-                </span>
-                <span className="home-subcat-label" aria-hidden="true">
-                  ₹{max} <span className="home-subcat-nowrap">&amp; below</span>
-                </span>
-              </button>
-            ))}
           {subcategories.map((item) => (
             <button
               key={item.id}
               type="button"
-              className={`home-subcat${item.isNew ? ' home-subcat--new' : ''}`}
-              onClick={() => openCategory(item.id, item.isNew)}
+              className="home-subcat"
+              onClick={() => openCategory(item.id)}
             >
               <span className="home-subcat-img">
                 <img
@@ -538,17 +685,14 @@ export default function Home() {
                   }}
                 />
               </span>
-              {item.isNew && <span className="home-subcat-tag">New for you</span>}
               <span className="home-subcat-label">{item.label}</span>
-              {item.isNew && (
-                <span className="home-subcat-from">
-                  from ₹{showPickupPrice ? pickupPrice(item.fromPrice) : item.fromPrice}
-                </span>
-              )}
             </button>
           ))}
         </div>
       </section>
+
+      {/* 'banner' / 'toggle': one line at the top of the feed says every price has the ₹10 off */}
+      {['banner', 'toggle', 'coupon'].includes(feedPriceVariant) && <PickupDiscountBanner />}
 
       <ProductCardGrid
         columns={feedColumns}
@@ -594,7 +738,11 @@ export default function Home() {
         />
       )}
       <BottomNav active="home" />
-      <SearchSheet ref={searchSheetRef} onSubmit={goToSearch} />
+      <SearchSheet
+        ref={searchSheetRef}
+        onSubmit={goToSearch}
+        placeholder={showLanguage ? 'Search by Keyword or Product ID' : undefined}
+      />
     </div>
   )
 }

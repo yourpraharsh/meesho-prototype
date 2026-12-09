@@ -88,6 +88,11 @@
   flex: 1;
   min-width: 0;
   border: none;
+  /* iPhone Safari draws its own (grey) search field inside type="search" inputs: off, so the
+     pill's white shows through on every skin (Home, the search sheet) */
+  -webkit-appearance: none;
+  appearance: none;
+  border-radius: 0;
   background: transparent;
   font: inherit;
   color: var(--grey-base);
@@ -355,41 +360,6 @@
 
 .home-cat-item--tag.home-cat-item--active .home-cat-label--tag {
   background: var(--jamun-t2);
-}
-
-/* Sort / Filter bar — now only on the search results page (Home's was replaced by the
-   shop-by-category row), which keeps it inside its own sticky header */
-.home-toolbar {
-  position: relative;
-  display: flex;
-  align-items: stretch;
-  padding: 0;
-  background: var(--white);
-  border-bottom: 1px solid var(--grey-t3-divider);
-}
-
-.home-toolbar-btn {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 14px 8px;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--grey-base);
-  background: var(--white);
-  border: none;
-  border-radius: 0;
-}
-
-.home-toolbar-btn:not(:last-child) {
-  border-right: 1px solid var(--grey-t3-divider);
-}
-
-.home-toolbar-btn svg {
-  flex-shrink: 0;
-  color: var(--grey-t1);
 }
 
 /* Product feed — masonry (stagger) or uniform grid (V04–V06) */
@@ -707,7 +677,7 @@
   color: var(--grey-t1);
 }
 
-body.ui-ios.shape-round .wishlist-drawer-item-drop {
+body.ui-ios:is(.shape-round, .shape-buttons) .wishlist-drawer-item-drop {
   border-radius: var(--sq-pill);
 }
 
@@ -757,8 +727,9 @@ body.ui-ios.shape-round .wishlist-drawer-item-drop {
    strip. Android skin only — the iOS / Duo glass bars keep their own design.
    ===================================================================== */
 body:not(.ui-ios) .home {
-  /* the sort / filter bar docks under this taller header: 8 + 40 (avatar row) + 16 + 40 search + 8 */
-  --home-sticky-header-h: calc(var(--safe-top) + 112px);
+  /* what stays of the header once scrolled (its top row scrolls away, see the end of this file):
+     8 + 40 search + 8 — sticky rows dock under this */
+  --home-sticky-header-h: calc(var(--safe-top) + 56px);
 }
 
 body:not(.ui-ios) .home-header {
@@ -904,8 +875,11 @@ body:not(.ui-ios) .home-location button {
   --home-band-pink: #fde9f8;
 }
 
+/* a zero-height marker right above the sticky feed row; its scroll margin is the (collapsed)
+   bar the row docks under, so Home reads the dock line in px from it (feedsDockY) */
 .home-feeds-anchor {
   height: 0;
+  scroll-margin-top: var(--home-sticky-header-h);
 }
 
 .home-categories.home-feeds {
@@ -1172,7 +1146,7 @@ body:not(.ui-ios) .home-location button {
   white-space: nowrap;
 }
 
-body.ui-ios.shape-round .home-subcat-tag {
+body.ui-ios:is(.shape-round, .shape-buttons) .home-subcat-tag {
   border-radius: var(--sq-pill);
 }
 
@@ -1217,3 +1191,103 @@ body.ui-ios.shape-round .home-subcat-tag {
   width: 20px;
   height: 20px;
 }
+
+/* ---------- Pickup regulars: "Delivering to <store>" announces itself ----------
+   As the pickup prices finish rolling, the strip glows green with a shine sweeping across, the pin
+   pops into a store glyph and the store name lands in green, then it all settles back
+   (Home.jsx announceStore). Android only for now: iOS is left as it is until it ships. */
+.home-location-store {
+  display: inline-block;
+  flex: none;
+  width: 16px;
+  height: 14px;
+  background: var(--green-base);
+  -webkit-mask: var(--store-icon) center / contain no-repeat;
+  mask: var(--store-icon) center / contain no-repeat;
+  animation: home-loc-pop 560ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+body:not(.ui-ios) .home-location--announce {
+  position: relative;
+  overflow: hidden;
+  animation: home-loc-glow 2400ms cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+
+body:not(.ui-ios) .home-location--announce::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0.9) 50%, rgba(255, 255, 255, 0) 70%);
+  transform: translateX(-100%);
+  animation: home-loc-shine 1000ms cubic-bezier(0.65, 0, 0.35, 1) 300ms both;
+}
+
+body:not(.ui-ios) .home-location--announce strong {
+  animation: home-loc-text 2400ms ease-in-out both;
+}
+
+@keyframes home-loc-glow {
+  0% { background-color: var(--grey-t5-subdued); box-shadow: inset 0 0 0 0 rgba(3, 141, 99, 0); }
+  14% { background-color: var(--green-t2); box-shadow: inset 0 0 0 1.5px var(--green-base); }
+  70% { background-color: var(--green-t2); box-shadow: inset 0 0 0 1.5px rgba(3, 141, 99, 0.5); }
+  100% { background-color: var(--grey-t5-subdued); box-shadow: inset 0 0 0 0 rgba(3, 141, 99, 0); }
+}
+
+@keyframes home-loc-shine {
+  to { transform: translateX(100%); }
+}
+
+/* no end keyframe: it eases back to the strip's own colour */
+@keyframes home-loc-text {
+  0%, 70% { color: var(--green-base); }
+}
+
+@keyframes home-loc-pop {
+  0% { transform: scale(0.3); opacity: 0; }
+  60% { transform: scale(1.3); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-location-store,
+  body:not(.ui-ios) .home-location--announce,
+  body:not(.ui-ios) .home-location--announce::after,
+  body:not(.ui-ios) .home-location--announce strong {
+    animation: none;
+  }
+}
+
+/* 0–4 order users (iOS): Meesho's coloured अ/A language icon in its glass circle */
+.home-header-language img {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+
+/* Pickup regulars: the whole "Delivering to" strip opens the delivery-type sheet */
+.home-location--tappable {
+  cursor: pointer;
+}
+
+.home-location .home-location-open {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* ---------- Android: the top row scrolls away, the search stays ----------
+   The header sticks 56px above the top edge: scrolling slides the avatar · loan pill · wishlist ·
+   cart row up and out with the page, and the search field pins at the top (8 + 40 + 8). Things
+   that stick under the header (parallel feeds, the pickup banner / coupon) sit under that 56px.
+   Scroll-linked, so it moves with the finger and the page never jumps. iOS has its own bar. */
+body:not(.ui-ios) .home-header {
+  top: -56px;
+}
+

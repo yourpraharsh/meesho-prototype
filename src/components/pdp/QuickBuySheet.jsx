@@ -6,22 +6,23 @@ import { applyDeliveryType, DELIVERY_TYPE } from '../../utils/deliveryTypes'
 import { computePaymentOptions, getPayableForSelection } from '../../utils/paymentMethods'
 import { goToOrderSuccess } from '../../utils/orderSuccess'
 import { recordPlacedOrder } from '../../utils/orders'
-import { fromToday, reachDays, weekdayIn } from '../order/odp/orderHelpers'
+import { fromToday, reachDays } from '../order/odp/orderHelpers'
+import { publicUrl } from '../../utils/publicUrl'
 import { getUserPaymentCohort } from '../../utils/userPaymentProfile'
 import { REVIEW_VARIANT } from '../../constants/reviewVariants'
 import { getHeroImageForProduct } from '../../data/categoryProductImages'
-import { isGalleryLookLayer } from '../../utils/vskuGalleryLooks'
 import {
-  getHoldArm,
   getRetainedProfile,
-  getWaitingParcel,
-  holdForNewOrder,
   rememberCheckout,
 } from '../../utils/retained'
 import { getPickupSelectionVariant, pickupFirst } from '../../utils/pickupSelection'
 import { GPayIcon, PaytmMark, PhonePeMark } from '../review/upiBrandMarks'
 import radioOnIcon from '../../assets/review-sot/check-on.svg'
 import radioOffIcon from '../../assets/review-sot/radio-off.svg'
+import metaPinIcon from '../../assets/review-sot/meta-pin.svg'
+import metaWalkIcon from '../../assets/review-sot/meta-walk.svg'
+
+const QB_STORE_PHOTO = publicUrl('/stores/demo-store.png')
 import '../VskuPills.css'
 import '../BuyNowSheet.css'
 import '../../styles/pdp-sot/buy-now-sheet.css'
@@ -31,7 +32,6 @@ import './QuickBuySheet.css'
 const RETURN_TYPE_ID = 'all_easy'
 /* the payment step after the default review prices for the prepaid cohort (PaymentOrder V1) */
 const PAYMENT_COHORT = 'prepaid'
-const IMAGE_FALLBACK = 'https://placehold.co/120x160/f2f2f6/8b8ba3?text=Meesho'
 
 const CloseIcon = () => (
   <svg viewBox="0 0 24 24" fill="none" width="24" height="24" aria-hidden>
@@ -85,8 +85,6 @@ export default function QuickBuySheet({
   selectedOptions,
   onSelectOption,
   oosOptionIds,
-  usualSize = null,
-  image,
   onClose,
 }) {
   const navigate = useNavigate()
@@ -96,13 +94,14 @@ export default function QuickBuySheet({
   const upi = profile.lastUpi
   /* "optimise selection" lab (?sel=): 'top' / 'hide' pre-pick pickup even after a home order;
      'hide' shows only the pickup row until its Change reveals home */
-  const [selection] = useState(getPickupSelectionVariant)
+  const [selection] = useState(() => getPickupSelectionVariant('sheet'))
   const [deliveryTypeId, setDeliveryTypeId] = useState(() =>
     !store || (profile.lastDeliveryTypeId === DELIVERY_TYPE.HOME && !pickupFirst(selection))
       ? DELIVERY_TYPE.HOME
       : DELIVERY_TYPE.PICKUP,
   )
-  const [homeRevealed, setHomeRevealed] = useState(selection !== 'hide')
+  /* Home delivery is always listed under the store (selection 'top') */
+  const homeRevealed = selection !== 'hide'
   const [sizeNudge, setSizeNudge] = useState(false)
   const placingRef = useRef(false)
   const [placing, setPlacing] = useState(false)
@@ -119,6 +118,8 @@ export default function QuickBuySheet({
     [product, selectedOptions, deliveryTypeId],
   )
   const { baseOrder, order, isPickup, paymentOptions } = quote
+  /* home delivery costs this much more than store pickup (the per-item pickup saving) */
+  const homeExtra = applyDeliveryType(baseOrder, DELIVERY_TYPE.PICKUP).pickupSavings
   /* never hidden while it is the choice */
   const showHome = homeRevealed || !isPickup || !store
   const payable = getPayableForSelection(paymentOptions, upi.id)
@@ -137,17 +138,6 @@ export default function QuickBuySheet({
     return new Set(sold).size > 1 ? prices : null
   }, [functionalLayer, product, selectedOptions, oosOptionIds])
 
-  const colourLabel = useMemo(() => {
-    const layer = product?.vsku?.layers?.find(
-      (l) => l.layer_type === 'VISUAL' && !isGalleryLookLayer(l) && (l.options?.length ?? 0) > 1,
-    )
-    return layer?.options?.find((o) => o.option_id === selectedOptions[layer.axis_id])?.label ?? null
-  }, [product, selectedOptions])
-  const sizeLabel = functionalLayer?.options?.find((o) => o.option_id === sizeOptionId)?.label ?? null
-  const sizeText = sizeLabel && (/size/i.test(functionalLayer?.axis_label ?? '') ? `Size ${sizeLabel}` : sizeLabel)
-  const itemMeta = [colourLabel, sizeText]
-    .filter(Boolean)
-    .join(' · ')
 
   const checkoutState = () =>
     buildCheckoutState(product, product?.vsku?.layers, selectedOptions, RETURN_TYPE_ID, functionalLayer)
@@ -159,24 +149,6 @@ export default function QuickBuySheet({
     return false
   }
 
-  const handleChangeStore = () => {
-    if (!requireSize()) return
-    navigate(
-      { pathname: `/product/${product.product_id}/review`, search: location.search },
-      {
-        state: {
-          returnTo: location.state?.returnTo,
-          checkout: checkoutState(),
-          deliveryTypeId: DELIVERY_TYPE.PICKUP,
-          storeId: store?.id ?? null,
-          paymentMethodId: upi.id,
-          /* the review opens with both options shown and the store list open */
-          revealDelivery: true,
-          openStores: true,
-        },
-      },
-    )
-  }
 
   const handleChangePayment = () => {
     if (!requireSize()) return
@@ -206,7 +178,7 @@ export default function QuickBuySheet({
     /* pickup: savings vs COD already carry the pickup discount, so success keeps home discounts */
     const successOrder = isPickup ? { ...order, totalDiscount: baseOrder.totalDiscount } : order
     const saved = (successOrder.totalDiscount ?? 0) + Math.max(0, paymentOptions.cod.payable - payable)
-    const entry = recordPlacedOrder({
+    recordPlacedOrder({
       productId: String(product.product_id ?? product.id),
       title: product.title,
       image: getHeroImageForProduct(product) || product?.hero_image_url || '',
@@ -225,9 +197,6 @@ export default function QuickBuySheet({
       storeId: isPickup ? store?.id : undefined,
       paymentMethodId,
     })
-    if (isPickup && store && getHoldArm() === 'a' && getWaitingParcel(store.id)) {
-      holdForNewOrder(entry.id)
-    }
     await goToOrderSuccess(navigate, { paymentMethodId, paymentOptions, order: successOrder })
   }
 
@@ -251,47 +220,26 @@ export default function QuickBuySheet({
           </button>
         </div>
 
-        <div className="qb-item">
-          <img
-            className="qb-item-img"
-            src={image || IMAGE_FALLBACK}
-            alt=""
-            onError={(e) => {
-              e.target.onerror = null
-              e.target.src = IMAGE_FALLBACK
-            }}
-          />
-          <div className="qb-item-body">
-            <p className="qb-item-title">{product.title}</p>
-            {itemMeta && <p className="qb-item-meta">{itemMeta}</p>}
-          </div>
-        </div>
-
         {functionalLayer && (
           <section className="qb-section" aria-label={`Select ${functionalLayer.axis_label}`}>
             <h3 className="buy-now-sheet-section-label">Select {functionalLayer.axis_label}</h3>
-            <div
-              className={`pdp-vsku-options-wrap buy-now-sheet-size-options${usualSize ? ' pdps-usual-wrap' : ''}`}
-            >
+            <div className="pdp-vsku-options-wrap buy-now-sheet-size-options">
               <div className="pdp-vsku-options">
                 {functionalLayer.options?.map((opt) => {
                   const isSelected = opt.option_id === sizeOptionId
                   const isOos = oosOptionIds?.has(opt.option_id)
-                  const isUsual = usualSize != null && opt.label === usualSize
                   return (
                     <div key={opt.option_id} className="pdp-vsku-option-wrap">
                       <button
                         type="button"
                         disabled={isOos}
                         aria-pressed={isSelected}
-                        aria-label={isUsual ? `${opt.label}, you usually buy` : undefined}
                         className={`pdp-vsku-pill${isSelected ? ' selected' : ''}${isOos ? ' oos' : ''}`}
                         onClick={() => {
                           onSelectOption(functionalLayer.axis_id, opt.option_id)
                           setSizeNudge(false)
                         }}
                       >
-                        {isUsual && <span className="pdps-usual-tag">You usually buy</span>}
                         {opt.label}
                       </button>
                       {sizePrices && !isOos && (
@@ -314,34 +262,45 @@ export default function QuickBuySheet({
           <h3 className="buy-now-sheet-section-label">Delivery</h3>
           <div className="qb-options" role="radiogroup" aria-label="Delivery">
             {store && (
-              <div className={`qb-option${isPickup ? ' qb-option--selected' : ''}`}>
+              /* the review page's store card: photo, name, landmark, walk (PM, 4 Dec) */
+              <div className={`qb-option qb-option--store${isPickup ? ' qb-option--selected' : ''}`}>
                 <button
                   type="button"
                   role="radio"
                   aria-checked={isPickup}
+                  aria-label={`Store pickup at ${store.name}`}
                   className="qb-option-main"
                   onClick={() => setDeliveryTypeId(DELIVERY_TYPE.PICKUP)}
                 >
                   <img className="qb-radio" src={isPickup ? radioOnIcon : radioOffIcon} alt="" aria-hidden />
-                  <span className="qb-option-body">
-                    <span className="qb-option-title">Pickup at {store.name}</span>
-                    <span className="qb-option-sub">Reaches the store by {weekdayIn(reachIn)}</span>
+                  <span className="qb-store">
+                    <img
+                      className="qb-store-photo"
+                      src={store.photo || QB_STORE_PHOTO}
+                      alt=""
+                      loading="lazy"
+                      onError={(e) => {
+                        e.currentTarget.onerror = null
+                        e.currentTarget.src = QB_STORE_PHOTO
+                      }}
+                    />
+                    <span className="qb-store-body">
+                      <span className="qb-store-name">{store.name}</span>
+                      <span className="qb-store-meta">
+                        <span className="qb-meta-icon" aria-hidden>
+                          <img src={metaPinIcon} alt="" width={16} height={16} />
+                        </span>
+                        {store.landmark}
+                      </span>
+                      <span className="qb-store-meta">
+                        <span className="qb-meta-icon" aria-hidden>
+                          <img src={metaWalkIcon} alt="" width={16} height={16} />
+                        </span>
+                        {store.walk}
+                      </span>
+                    </span>
                   </span>
                 </button>
-                {showHome ? (
-                  <button type="button" className="qb-link qb-option-link" onClick={handleChangeStore}>
-                    Change store
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    className="qb-link qb-option-link"
-                    aria-label="Change delivery"
-                    onClick={() => setHomeRevealed(true)}
-                  >
-                    Change
-                  </button>
-                )}
               </div>
             )}
             {showHome && (
@@ -358,10 +317,11 @@ export default function QuickBuySheet({
                   onClick={() => setDeliveryTypeId(DELIVERY_TYPE.HOME)}
                 >
                   <img className="qb-radio" src={!isPickup ? radioOnIcon : radioOffIcon} alt="" aria-hidden />
-                  <span className="qb-option-body">
+                  <span className="qb-option-body qb-option-body--row">
                     <span className="qb-option-title">Deliver to Home</span>
+                    {/* what home delivery costs over store pickup (PM, 4 Dec: no total here) */}
+                    {homeExtra > 0 && <span className="qb-option-extra">+₹{homeExtra}</span>}
                   </span>
-                  <span className="qb-option-price">₹{baseOrder.orderTotal}</span>
                 </button>
               </div>
             )}
@@ -395,15 +355,18 @@ export default function QuickBuySheet({
           </div>
         </section>
 
-        <button
-          type="button"
-          className="buy-now-sheet-cta qb-cta"
-          disabled={placing}
-          aria-disabled={!sizeValid}
-          onClick={handlePay}
-        >
-          Pay ₹{payable} with {upi.label}
-        </button>
+        {/* the Buy Now sheet's footer: a glass bar on the iOS skin, no box on Android */}
+        <div className="buy-now-sheet-footer">
+          <button
+            type="button"
+            className="buy-now-sheet-cta qb-cta"
+            disabled={placing}
+            aria-disabled={!sizeValid}
+            onClick={handlePay}
+          >
+            Pay ₹{payable} with {upi.label}
+          </button>
+        </div>
       </div>
     </div>
   )

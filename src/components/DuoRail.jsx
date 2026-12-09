@@ -3,7 +3,8 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { useScrollActivity } from '../hooks/useScrollActivity'
 import { useRail } from '../context/RailContext'
 import { postureSplits, postureUsesRail, useCommittedPosture, useCommittedSplit, useUiLayout } from '../utils/uiTheme'
-import { NAV_ITEMS } from './BottomNav'
+import { useNavItems } from './BottomNav'
+import languageIcon from '../assets/account/language.svg'
 import '../styles/cart-sot/badge.css'
 import CartBadge, { cartAriaLabel } from './cart/CartBadge'
 import './DuoRail.css'
@@ -16,14 +17,8 @@ const ICONS = {
       <path d="M10 17L5 12L9.99996 7M5 12H19" {...stroke} strokeWidth={1.5} />
     </svg>
   ),
-  translate: (
-    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden>
-      <rect x="3" y="3" width="11" height="11" rx="2.5" {...stroke} />
-      <rect x="10" y="10" width="11" height="11" rx="2.5" {...stroke} fill="var(--white)" />
-      <text x="5.4" y="12" fontSize="8" fontWeight="600" fill="currentColor" fontFamily="system-ui">अ</text>
-      <text x="12.6" y="18.8" fontSize="7.5" fontWeight="700" fill="currentColor" fontFamily="system-ui">A</text>
-    </svg>
-  ),
+  /* Meesho's coloured अ/A language icon, the same as the iOS top bars */
+  translate: <img src={languageIcon} width="20" height="20" alt="" aria-hidden />,
   search: (
     <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden>
       <circle cx="11" cy="11" r="7" {...stroke} />
@@ -157,8 +152,10 @@ export default function DuoRail() {
   const toolbarCompressed = isStand && standOpen && Boolean(activeTab)
 
   const tabsCollapsed = isStand ? !standOpen : scrolling && !held
-  const current = NAV_ITEMS.find((item) => item.id === activeTab)
-  const MarkIcon = (isStand && current ? current : NAV_ITEMS[0]).Icon
+  /* the rail's tabs follow the Loans-tab variant, like the bottom bar */
+  const navItems = useNavItems()
+  const current = navItems.find((item) => item.id === activeTab)
+  const MarkIcon = (isStand && current ? current : navItems[0]).Icon
 
   if (layout === 'duo' && (posture === 'portrait' || posture === 'laptop')) return <DuoTopStatus />
   if (!railOn) return null
@@ -178,7 +175,7 @@ export default function DuoRail() {
       >
         <MarkIcon active />
       </button>
-      {NAV_ITEMS.map(({ id, label, to, Icon }) => {
+      {navItems.map(({ id, label, to, Icon }) => {
         const isActive = id === activeTab
         const go = to && !isActive ? () => navigate(to) : undefined
         return (

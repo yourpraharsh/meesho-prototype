@@ -1,0 +1,166 @@
+/* Store-discount overlay over Home's feed (StoreDiscountOverlay.jsx): a light scrim, the
+   "Store discount" label, and a big green arrow dropping down — then the prices roll. */
+.sdo {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.sdo-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.sdo-scrim {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 48%, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.72) 45%, rgba(255, 255, 255, 0.35) 100%);
+  animation: sdo-scrim 2200ms ease-out both;
+}
+
+.sdo-stack {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  animation: sdo-stack-out 2200ms ease-in both;
+}
+
+.sdo-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 16px 28px 18px;
+  border-radius: 20px;
+  background: var(--green-base);
+  box-shadow: 0 12px 32px rgba(3, 141, 99, 0.35);
+  color: var(--white);
+  font-family: var(--font-mier);
+  text-align: center;
+  animation: sdo-card-in 460ms cubic-bezier(0.2, 0.9, 0.25, 1.2) both;
+}
+
+/* the store glyph in green on a white disc */
+.sdo-card-store {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 6px;
+  border-radius: 50%;
+  background: var(--white);
+}
+
+.sdo-card-store-glyph {
+  display: block;
+  width: 24px;
+  height: 21px;
+  background: var(--green-base);
+  -webkit-mask: var(--store-icon) center / contain no-repeat;
+  mask: var(--store-icon) center / contain no-repeat;
+}
+
+.sdo-card-eyebrow {
+  font: var(--subtitle1);
+  color: rgba(255, 255, 255, 0.92);
+}
+
+/* Headline2 — Bold 29/36, white, between two DS confetti glyphs */
+.sdo-card-amount {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: var(--headline2);
+  letter-spacing: 0.01em;
+  color: var(--white);
+}
+
+.sdo-card-confetti {
+  display: block;
+  width: 22px;
+  height: 22px;
+  animation: sdo-confetti 900ms ease-out 200ms both;
+}
+
+.sdo-card-confetti--flip {
+  transform: scaleX(-1);
+  animation-name: sdo-confetti-flip;
+}
+
+.sdo-card-sub {
+  font: var(--caption1);
+  color: rgba(255, 255, 255, 0.88);
+}
+
+/* the arrow drops inside its lane, fading in at the top and out at the bottom */
+.sdo-arrow-lane {
+  position: relative;
+  width: 96px;
+  height: 250px;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 70%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 70%, transparent 100%);
+}
+
+.sdo-arrow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 96px;
+  height: 96px;
+  animation: sdo-arrow-drop 1000ms cubic-bezier(0.55, 0, 0.35, 1) 650ms both;
+}
+
+@keyframes sdo-scrim {
+  0% { opacity: 0; }
+  12% { opacity: 1; }
+  72% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes sdo-stack-out {
+  0%, 74% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(16px); }
+}
+
+@keyframes sdo-card-in {
+  0% { opacity: 0; transform: translateY(-10px) scale(0.85); }
+  70% { opacity: 1; transform: translateY(0) scale(1.03); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes sdo-confetti {
+  0% { opacity: 0; transform: scale(0.4) rotate(-20deg); }
+  60% { opacity: 1; transform: scale(1.2) rotate(6deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0); }
+}
+
+@keyframes sdo-confetti-flip {
+  0% { opacity: 0; transform: scaleX(-1) scale(0.4) rotate(-20deg); }
+  60% { opacity: 1; transform: scaleX(-1) scale(1.2) rotate(6deg); }
+  100% { opacity: 1; transform: scaleX(-1) scale(1) rotate(0); }
+}
+
+@keyframes sdo-arrow-drop {
+  0% { transform: translateY(-100px); }
+  50% { transform: translateY(78px); }
+  66% { transform: translateY(66px); }
+  100% { transform: translateY(255px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sdo { display: none; }
+}
+

@@ -1,5 +1,7 @@
 import { publicUrl } from '../utils/publicUrl'
-import forYouBag from '../assets/home/for-you-bag.svg'
+/* the For You feed's icon: a pink 3D shopping bag (cut from the design; the earlier flat Visual
+   Library bag is for-you-bag.svg) */
+import forYouBag from '../assets/home/for-you-bag-3d.png'
 /**
  * Home category icon nav — legacy browse chips + user-test cohort mapping.
  * Cohorts reuse the same home-cat-item visual; legacy rows kept for quick search jumps.

@@ -414,7 +414,7 @@ function DeliveryOtpCard({ otp }) {
           {done === 'copy' ? 'Copied' : 'Copy'}
         </button>
         <button type="button" className="odp-otp-card-btn" onClick={share}>
-          <span className="odp-otp-card-icon odp-otp-card-icon--mask" style={{ '--icon': `url(${shareSrc})` }} aria-hidden />
+          <span className="odp-otp-card-icon odp-otp-card-icon--mask" style={{ '--icon': `url("${shareSrc}")` }} aria-hidden />
           {done === 'share' ? 'Copied' : 'Share'}
         </button>
       </div>

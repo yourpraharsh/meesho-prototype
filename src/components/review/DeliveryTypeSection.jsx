@@ -11,14 +11,12 @@ import ClosingStoreIcon from './ClosingStoreIcon'
 import { getPickupWindow, parseHoursRange } from '../../utils/pickupVariants'
 import { getPickupVariantComponents } from './pickupVariants/registry'
 import { isCodTestUser } from '../../utils/testPincode'
-import { getHoldArm, getWaitingParcel } from '../../utils/retained'
 import { UpiOnlyStrip, UpiOnlySheet } from './CodUpiEducation'
 import metaPinIcon from '../../assets/review-sot/meta-pin.svg'
 import metaWalkIcon from '../../assets/review-sot/meta-walk.svg'
 import actionMapIcon from '../../assets/review-sot/action-map.svg'
 import actionCallIcon from '../../assets/review-sot/action-call.svg'
 import chevronDownIcon from '../../assets/review-sot/chevron-down.svg'
-import checkOnIcon from '../../assets/review-sot/check-on.svg'
 /* store FAQ sheet icons: Visual Library informative multi-tone set (Figma yjtiUIeUX7iqKQG2NOYbHZ) */
 import faqBoxIcon from '../../assets/store-faq/faq-box-closed.svg'
 import faqShieldIcon from '../../assets/store-faq/faq-shield-check.svg'
@@ -106,7 +104,9 @@ const StoreBadge = () => (
   <img className="dtr-store-badge" src={publicUrl('/badges/m-store.svg')} alt="Meesho Store" height={16} />
 )
 
-function StoreCard({ store, radio = false, selected = false, onCallStore = null, lastStore = false }) {
+/* `bare` (Pickup regulars, who know their store): photo, name, landmark and walk only — no
+   m-Store badge, no tags, no See Map / Call Store */
+function StoreCard({ store, radio = false, selected = false, onCallStore = null, lastStore = false, bare = false }) {
   const mapsHref =
     store.mapsHref ??
     `https://www.google.com/maps/search/${encodeURIComponent(`${store.name} ${store.landmark}`)}`
@@ -115,7 +115,7 @@ function StoreCard({ store, radio = false, selected = false, onCallStore = null,
       <StorePhoto src={store.photo} />
       <div className="dtr-store-body">
         <h3 className="dtr-store-name">{store.name}</h3>
-        {lastStore ? (
+        {bare ? null : lastStore ? (
           <span className="dtr-store-tags">
             <StoreBadge />
             <span className="dtr-store-last">Your last store</span>
@@ -130,6 +130,7 @@ function StoreCard({ store, radio = false, selected = false, onCallStore = null,
           <WalkIcon /> {store.walk}
         </p>
         {/* no store-hours row (Self-pickup v2): the hours live in the Call Store sheet */}
+        {!bare && (
         <div className="dtr-store-actions">
           <a
             className="dtr-store-action"
@@ -165,6 +166,7 @@ function StoreCard({ store, radio = false, selected = false, onCallStore = null,
             )
           )}
         </div>
+        )}
       </div>
       {radio && (
         <span className="dtr-store-radio-col">
@@ -654,26 +656,6 @@ export function StoreFaqSheet({ store, deliveryEta, showArrival = true, variant 
   )
 }
 
-const DAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
-const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-const DAY_MS = 24 * 60 * 60 * 1000
-
-/* The pickup card's line about a parcel already waiting at this store (retained only), or null.
-   Hold arm A: ops keep it until the new order arrives; arm B: it leaves on its usual last day
-   (a concrete date is fine, the parcel is already there). */
-function waitingParcelNote(parcel) {
-  if (!parcel) return null
-  if (getHoldArm() === 'a') return 'Kept with your waiting parcel — collect both together'
-  const today = new Date()
-  today.setHours(0, 0, 0, 0)
-  /* the day it reached the store (as the ODP counts it): today, or HOLD - 1 days ago on its last day */
-  const reached =
-    parcel.pickupStage === 'last-day'
-      ? today.getTime() - (PICKUP_HOLD_DAYS - 1) * DAY_MS
-      : parcel.arrivedAt ?? today.getTime()
-  const last = new Date(reached + (PICKUP_HOLD_DAYS - 1) * DAY_MS)
-  return `Your other parcel is at this store till ${DAY_SHORT[last.getDay()]}, ${last.getDate()} ${MONTH_SHORT[last.getMonth()]}`
-}
 
 /**
  * State behind the section: the pickup store (closest pre-selected, or `initialStoreId`), the
@@ -747,7 +729,6 @@ export function useDeliveryTypeChoice({
      page that opened on the last choice: one that opened elsewhere (e.g. pickup first after a
      home checkout) has no line and no blank gap */
   const [openedOnLastChoice] = useState(usingLastChoice)
-  const waitingNote = useMemo(() => waitingParcelNote(getWaitingParcel(activeStore?.id)), [activeStore?.id])
 
   /* Pickup-anytime lab (Figma 2146:110053) — variant slots around the pickup card. */
   const variantComponents = getPickupVariantComponents(pickupVariant?.key)
@@ -832,7 +813,6 @@ export function useDeliveryTypeChoice({
     lastStoreId,
     usingLastChoice,
     openedOnLastChoice,
-    waitingNote,
     selection,
     pickupOnTop: selection === 'top' || hideChoice,
     /* 'hide' and not revealed: render DeliveryToBlock instead of the two cards */
@@ -865,9 +845,6 @@ export function DeliveryTypeSection({ choice, deliveryEta, onChangeAddress }) {
     setFaqStore,
     lastChoice,
     lastStoreId,
-    usingLastChoice,
-    openedOnLastChoice,
-    waitingNote,
     pickupOnTop,
     showDeliveryTo,
     choiceOpen,
@@ -920,13 +897,8 @@ export function DeliveryTypeSection({ choice, deliveryEta, onChangeAddress }) {
         store={activeStore}
         onCallStore={() => setFaqStore(activeStore)}
         lastStore={lastStoreId != null && activeStore.id === lastStoreId}
+        bare={Boolean(lastChoice)}
       />
-      {waitingNote && (
-        <p className="dtr-waiting">
-          <img src={faqBoxIcon} alt="" width={20} height={20} aria-hidden />
-          <span>{waitingNote}</span>
-        </p>
-      )}
       <div className="dtr-card-divider" aria-hidden />
       <button
         type="button"
@@ -1021,14 +993,6 @@ export function DeliveryTypeSection({ choice, deliveryEta, onChangeAddress }) {
           </span>
         </p>
       )}
-      {/* retained: opened on the last checkout's choice; fades (keeping its space) once changed.
-          A page that opened on another choice has no line at all */}
-      {lastChoice && openedOnLastChoice && (
-        <p className={`dtr-last-choice${usingLastChoice ? '' : ' dtr-last-choice--off'}`} aria-hidden={!usingLastChoice}>
-          <img src={checkOnIcon} alt="" width={14} height={14} aria-hidden />
-          Using your last choice
-        </p>
-      )}
 
       {/* Deliver to Home · Deliver to Meesho Pickup Store ('top' / 'hide': pickup first) */}
       {pickupOnTop ? (
@@ -1061,8 +1025,7 @@ function DeliveryToBlock({ choice, deliveryEta }) {
     pickupTotal,
     setFaqStore,
     lastStoreId,
-    usingLastChoice,
-    waitingNote,
+    lastChoice,
     setChoiceOpen,
   } = choice
   return (
@@ -1087,12 +1050,6 @@ function DeliveryToBlock({ choice, deliveryEta }) {
           </span>
         </p>
       )}
-      {usingLastChoice && (
-        <p className="dtr-last-choice">
-          <img src={checkOnIcon} alt="" width={14} height={14} aria-hidden />
-          Using your last choice
-        </p>
-      )}
       <div className="dtr-card dtr-deliver-to-card">
         <div className="dtr-card-head">
           {isPickup ? (
@@ -1115,13 +1072,8 @@ function DeliveryToBlock({ choice, deliveryEta }) {
               store={activeStore}
               onCallStore={() => setFaqStore(activeStore)}
               lastStore={lastStoreId != null && activeStore.id === lastStoreId}
+              bare={Boolean(lastChoice)}
             />
-            {waitingNote && (
-              <p className="dtr-waiting">
-                <img src={faqBoxIcon} alt="" width={20} height={20} aria-hidden />
-                <span>{waitingNote}</span>
-              </p>
-            )}
           </>
         ) : (
           <div className="dtr-card-address">

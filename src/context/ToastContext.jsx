@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { useLocation } from 'react-router-dom'
 import infoIcon from '../assets/cart-sot/cart-snackbar-info.svg'
 import heartIcon from '../assets/cart-sot/cart-snackbar-heart.svg'
+import storeIcon from '../assets/pdp-sot/size/soldby-store.svg'
 import '../styles/cart-sot/toast.css'
 
 /**
@@ -11,12 +12,12 @@ import '../styles/cart-sot/toast.css'
  * device screen in the Duo preview).
  *
  *   const { show } = useToast()
- *   show({ text, icon: 'info' | 'heart', action: { label, onClick }, offset: 76, duration })
+ *   show({ text, icon: 'info' | 'heart' | 'store', action: { label, onClick }, offset: 76, duration })
  * `offset` (px) lifts it above a page's sticky footer. It closes when the page changes, so a
  * "View Cart" action never outlives the page that offered it.
  */
 const ToastContext = createContext(null)
-const ICONS = { info: infoIcon, heart: heartIcon }
+const ICONS = { info: infoIcon, heart: heartIcon, store: storeIcon }
 
 export function ToastProvider({ children }) {
   const [toast, setToast] = useState(null)
@@ -58,7 +59,7 @@ export function ToastHost() {
   const icon = ICONS[toast.icon]
   return (
     <div key={toast.id} className="app-toast" role="status" style={{ '--toast-offset': `${toast.offset}px` }}>
-      {icon && <img className="app-toast-icon" src={icon} alt="" aria-hidden />}
+      {icon && <img className={`app-toast-icon app-toast-icon--${toast.icon}`} src={icon} alt="" aria-hidden />}
       <span className="app-toast-text">{toast.text}</span>
       {toast.action && (
         <button

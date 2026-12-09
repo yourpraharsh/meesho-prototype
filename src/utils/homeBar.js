@@ -17,6 +17,7 @@
 import { getOrderById, getOrdersForListing, getRetainedSampleOrders, getUniqueFeedProducts, updateOrder } from './orders'
 import { DELIVERY_TYPE, getPickupStores } from './deliveryTypes'
 import { IS_DUO_COVER } from './duoCoverEmbed'
+import { getFeedPriceVariant } from './feedPrice'
 import { OPEN_GATE_EVENT } from './testPincode'
 import {
   collectedOrder,
@@ -219,6 +220,8 @@ export function getHomeBar() {
     if (bar) return bar
   }
   if (!isRetainedUser()) return null
+  /* the feed-price demos (roll / banner / toggle) keep Home clear: no automatic bottom bars */
+  if (getFeedPriceVariant() !== 'off') return null
   for (const kind of RETAINED_ORDER) {
     if (dismissed.has(kind)) continue
     const bar = buildBar(kind, false)

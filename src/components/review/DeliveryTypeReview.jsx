@@ -1,4 +1,6 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import storeIcon from '../../assets/pdp-sot/size/soldby-store.svg'
+import { pickupCopy } from '../../utils/pickupComms'
 import { useRailActions } from '../../context/RailContext'
 import { getHeroImageForProduct } from '../../data/categoryProductImages'
 import { ReviewDiscountMarker } from '../plp/PlpPriceMarkers'
@@ -147,6 +149,7 @@ export default function DeliveryTypeReview({
   onChangeAddress,
   onContinue,
   pickupVariant = null,
+  pickupOff = false,
   items = null,
   initialStoreId = null,
   onStoreChange = null,
@@ -188,8 +191,42 @@ export default function DeliveryTypeReview({
     storeSheetAtStart,
   })
   const { activeStore, isPickup, pickupSavings, effectiveOrder, treatment, variantProps } = choice
-  /* retained: "Continue · Pickup at <store>" (the store icon and name on a second line) */
-  const ctaStore = lastChoice && isPickup ? activeStore?.name : null
+  /* the CTA is a plain "Continue" (PM, 3 Dec: no store line under it) */
+  const ctaStore = null
+  /* Pickup regulars landing on pickup: the top green band rotates between "Store discount of ₹10
+     already applied" and the usual "₹X OFF on this order" — 3 rounds (store, total ×3), each
+     line held 2.2s, every change a 0.76s upward crossfade — and rests on the total (Buy Now).
+     The cart review has no total band, so there the store line simply stays. Picking Home
+     ends it on the total. */
+  const storeNote = Boolean(lastChoice) && isPickup && pickupSavings > 0
+  const BAND_LAST_STEP = 5 /* steps 0…5: store, total, store, total, store, total */
+  const [band, setBand] = useState(() => ({
+    step: Boolean(lastChoice) && isPickup ? 0 : BAND_LAST_STEP,
+    swapping: false,
+  }))
+  useEffect(() => {
+    if (isCart || (band.step >= BAND_LAST_STEP && !band.swapping)) return undefined
+    const timer = setTimeout(
+      () => setBand((b) => (b.swapping ? { ...b, swapping: false } : { step: b.step + 1, swapping: true })),
+      band.swapping ? 760 : 2200,
+    )
+    return () => clearTimeout(timer)
+  }, [band, isCart])
+  useEffect(() => {
+    if (!isPickup && band.step < BAND_LAST_STEP) setBand({ step: BAND_LAST_STEP, swapping: false })
+  }, [isPickup, band.step])
+  const bandLine = (step) => (storeNote && step % 2 === 0 ? 'store' : 'total')
+  const bandNow = bandLine(band.step)
+  const bandBefore = band.swapping ? bandLine(band.step - 1) : null
+  /* wording: "store pickup", or their shop by name (utils/pickupComms) */
+  const reviewCopy = pickupCopy('review', pickupSavings)
+  const storeLine = (
+    <>
+      <span className="dtr-offer-store-icon" style={{ '--store-icon': `url("${storeIcon}")` }} aria-hidden="true" />
+      <span className="dtr-offer-highlight">{reviewCopy.strong}</span>
+      <span className="dtr-offer-rest">{reviewCopy.rest}</span>
+    </>
+  )
 
   const heroSrc = isCart
     ? null
@@ -221,21 +258,52 @@ export default function DeliveryTypeReview({
         {!isCart && <span className="review-shell-step-spacer" aria-hidden />}
       </header>
 
-      {/* the "₹X OFF on this order" band: Buy Now only (the app's cart review has none) */}
+      {/* the "₹X OFF on this order" band: Buy Now only (the app's cart review has none).
+          Pickup regulars see the store-discount line in it first, then the total slides in */}
       {!isCart && effectiveOrder.totalDiscount > 0 && (
         <div className="dtr-offer" role="status">
-          <p className="dtr-offer-text">
-            <span className="dtr-offer-highlight">₹{effectiveOrder.totalDiscount} OFF</span>
-            <span className="dtr-offer-rest">on this order</span>
-          </p>
+          <div className="dtr-offer-stack">
+            {[bandBefore, bandNow].map((line, i) => {
+              if (!line) return null
+              const leaving = i === 0
+              return (
+                <p
+                  key={`${band.step - (leaving ? 1 : 0)}-${line}`}
+                  className={`dtr-offer-text dtr-offer-layer${
+                    band.swapping ? (leaving ? ' dtr-offer-layer--out' : ' dtr-offer-layer--in') : ''
+                  }`}
+                  aria-hidden={leaving || undefined}
+                >
+                  {line === 'store' ? (
+                    storeLine
+                  ) : (
+                    <>
+                      <span className="dtr-offer-highlight">₹{effectiveOrder.totalDiscount} OFF</span>
+                      <span className="dtr-offer-rest">on this order</span>
+                    </>
+                  )}
+                </p>
+              )
+            })}
+          </div>
           {treatment?.OfferBandExtra && <treatment.OfferBandExtra {...variantProps} />}
+        </div>
+      )}
+      {isCart && storeNote && (
+        <div className="dtr-offer" role="status">
+          <p className="dtr-offer-text">{storeLine}</p>
         </div>
       )}
 
       <div className="review-shell-body dtr-body">
         {/* Cart: Select Delivery Type comes first — home vs store pickup for the whole cart;
             no "Order will reach by" line (each row already shows its delivery date) */}
-        {isCart && <DeliveryTypeSection choice={choice} onChangeAddress={onChangeAddress} />}
+        {isCart &&
+          (pickupOff ? (
+            <CartAddressSection address={address} onChangeAddress={onChangeAddress} />
+          ) : (
+            <DeliveryTypeSection choice={choice} onChangeAddress={onChangeAddress} />
+          ))}
         {/* 'hide': Buy Now's delivery choice is the "Delivery to" area, at the top */}
         {!isCart && selection === 'hide' && (
           <DeliveryTypeSection choice={choice} deliveryEta={deliveryEta} onChangeAddress={onChangeAddress} />
@@ -269,9 +337,12 @@ export default function DeliveryTypeReview({
         )}
 
         {/* Buy Now: Select Delivery Type under the item */}
-        {!isCart && selection !== 'hide' && (
-          <DeliveryTypeSection choice={choice} deliveryEta={deliveryEta} onChangeAddress={onChangeAddress} />
-        )}
+        {!isCart && selection !== 'hide' &&
+          (pickupOff ? (
+            <DeliveryAddressSection deliveryEta={deliveryEta} address={address} onChangeAddress={onChangeAddress} />
+          ) : (
+            <DeliveryTypeSection choice={choice} deliveryEta={deliveryEta} onChangeAddress={onChangeAddress} />
+          ))}
 
         {/* Price details — cart: always-open block (cart 1:1149), one Total Discount row */}
         {isCart ? (
@@ -395,5 +466,65 @@ export default function DeliveryTypeReview({
 
       <DeliveryTypeSheets choice={choice} />
     </div>
+  )
+}
+
+/* No pickup store for this pincode (?pickup=off): today's app — when it arrives and where, with
+   Change for the address (Design SoT "Review" 4557:135346), in place of Select Delivery Type */
+function DeliveryAddressSection({ deliveryEta, address, onChangeAddress }) {
+  return (
+    <section className="review-shell-section dtr-ship" aria-label="Delivery address">
+      {deliveryEta && (
+        <h2 className="dtr-ship-heading">
+          <span>Delivery by {deliveryEta}</span>
+        </h2>
+      )}
+      <div className="dtr-ship-row">
+        <div className="dtr-ship-body">
+          {(address?.name || address?.phone) && (
+            <p className="dtr-ship-name">
+              {address?.name}
+              {address?.name && address?.phone && <span className="review-shell-meta-dot" aria-hidden />}
+              {address?.phone && <span className="dtr-ship-phone">{address.phone}</span>}
+            </p>
+          )}
+          <p className="dtr-ship-line">
+            {address?.line}
+            {address?.pin ? ` - ${address.pin}` : ''}
+          </p>
+        </div>
+        <button type="button" className="dtr-ship-change" onClick={() => onChangeAddress?.()}>
+          Change
+        </button>
+      </div>
+    </section>
+  )
+}
+
+/* The cart without a pickup store (?pickup=off): the delivery address on top, Change beside its
+   title (Cart Usability "Review" 1043:41738) — each item row already shows its delivery date */
+function CartAddressSection({ address, onChangeAddress }) {
+  return (
+    <section className="review-shell-section dtr-ship dtr-ship--cart" aria-label="Delivery address">
+      <div className="dtr-ship-row dtr-ship-row--title">
+        <h2 className="dtr-ship-heading dtr-ship-heading--pin">Delivery Address</h2>
+        <button type="button" className="dtr-ship-change" onClick={() => onChangeAddress?.()}>
+          Change
+        </button>
+      </div>
+      <div className="dtr-ship-body">
+        {(address?.name || address?.phone) && (
+          <p className="dtr-ship-name">
+            {address?.name}
+            {address?.name && address?.phone && <span className="review-shell-meta-dot" aria-hidden />}
+            {address?.phone && <span className="dtr-ship-phone">{address.phone}</span>}
+          </p>
+        )}
+        <p className="dtr-ship-line">
+          {address?.line}
+          {address?.pin ? ` - ${address.pin}` : ''}
+        </p>
+      </div>
+    </section>
   )
 }

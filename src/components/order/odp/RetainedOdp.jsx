@@ -203,7 +203,7 @@ export function ShareLinkCard() {
       <p className="odp-rt-body">Send them your link. They pick it, you order it and collect it on your next walk.</p>
       <div className="odp-share-actions">
         <button type="button" className="odp-otp-card-btn" onClick={share}>
-          <span className="odp-otp-card-icon odp-otp-card-icon--mask" style={{ '--icon': `url(${shareSrc})` }} aria-hidden />
+          <span className="odp-otp-card-icon odp-otp-card-icon--mask" style={{ '--icon': `url("${shareSrc}")` }} aria-hidden />
           Share my link
         </button>
       </div>

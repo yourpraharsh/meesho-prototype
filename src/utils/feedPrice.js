@@ -3,21 +3,27 @@
  * (RETAINED_PICKUP_SAVINGS, one unit) shown on feed / grid product cards. New shoppers never see
  * any of it.
  *
- * Demo switch: ?feedPrice=drop|switch|offer|off (read once into sessionStorage, then taken out of
- * the URL, like ?homeBar):
- *   drop   (default) every card shows the pickup price; % off / ₹ off follow it
- *   switch a "Self pickup" switch in Home's "Delivering to" strip, ON by default:
- *          ON = pickup prices (as drop), OFF = today's prices
- *   offer  price as today; the "₹X with COD" line becomes "₹<pickup> with Store pickup + UPI"
+ * Demo switch: ?feedPrice=roll|banner|toggle|off (read once into sessionStorage, then taken out
+ * of the URL, like ?homeBar). Every version prices the cards at the pickup price ("UPI + Store"):
+ *   roll   (default) with all the animation: the "Store discount" overlay, prices rolling down,
+ *          "Delivering to" swapping to their store
+ *   banner no animation: a "₹10 off applied on all products" banner at the top of the feed
+ *   toggle the banner with an on / off switch (ON by default; OFF = today's prices)
+ *   coupon the banner as a bold, taller coupon (₹10 OFF stub · dashed tear line · notches)
+ *   address roll, led by their shop's address: a card with the store comes up first and flies into
+ *          "Delivering to", then the store-discount drop plays and the prices roll
  *   off    cards as today
+ * Old links keep working: drop → roll, switch → toggle, offer → off.
  */
 import { useSyncExternalStore } from 'react'
 import { RETAINED_PICKUP_SAVINGS } from './deliveryTypes'
 import { IS_DUO_COVER } from './duoCoverEmbed'
 import { isRetainedUser } from './retained'
 
-export const FEED_PRICE_VARIANTS = ['drop', 'switch', 'offer', 'off']
-const DEFAULT_VARIANT = 'drop'
+export const FEED_PRICE_VARIANTS = ['roll', 'address', 'banner', 'toggle', 'coupon', 'off']
+const VARIANT_ALIASES = { drop: 'roll', switch: 'toggle', offer: 'off' }
+const DEFAULT_VARIANT = 'roll'
+const normalise = (v) => VARIANT_ALIASES[v] ?? v
 const VARIANT_KEY = 'meesho-feed-price'
 const SWITCH_KEY = 'meesho-feed-pickup-switch'
 /* fired on window when the switch changes, so every mounted card re-prices at once */
@@ -43,21 +49,34 @@ const write = (key, value) => {
 /* read once per page load, then dropped from the address bar (not in the Duo cover copy) */
 if (typeof window !== 'undefined' && !IS_DUO_COVER) {
   const url = new URL(window.location.href)
-  const asked = url.searchParams.get('feedPrice')
-  if (asked != null) {
+  const raw = url.searchParams.get('feedPrice')
+  const asked = raw == null ? null : normalise(raw)
+  if (raw != null) {
     if (FEED_PRICE_VARIANTS.includes(asked)) {
       write(VARIANT_KEY, asked)
-      /* a fresh switch demo starts ON */
-      if (asked === 'switch') write(SWITCH_KEY, null)
+      /* a fresh link starts on store pickup (ON) and plays the overlay again */
+      write(SWITCH_KEY, null)
+      write('meesho-feed-overlay-seen', null)
     }
     url.searchParams.delete('feedPrice')
     window.history.replaceState(window.history.state, '', url)
   }
 }
 
-/** The demo variant for this tab ('drop' unless ?feedPrice chose another). */
+/** True once the moderator (or a link) has picked a feed version for this tab. */
+export const feedPriceChosen = () => FEED_PRICE_VARIANTS.includes(normalise(read(VARIANT_KEY)))
+
+/** The tester gate's pick (null forgets it): a fresh pick starts on store pickup and replays the
+ *  overlay. */
+export function setFeedPriceVariant(value) {
+  write(VARIANT_KEY, value == null ? null : normalise(value))
+  write(SWITCH_KEY, null)
+  write('meesho-feed-overlay-seen', null)
+}
+
+/** The demo variant for this tab ('roll' unless ?feedPrice chose another). */
 export function getFeedPriceVariant() {
-  const stored = read(VARIANT_KEY)
+  const stored = normalise(read(VARIANT_KEY))
   return FEED_PRICE_VARIANTS.includes(stored) ? stored : DEFAULT_VARIANT
 }
 
@@ -69,6 +88,63 @@ export function getPickupSwitchOn() {
 export function setPickupSwitchOn(on) {
   write(SWITCH_KEY, on ? null : 'off')
   window.dispatchEvent(new Event(FEED_PICKUP_SWITCH_EVENT))
+}
+
+/* ---- Store-discount overlay (StoreDiscountOverlay on Home) ----
+   While it plays the reveal gate is shut: cards keep today's price, then roll down to the pickup
+   price as it ends. It plays the first time a tab's Home shows pickup prices (again after a
+   fresh ?feedPrice link) and every time the Self pickup switch is turned ON. */
+export const FEED_OVERLAY_EVENT = 'meesho-feed-overlay'
+const FEED_REVEAL_EVENT = 'meesho-feed-reveal'
+const OVERLAY_SEEN_KEY = 'meesho-feed-overlay-seen'
+let revealOpen = true
+let revealFallback = null
+
+/** Shut the gate (cards hold today's price); it re-opens by itself after `ms` as a safety net. */
+export function holdFeedReveal(ms = 3000) {
+  revealOpen = false
+  clearTimeout(revealFallback)
+  revealFallback = setTimeout(releaseFeedReveal, ms)
+  window.dispatchEvent(new Event(FEED_REVEAL_EVENT))
+}
+
+/** Open the gate: held cards roll to the pickup price now. */
+export function releaseFeedReveal() {
+  clearTimeout(revealFallback)
+  if (revealOpen) return
+  revealOpen = true
+  window.dispatchEvent(new Event(FEED_REVEAL_EVENT))
+}
+
+const subscribeReveal = (onChange) => {
+  window.addEventListener(FEED_REVEAL_EVENT, onChange)
+  return () => window.removeEventListener(FEED_REVEAL_EVENT, onChange)
+}
+
+/** False while the store-discount overlay is playing. */
+export function useFeedRevealOpen() {
+  return useSyncExternalStore(subscribeReveal, () => revealOpen, () => true)
+}
+
+/** Whether Home should open with the overlay (pickup prices showing and not seen in this tab). */
+export function overlayDueOnLoad() {
+  if (!isRetainedUser() || read(OVERLAY_SEEN_KEY)) return false
+  return getFeedPriceVariant() === 'roll' && getPickupSwitchOn()
+}
+
+/** 'address': whether Home should open with the store-address card (then the overlay). */
+export function addressIntroDueOnLoad() {
+  if (!isRetainedUser() || read(OVERLAY_SEEN_KEY)) return false
+  return getFeedPriceVariant() === 'address' && getPickupSwitchOn()
+}
+
+/** Play the store-discount overlay now (the address card calls it as it lands). */
+export function playStoreDiscountOverlay() {
+  window.dispatchEvent(new Event(FEED_OVERLAY_EVENT))
+}
+
+export function markOverlaySeen() {
+  write(OVERLAY_SEEN_KEY, '1')
 }
 
 /** Card price with the pickup saving taken off (never below ₹0). */
@@ -122,10 +198,10 @@ const snapshot = () =>
 
 /**
  * Feed price state for the current shopper.
- *   variant         'drop' | 'switch' | 'offer' | 'off' ('off' for a new shopper)
- *   switchOn        the Home switch (meaningful in 'switch')
+ *   variant         'roll' | 'address' | 'banner' | 'toggle' | 'coupon' | 'off' ('off' for a new shopper)
+ *   switchOn        the banner's switch (meaningful in 'toggle')
  *   showPickupPrice cards show the pickup price in place of today's
- *   showPickupOffer cards add the "with Store pickup + UPI" line
+ *   animated        'roll' / 'address': the overlay, rolling prices and the store swap play
  *   pickupPrice     price → pickup price
  */
 export function useFeedPickupPrice() {
@@ -134,8 +210,9 @@ export function useFeedPickupPrice() {
   return {
     variant,
     switchOn,
-    showPickupPrice: variant === 'drop' || (variant === 'switch' && switchOn),
-    showPickupOffer: variant === 'offer',
+    /* switchOn is also the Home delivery sheet's choice: Home delivery = today's prices */
+    showPickupPrice: ['roll', 'address', 'banner', 'toggle', 'coupon'].includes(variant) && switchOn,
+    animated: variant === 'roll' || variant === 'address',
     pickupPrice: pickupPriceOf,
   }
 }

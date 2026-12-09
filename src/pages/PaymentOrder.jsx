@@ -21,10 +21,7 @@ import {
 import { goToOrderSuccess } from '../utils/orderSuccess'
 import { recordPlacedOrder } from '../utils/orders'
 import {
-  getHoldArm,
   getRetainedProfile,
-  getWaitingParcel,
-  holdForNewOrder,
   isRetainedUser,
   rememberCheckout,
 } from '../utils/retained'
@@ -272,7 +269,6 @@ export default function PaymentOrder({ cart = false }) {
   const canPlaceOrder = useStep2PaymentLayout
     ? canPlaceOrderOnUnifiedCheckout(paymentMethodId, extendedRows)
     : true
-  const needsPayOnlineInstrument = useStep2PaymentLayout && paymentMethodId === 'pay_online'
   const qrSeed = cart ? `cart-${order.orderTotal}` : `${product.product_id ?? product.id}-${order.orderTotal}`
   const selectedPayable = getPayableForSelection(paymentOptions, paymentMethodId)
   /* retained paying with an app or card: one "Pay ₹X with <app>" button; COD / Pay Later keep the bar */
@@ -335,13 +331,11 @@ export default function PaymentOrder({ cart = false }) {
     return firstId
   }
 
-  /* retained: the next checkout starts on these choices; arm A holds a parcel waiting at the
-     same store until this order arrives */
+  /* retained: the next checkout starts on these choices (this order only) */
   const afterRetainedOrder = (newOrderId) => {
     if (!isRetainedUser()) return
     const placedTypeId = deliveryTypeId ?? DELIVERY_TYPE.HOME
     rememberCheckout({ deliveryTypeId: placedTypeId, storeId: isPickup ? storeId : null, paymentMethodId })
-    if (isPickup && getHoldArm() === 'a' && getWaitingParcel(storeId)) holdForNewOrder(newOrderId)
   }
 
   const handlePlaceOrder = async () => {
@@ -418,11 +412,6 @@ export default function PaymentOrder({ cart = false }) {
             </div>
           ) : (
             <>
-              {(needsPayOnlineInstrument || !paymentMethodId) && (
-                <p className="payment-page-footer-nudge" role="status">
-                  Select a payment method to place order
-                </p>
-              )}
               {/* Figma 167:26493 — Action bar / Info + 1 CTA */}
               <div className="pays-actionbar">
                 <div className="pays-actionbar-info">

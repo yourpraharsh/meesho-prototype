@@ -1,0 +1,106 @@
+/* Home delivery-type bottom sheet (HomeDeliverySheet.jsx): the review page's delivery section in
+   a sheet. Sheet chrome follows the review page's store sheet (white, 16px top corners). */
+.hds-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  background: rgba(23, 23, 33, 0.55);
+  animation: hds-fade 220ms ease-out both;
+}
+
+.hds-sheet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  /* stays inside the app column (#root is 430px max), like the review page's store sheet */
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 430px;
+  max-height: 88%;
+  border-radius: 16px 16px 0 0;
+  background: var(--white);
+  animation: hds-up 320ms cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+
+.hds-grabber {
+  align-self: center;
+  width: 36px;
+  height: 4px;
+  margin: 8px 0 0;
+  border-radius: 2px;
+  background: var(--grey-t3-divider);
+}
+
+.hds-close {
+  position: absolute;
+  top: 10px;
+  right: 8px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--grey-base);
+  cursor: pointer;
+}
+
+/* the review page's section, without the page around it */
+.hds-sheet .review-shell.hds-body {
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 0;
+  background: var(--white);
+}
+
+.hds-sheet .hds-body .dtr-delivery {
+  margin: 0;
+  border: none;
+  box-shadow: none;
+}
+
+.hds-footer {
+  padding: 12px 16px calc(12px + var(--safe-bottom, 0px));
+  border-top: 1px solid var(--grey-t3-divider);
+}
+
+.hds-done {
+  width: 100%;
+  height: 48px;
+  border: none;
+  border-radius: 8px;
+  background: var(--jamun-base);
+  font: 600 16px/20px var(--font-mier);
+  color: var(--white);
+  cursor: pointer;
+}
+
+@keyframes hds-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes hds-up {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hds-backdrop,
+  .hds-sheet {
+    animation: none;
+  }
+}
+
+/* no address editing from Home: the home card shows the address only */
+.hds-body .dtr-card-change {
+  display: none;
+}

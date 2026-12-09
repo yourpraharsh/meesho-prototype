@@ -215,6 +215,13 @@
   color: #038d63;
 }
 
+/* the CTA's footer: no box of its own here, so the button lays out exactly as a direct child
+   of the sheet (Duo's flex sheets push it down with margin-top: auto). On the iOS phone skin
+   it is the glass CTA bar (glassNav.css). */
+.buy-now-sheet-footer {
+  display: contents;
+}
+
 .buy-now-sheet-cta {
   width: 100%;
   margin-top: 4px;
