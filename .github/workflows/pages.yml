@@ -1,4 +1,10 @@
 # Builds the prototype and publishes it to GitHub Pages on every push to main.
+#
+# Experiments are built alongside it, each from its own branch and served only under its own
+# sub-path — never part of the main site:
+#   branch retained-experience  →  https://<user>.github.io/<repo>/retained/
+# After pushing an experiment branch, re-run this workflow on main to publish it
+# (Actions → Deploy to GitHub Pages → Run workflow, or `gh workflow run pages.yml --ref main`).
 name: Deploy to GitHub Pages
 
 on:
@@ -34,6 +40,50 @@ jobs:
           BASE_PATH: /${{ github.event.repository.name }}/
       # deep links (/product/123, /faq-lab) load the app instead of a 404
       - run: cp dist/index.html dist/404.html
+
+      # ---- Pickup regulars experiment (branch retained-experience) → /retained/ ----
+      # if the branch is not there, or it does not build, the main site is still published
+      - id: retained
+        uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          ref: retained-experience
+          path: retained-src
+      - id: retained_build
+        if: steps.retained.outcome == 'success'
+        continue-on-error: true
+        working-directory: retained-src
+        run: |
+          npm ci
+          npx vite build --outDir "$GITHUB_WORKSPACE/dist/retained" --emptyOutDir
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}/retained/
+      - if: steps.retained_build.outcome == 'failure'
+        run: rm -rf dist/retained
+      # GitHub Pages has one 404 page (the main site's copy): a deep link under /retained/
+      # (/retained/product/123) is handed to the experiment, which restores the path before it starts
+      - if: steps.retained_build.outcome == 'success'
+        env:
+          EXPERIMENT_BASE: /${{ github.event.repository.name }}/retained/
+        run: |
+          node - <<'JS'
+          const fs = require('fs')
+          const base = process.env.EXPERIMENT_BASE
+          const inject = (file, js) => {
+            const html = fs.readFileSync(file, 'utf8')
+            if (!html.includes('<head>')) throw new Error(`no <head> in ${file}`)
+            fs.writeFileSync(file, html.replace('<head>', `<head>\n    <script>${js}</script>`))
+          }
+          inject(
+            'dist/404.html',
+            `(function(l){var r=${JSON.stringify(base)};if(l.pathname.indexOf(r)===0){l.replace(r+'?deep='+encodeURIComponent(l.pathname.slice(r.length)+l.search+l.hash))}})(location)`,
+          )
+          inject(
+            'dist/retained/index.html',
+            `(function(l){var m=/[?&]deep=([^&#]*)/.exec(l.search);if(m){history.replaceState(history.state,'',l.pathname+decodeURIComponent(m[1]))}})(location)`,
+          )
+          JS
+
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
