@@ -724,10 +724,19 @@ body.ui-ios .home-sale-banner img {
   user-select: none;
 }
 
-body.ui-ios .home-header--collapsed .home-sale-banner {
+/* the banner shows on the red bar only: it goes when the bar collapses, and stays away when the
+   full bar comes back white in the middle of the feed (Home.jsx saleRed) */
+body.ui-ios .home-header--collapsed .home-sale-banner,
+body.ui-ios .home-header:not(.home-header--sale) .home-sale-banner {
   max-height: 0;
   margin: 0;
   opacity: 0;
+}
+
+/* …and that white full bar is the usual height, so the feed row sticks right under it. The
+   page's own top padding keeps the banner's room (nothing in the feed moves) */
+body.ui-ios .home.home--sale.home--bar-full:not(.home--sale-red) .home-feeds {
+  top: calc(162px + var(--safe-top, 0px));
 }
 
 /* the Duo rail's bar is the search row only */
