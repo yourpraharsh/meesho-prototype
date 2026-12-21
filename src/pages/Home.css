@@ -918,6 +918,9 @@ body:not(.ui-ios) .home-location button {
 .home-feed-tile {
   position: relative;
   flex: 0 0 62px;
+  /* stay 62 wide whatever the art's own pixel size (the 4× cut-outs would otherwise widen the
+     tile to fit their capped 58px art plus padding) */
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
