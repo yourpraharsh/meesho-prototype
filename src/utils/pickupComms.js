@@ -19,7 +19,7 @@ export const pickupShopName = () => (isRetainedUser() ? getRetainedProfile().las
  *   banner   one line for the feed's sticky strip (bannerOff: the toggle's OFF line)
  *   coupon   { eyebrow, title } beside the coupon's "₹10 OFF" stub
  *   overlay  { eyebrow, sub } around the overlay's / ticket's big "₹10 OFF"
- *   review   { strong, rest } for the review page's top band
+ *   review   { strong, rest } for the review page's top band: only the amount big, first
  *   pdpPill  the product page's offer bubble name; pdpFree  the line under the COD price
  */
 export function pickupCopy(surface, amount) {
@@ -29,7 +29,7 @@ export function pickupCopy(surface, amount) {
     bannerOff: `Get ${off} on all products with ${PICKUP_PROGRAMME}`,
     coupon: { eyebrow: PICKUP_PROGRAMME, title: 'Applied on all products' },
     overlay: { eyebrow: PICKUP_PROGRAMME, sub: 'on every item you pick up' },
-    review: { strong: `${PICKUP_PROGRAMME} discount of ₹${amount}`, rest: 'already applied' },
+    review: { strong: `₹${amount}`, rest: `${PICKUP_PROGRAMME} discount already applied` },
     pdpPill: `UPI + ${PICKUP_PROGRAMME}`,
     pdpFree: `Free ${PICKUP_PROGRAMME}`,
   }

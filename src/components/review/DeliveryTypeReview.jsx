@@ -218,7 +218,7 @@ export default function DeliveryTypeReview({
   const bandLine = (step) => (storeNote && step % 2 === 0 ? 'store' : 'total')
   const bandNow = bandLine(band.step)
   const bandBefore = band.swapping ? bandLine(band.step - 1) : null
-  /* wording: "store pickup", or their shop by name (utils/pickupComms) */
+  /* wording (utils/pickupComms): "₹10" big, then "Meesho Store Pickup discount already applied" */
   const reviewCopy = pickupCopy('review', pickupSavings)
   const storeLine = (
     <>

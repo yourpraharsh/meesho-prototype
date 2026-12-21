@@ -19,11 +19,11 @@ import './StoreDiscountOverlay.css'
 const RELEASE_AT = 2050
 const END_AT = 2200
 
-/* 'ticket' (Roll): the card closes by itself after 5s — a green arc fills the close button's ring
+/* 'ticket' (Roll): the card closes by itself after 3s — a green arc fills the close button's ring
    from 0 to 100% over exactly that time, starting once the button has popped in — or sooner on a
    tap; the prices roll once it has gone */
 const TICKET_RING_DELAY_MS = 580 /* the close button's pop-in (260ms delay + 320ms) */
-const TICKET_AUTO_CLOSE_MS = 5000
+const TICKET_AUTO_CLOSE_MS = 3000
 const TICKET_HOLD_MS = 10 * 60 * 1000 /* the reveal gate's safety net, far past any read */
 const TICKET_OUT_MS = 240
 
@@ -35,7 +35,7 @@ const reducedMotion = () =>
  *  - 'drop' (Address): the green card and the big green arrow dropping, gone in 2.2s by itself
  *  - 'ticket' (Roll): a green overlay and a white vertical ticket (as the "₹60 OFF on your 1st
  *    order" pop-up): "Meesho Store Pickup", ₹10 OFF in green, the kirana-store art at its foot and a
- *    close button above whose ring fills as a 5s countdown; it closes by itself when the ring is
+ *    close button above whose ring fills as a 3s countdown; it closes by itself when the ring is
  *    full (or sooner on the X / any tap), then the prices roll */
 export default function StoreDiscountOverlay({ look = 'drop' }) {
   const ticket = look === 'ticket'
@@ -130,7 +130,7 @@ export default function StoreDiscountOverlay({ look = 'drop' }) {
           <button
             type="button"
             className="sdo-ticket-close"
-            aria-label="Close (closes by itself in 5 seconds)"
+            aria-label={`Close (closes by itself in ${TICKET_AUTO_CLOSE_MS / 1000} seconds)`}
             onClick={close}
             autoFocus
             style={{ '--sdo-ring-delay': `${TICKET_RING_DELAY_MS}ms`, '--sdo-ring-ms': `${TICKET_AUTO_CLOSE_MS}ms` }}

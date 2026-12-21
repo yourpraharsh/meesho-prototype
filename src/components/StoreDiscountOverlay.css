@@ -198,7 +198,7 @@
   margin-top: -24px; /* the pair sits a little above the middle, as in the design */
 }
 
-/* white disc, grey ring, green X; a green arc fills the ring as the 5s countdown */
+/* white disc, grey ring, green X; a green arc fills the ring as the 3s countdown */
 .sdo-ticket-close {
   position: relative;
   display: grid;
@@ -245,7 +245,7 @@
   stroke-linecap: round;
   stroke-dasharray: 100;
   stroke-dashoffset: 100;
-  animation: sdo-ticket-ring var(--sdo-ring-ms, 5000ms) linear var(--sdo-ring-delay, 580ms) both;
+  animation: sdo-ticket-ring var(--sdo-ring-ms, 3000ms) linear var(--sdo-ring-delay, 580ms) both;
 }
 
 @keyframes sdo-ticket-ring {
