@@ -19,7 +19,11 @@ import './StoreDiscountOverlay.css'
 const RELEASE_AT = 2050
 const END_AT = 2200
 
-/* 'ticket' (Roll): the card stays until the shopper closes it; the prices roll once it has gone */
+/* 'ticket' (Roll): the card closes by itself after 5s — a green arc fills the close button's ring
+   from 0 to 100% over exactly that time, starting once the button has popped in — or sooner on a
+   tap; the prices roll once it has gone */
+const TICKET_RING_DELAY_MS = 580 /* the close button's pop-in (260ms delay + 320ms) */
+const TICKET_AUTO_CLOSE_MS = 5000
 const TICKET_HOLD_MS = 10 * 60 * 1000 /* the reveal gate's safety net, far past any read */
 const TICKET_OUT_MS = 240
 
@@ -31,7 +35,8 @@ const reducedMotion = () =>
  *  - 'drop' (Address): the green card and the big green arrow dropping, gone in 2.2s by itself
  *  - 'ticket' (Roll): a green overlay and a white vertical ticket (as the "₹60 OFF on your 1st
  *    order" pop-up): their shop's name, ₹10 OFF in green, the kirana-store art at its foot and a
- *    close button above; it stays until closed (the X or any tap), then the prices roll */
+ *    close button above whose ring fills as a 5s countdown; it closes by itself when the ring is
+ *    full (or sooner on the X / any tap), then the prices roll */
 export default function StoreDiscountOverlay({ look = 'drop' }) {
   const ticket = look === 'ticket'
   const [run, setRun] = useState(0)
@@ -89,6 +94,12 @@ export default function StoreDiscountOverlay({ look = 'drop' }) {
     return () => clearTimeout(t)
   }, [leaving])
   const close = useCallback(() => setLeaving(true), [])
+  /* ticket: closes by itself as the close button's ring fills (same delay + duration as the arc) */
+  useEffect(() => {
+    if (!run || !ticket || leaving) return undefined
+    const t = setTimeout(close, TICKET_RING_DELAY_MS + TICKET_AUTO_CLOSE_MS)
+    return () => clearTimeout(t)
+  }, [run, ticket, leaving, close])
   useEffect(() => {
     if (!run || !ticket) return undefined
     const onKey = (e) => {
@@ -117,7 +128,20 @@ export default function StoreDiscountOverlay({ look = 'drop' }) {
       >
         <div className="sdo-ticket-scrim" aria-hidden="true" />
         <div className="sdo-ticket-stack">
-          <button type="button" className="sdo-ticket-close" aria-label="Close" onClick={close} autoFocus>
+          <button
+            type="button"
+            className="sdo-ticket-close"
+            aria-label="Close (closes by itself in 5 seconds)"
+            onClick={close}
+            autoFocus
+            style={{ '--sdo-ring-delay': `${TICKET_RING_DELAY_MS}ms`, '--sdo-ring-ms': `${TICKET_AUTO_CLOSE_MS}ms` }}
+          >
+            {/* the countdown: a green arc on a faint track, just inside the white disc, filling
+                0 → 100% from 12 o'clock, clockwise */}
+            <svg className="sdo-ticket-ring" viewBox="0 0 36 36" aria-hidden>
+              <circle className="sdo-ticket-ring-track" cx="18" cy="18" r="15" />
+              <circle className="sdo-ticket-ring-arc" cx="18" cy="18" r="15" pathLength="100" />
+            </svg>
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden>
               <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
             </svg>

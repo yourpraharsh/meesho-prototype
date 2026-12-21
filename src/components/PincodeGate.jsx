@@ -127,7 +127,7 @@ const PICKUP_GROUPS = [
     name: 'feed',
     label: 'Feed',
     options: [
-      { value: 'roll', label: 'Roll', meta: 'A green pop-up with their shop’s ₹10 OFF ticket; once it’s closed, prices roll down and “Delivering to” turns into their shop' },
+      { value: 'roll', label: 'Roll', meta: 'A green pop-up with their shop’s ₹10 OFF ticket that closes by itself in 5s (a ring fills round the ✕); then prices roll down and “Delivering to” turns into their shop' },
       { value: 'address', label: 'Address', meta: 'Their shop’s address comes up first and flies into “Delivering to”, then the store-discount drop and prices roll' },
       { value: 'banner', label: 'Banner', meta: 'A sticky green strip on top of the feed; prices already ₹10 lower' },
       { value: 'toggle', label: 'Toggle', meta: 'The banner with an on / off switch for the pickup prices' },

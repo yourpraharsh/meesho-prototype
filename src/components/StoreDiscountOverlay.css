@@ -198,8 +198,9 @@
   margin-top: -24px; /* the pair sits a little above the middle, as in the design */
 }
 
-/* white disc, grey ring, green X */
+/* white disc, grey ring, green X; a green arc fills the ring as the 5s countdown */
 .sdo-ticket-close {
+  position: relative;
   display: grid;
   place-items: center;
   width: 40px;
@@ -217,6 +218,38 @@
 
 .sdo-ticket-close svg {
   display: block;
+}
+
+/* the countdown ring, concentric with the button just inside its grey edge (on the white, so the
+   green arc reads against it rather than against the green overlay) */
+.sdo-ticket-close .sdo-ticket-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg); /* start at 12 o'clock */
+  pointer-events: none;
+}
+
+.sdo-ticket-ring circle {
+  fill: none;
+  stroke-width: 2.5;
+}
+
+.sdo-ticket-ring-track {
+  stroke: var(--grey-t4-bg);
+}
+
+.sdo-ticket-ring-arc {
+  stroke: var(--green-base);
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: sdo-ticket-ring var(--sdo-ring-ms, 5000ms) linear var(--sdo-ring-delay, 580ms) both;
+}
+
+@keyframes sdo-ticket-ring {
+  to { stroke-dashoffset: 0; }
 }
 
 .sdo-ticket {
