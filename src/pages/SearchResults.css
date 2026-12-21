@@ -269,3 +269,21 @@ body.layout-duo .srp-search-back {
 body.layout-duo .srp-top .srp-search--merged {
   padding-left: 12px;
 }
+
+/* ---------- parallel feeds off: the Sort · Category · Gender · Filters row in the top bar ----------
+   (components/SortFilterPills) under the header row, on search and category pages; the bar's own
+   divider closes it on Android */
+.srp-top .srp-pills {
+  border-bottom: none;
+}
+
+/* iOS: the pills ride on the bar's glass, 6px under the search row; inside the blurred bar their
+   own blur is redundant */
+body.ui-ios .srp.srp--pills .srp-header {
+  padding-bottom: 4px;
+}
+
+body.ui-ios .srp-top .srp-pills .sf-pill {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}

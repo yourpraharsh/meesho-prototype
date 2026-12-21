@@ -590,6 +590,19 @@ body.ui-ios:not(.layout-duo) .home .home-feeds {
   background: transparent;
 }
 
+/* ---- parallel feeds off: the Sort · Category · Gender · Filters pills ----
+   They sit further down the page (under "Products for you"), so the bar only runs on behind
+   them once they dock under it (Home sets home--pills-docked) — then in every bar state, full or
+   collapsed, as the feed row's glass does; before that the bar ends at its own edge */
+body.ui-ios:not(.layout-duo) .home.home--pf-off:not(.home--pills-docked) .home-header {
+  padding-bottom: 16px;
+}
+
+body.ui-ios .home-pfy-title {
+  font-weight: 600;
+  color: var(--glass-ink);
+}
+
 /* ---- parallel-feed tiles: clear Liquid Glass cards (ios-sot experiment "PF 1", 607:2266) ----
    Each tile is see-through white glass with the glass edge, no grey outline or gradient; the
    picked feed is the same glass tinted Jamun, with a Jamun edge and its 1.5px Jamun outline,

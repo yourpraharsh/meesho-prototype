@@ -7,6 +7,8 @@ import CartBadge, { cartAriaLabel } from '../components/cart/CartBadge'
 import ProductCardGrid from '../components/ProductCardGrid'
 import SearchSheet from '../components/search/SearchSheet'
 import VisualFilters from '../components/search/VisualFilters'
+import SortFilterPills from '../components/SortFilterPills'
+import { useVariants } from '../utils/homeVariants'
 import { buildVisualFilters, fitsVisualFilters } from '../components/search/visualFilterTiles'
 import { HeartIcon } from '../components/ProductCard'
 import { useRailActions } from '../context/RailContext'
@@ -147,11 +149,16 @@ export default function SearchResults({ shelf = false }) {
   const others = useMemo(() => searched?.others ?? [], [searched])
 
   /* a search's visual filter row: tiles from the full results (so picking one never shrinks
-     the row), the picked ones read back from the URL; both grids keep only what fits */
+     the row), the picked ones read back from the URL; both grids keep only what fits. With the
+     parallel feeds off (the "pf" variant: today's app) search and category pages show the
+     Sort · Category · Gender · Filters row in the top bar instead */
   const isSearch = !category && !shelf
+  const pfOn = useVariants().pf !== 'off'
+  const visualFilters = isSearch && pfOn
+  const sortPills = !pfOn && !shelf
   const filterTiles = useMemo(
-    () => (isSearch ? buildVisualFilters(matches, others) : []),
-    [isSearch, matches, others],
+    () => (visualFilters ? buildVisualFilters(matches, others) : []),
+    [visualFilters, matches, others],
   )
   const sizeKey = params.get(HVF_SIZE_PARAM)
   const categoryKey = params.get(HVF_CATEGORY_PARAM)
@@ -302,7 +309,7 @@ export default function SearchResults({ shelf = false }) {
       : undefined
 
   return (
-    <div className={`srp${category || shelf ? ' srp--clp' : ''}${shelf ? ' srp--shelf' : ''}`}>
+    <div className={`srp${category || shelf ? ' srp--clp' : ''}${shelf ? ' srp--shelf' : ''}${sortPills ? ' srp--pills' : ''}`}>
       <div className="srp-top">
         <header className="srp-header">
           {/* iOS search results: Back rides inside the search pill instead (below) */}
@@ -350,9 +357,11 @@ export default function SearchResults({ shelf = false }) {
             </button>
           </div>
         </header>
+        {/* parallel feeds off: the sort / filter row rides in the top bar (glass pills on iOS) */}
+        {sortPills && <SortFilterPills className="srp-pills" />}
       </div>
 
-      {isSearch && (
+      {visualFilters && (
         <VisualFilters
           tiles={filterTiles}
           sizeKey={sizePick?.key ?? null}
@@ -408,7 +417,7 @@ export default function SearchResults({ shelf = false }) {
           />
         </>
       )}
-      {isSearch && shownMatches.length === 0 && shownOthers.length === 0 && (
+      {visualFilters && shownMatches.length === 0 && shownOthers.length === 0 && (
         <p className="srp-empty">No products for these filters. Tap a picked tile to clear it.</p>
       )}
 

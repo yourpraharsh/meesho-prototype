@@ -74,6 +74,23 @@ const ChevronIcon = () => (
    the two that change it). Each choice says in one line what the participant will see with it. */
 const VARIANT_GROUPS = [
   {
+    name: 'pf',
+    label: 'Parallel feeds',
+    options: [
+      {
+        value: 'on',
+        label: 'On',
+        meta: 'Home opens on the feed tiles (For You, Kurtis…); search shows the visual filters',
+      },
+      {
+        value: 'off',
+        label: 'Off',
+        meta: 'Home shows “Products for you” with glass Sort · Category · Gender · Filters pills that stick to the top bar; search has the same pills',
+        metaAndroid: 'Home shows “Products for you” with the Sort · Category · Gender · Filters bar, sticky on scroll; search has the same bar',
+      },
+    ],
+  },
+  {
     name: 'od',
     label: 'Orders delivered',
     options: [
@@ -164,13 +181,13 @@ const USER_OPTIONS = [
 ]
 
 /**
- * User-testing gate — it opens with the design variants (one screen: four choices on iOS, two
- * on Android); then pincode, then payment habit (COD vs non-COD cohort), then
+ * User-testing gate — it opens with the design variants (one screen: five choices on iOS, three
+ * on Android, parallel feeds first); then pincode, then payment habit (COD vs non-COD cohort), then
  * (non-COD only) the shopper type (new to pickup / pickup regular), shown before any app UI
  * on first launch. The home-header heart re-launches the same flow via OPEN_GATE_EVENT so
  * the researcher can switch between participants. Choices are session-scoped; ?pin= /
  * ?cohort= / ?user= pre-select and skip, and ?od= ?pill= ?loanNav= ?sale= (all four) skip the
- * variants screen. (The cart pickup card is always open now; ?card=closed
+ * variants screen (?pf=on|off pre-selects parallel feeds, default on). (The cart pickup card is always open now; ?card=closed
  * is a hidden demo.)
  */
 export default function PincodeGate({ children }) {
@@ -230,10 +247,16 @@ export default function PincodeGate({ children }) {
      never asks). Android only gets the two that change it: orders delivered (the product page's
      language icon) and the Loans tab; the pill and the sale bar are iOS top-bar variants */
   const variantGroups =
-    uiTheme === 'ios' ? VARIANT_GROUPS : VARIANT_GROUPS.filter(({ name }) => name === 'od' || name === 'loanNav')
+    uiTheme === 'ios'
+      ? VARIANT_GROUPS
+      : VARIANT_GROUPS.filter(({ name }) => name === 'pf' || name === 'od' || name === 'loanNav')
   /* skipped once this skin's variants are all picked (a link with them, or Continue) */
   const askingVariants =
-    !variantsDone && !variantsChosen(variantGroups.map(({ name }) => name)) && !IS_DUO_COVER
+    !variantsDone &&
+    /* pf (parallel feeds) defaults to on and never holds the screen open: links made before it
+       still skip the screen */
+    !variantsChosen(variantGroups.map(({ name }) => name).filter((name) => name !== 'pf')) &&
+    !IS_DUO_COVER
   /* a Pickup regular: their variants (feed · wording · checkout), unless a link set all three */
   const askingPickup =
     !askingVariants && Boolean(pin && cohort) && userType === 'retained' && cohort !== 'cod' &&
@@ -324,7 +347,7 @@ export default function PincodeGate({ children }) {
               </div>
               <span className="pincode-gate-variant-meta">
                 {uiTheme === 'ios'
-                  ? 'Liquid Glass skin: all four design variants below'
+                  ? 'Liquid Glass skin: all the design variants below'
                   : 'Meesho Android skin: pick iOS for the top-bar pill and sale variants'}
               </span>
             </div>

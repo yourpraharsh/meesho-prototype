@@ -47,6 +47,7 @@ import {
 } from '../constants/homeCategoryNav'
 import feedCheckIcon from '../assets/review-sot/check-on.svg'
 import SkinText from '../components/SkinText'
+import SortFilterPills from '../components/SortFilterPills'
 import { LgCamera, LgCart, LgChevron, LgLanguages, LgMic, LgSearch, LgWishlist, skinIcon } from '../components/ios/LiquidIcons'
 import './Home.css'
 import '../styles/cart-sot/badge.css'
@@ -332,6 +333,9 @@ export default function Home() {
      next to the profile picture, the language icon + today's search copy for 0–4 order users,
      and the red sale bar. Android keeps today's bar (Pay Later pill, no language icon). */
   const variants = useVariants()
+  /* parallel feeds (every skin): on, the feed tiles row; off (the fallback, today's app), no feed
+     row and the "Products for you" Sort · Category · Gender · Filters row docks to the bar instead */
+  const pfOn = variants.pf !== 'off'
   const topPill = isIos ? variants.pill : 'bnpl'
   const showLanguage = isIos && variants.od === '0-4'
   /* sale variant: the bar is red (with the sale banner) only at the top of the page. Scrolled
@@ -543,7 +547,7 @@ export default function Home() {
   return (
     <div
       ref={homeRef}
-      className={`home has-bottom-nav${pickupStoreName ? ' home--store-strip' : ''}${showOfdBar ? ' home--ofd' : ''}${homeBar ? ' home--nudge' : ''}${feedsDocked && (collapseSettled || railLayout) ? ' home--feeds-docked' : ''}${barFull ? ' home--bar-full' : ''}${saleBar ? ' home--sale' : ''}${saleRed ? ' home--sale-red' : ''}`}
+      className={`home has-bottom-nav${pickupStoreName ? ' home--store-strip' : ''}${showOfdBar ? ' home--ofd' : ''}${homeBar ? ' home--nudge' : ''}${feedsDocked && (collapseSettled || railLayout) ? ' home--feeds-docked' : ''}${pfOn ? '' : ' home--pf-off'}${!pfOn && feedsDocked ? ' home--pills-docked' : ''}${barFull ? ' home--bar-full' : ''}${saleBar ? ' home--sale' : ''}${saleRed ? ' home--sale-red' : ''}`}
     >
       {isListening && (
         <div className="voice-modal-overlay" onClick={() => recognitionRef.current?.stop()}>
@@ -652,39 +656,41 @@ export default function Home() {
       {(feedPriceVariant === 'roll' || addressFeed) && <StoreDiscountOverlay look={addressFeed ? 'drop' : 'ticket'} />}
 
       {/* Parallel feeds (in place of the category bar): sticks under the top bar on scroll */}
-      <div ref={feedsAnchorRef} className="home-feeds-anchor" aria-hidden="true" />
-      <nav ref={feedsRef} className="home-categories home-feeds" aria-label="Feeds">
-        <div className="home-feeds-row">
-          {PARALLEL_FEEDS.map((item) => {
-            const isActive = (cohortId ?? null) === item.cohortId
-            return (
-              <button
-                key={item.cohortId ?? 'for-you'}
-                type="button"
-                className={`home-feed-tile${isActive ? ' home-feed-tile--active' : ''}${item.icon ? ' home-feed-tile--icon' : ''}${item.photo ? ' home-feed-tile--photo' : ''}`}
-                aria-current={isActive ? 'true' : undefined}
-                onClick={() => selectFeed(item.cohortId)}
-              >
-                <span className="home-feed-tile-art">
-                  <img
-                    src={item.image}
-                    alt=""
-                    onError={(e) => {
-                      e.target.onerror = null
-                      e.target.src = CATEGORY_FALLBACK_IMG
-                    }}
-                  />
-                </span>
-                <span className="home-feed-tile-label">{item.label}</span>
-                {isActive && <img className="home-feed-tile-check" src={feedCheckIcon} alt="" />}
-              </button>
-            )
-          })}
-        </div>
-      </nav>
+      {pfOn && <div ref={feedsAnchorRef} className="home-feeds-anchor" aria-hidden="true" />}
+      {pfOn && (
+        <nav ref={feedsRef} className="home-categories home-feeds" aria-label="Feeds">
+          <div className="home-feeds-row">
+            {PARALLEL_FEEDS.map((item) => {
+              const isActive = (cohortId ?? null) === item.cohortId
+              return (
+                <button
+                  key={item.cohortId ?? 'for-you'}
+                  type="button"
+                  className={`home-feed-tile${isActive ? ' home-feed-tile--active' : ''}${item.icon ? ' home-feed-tile--icon' : ''}${item.photo ? ' home-feed-tile--photo' : ''}`}
+                  aria-current={isActive ? 'true' : undefined}
+                  onClick={() => selectFeed(item.cohortId)}
+                >
+                  <span className="home-feed-tile-art">
+                    <img
+                      src={item.image}
+                      alt=""
+                      onError={(e) => {
+                        e.target.onerror = null
+                        e.target.src = CATEGORY_FALLBACK_IMG
+                      }}
+                    />
+                  </span>
+                  <span className="home-feed-tile-label">{item.label}</span>
+                  {isActive && <img className="home-feed-tile-check" src={feedCheckIcon} alt="" />}
+                </button>
+              )
+            })}
+          </div>
+        </nav>
+      )}
 
       {/* a feed's tag chips (no feed has tags today) scroll with the page, under the feed row */}
-      {cohort?.tags?.length > 0 && (
+      {pfOn && cohort?.tags?.length > 0 && (
         <div className="home-categories home-feed-tags">
           <div className="home-categories-row home-categories-row--tags">
             {cohort.tags.map((tagKey) => {
@@ -706,7 +712,8 @@ export default function Home() {
         </div>
       )}
 
-      {/* shop by category: on the pink band under the feed row, scrolls away with the page */}
+      {/* shop by category: on the pink band under the feed row (white without it), scrolls away
+          with the page */}
       <section className="home-subcats" aria-label="Shop by category">
         <div className="home-subcats-row">
           {subcategories.map((item) => (
@@ -733,6 +740,19 @@ export default function Home() {
         </div>
       </section>
 
+      {/* parallel feeds off (today's app): "Products for you" over the Sort · Category · Gender ·
+          Filters row, which docks to the top bar once it reaches it — the feed row's own sticky
+          slot, anchor and docking (glass pills on iOS) */}
+      {!pfOn && (
+        <>
+          <h2 className="home-pfy-title">Products for you</h2>
+          <div ref={feedsAnchorRef} className="home-feeds-anchor" aria-hidden="true" />
+          <nav ref={feedsRef} className="home-categories home-feeds home-feeds--pills" aria-label="Sort and filter">
+            <SortFilterPills />
+          </nav>
+        </>
+      )}
+
       {/* 'banner' / 'toggle': one line at the top of the feed says every price has the ₹10 off */}
       {['banner', 'toggle', 'coupon'].includes(feedPriceVariant) && <PickupDiscountBanner />}
       {/* 'popup': the ₹10 OFF ticket pops in right above the product cards, then leaves by itself */}
@@ -741,7 +761,7 @@ export default function Home() {
       <ProductCardGrid
         columns={feedColumns}
         className="home-grid"
-        products={cohortFeed}
+        products={pfOn ? cohortFeed : mixedFeed}
         returnTo={returnTo}
         onNavigate={(product, index) => {
           saveHomeScroll()

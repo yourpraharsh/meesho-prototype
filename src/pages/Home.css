@@ -895,6 +895,30 @@ body:not(.ui-ios) .home-location button {
   background: var(--white);
 }
 
+/* parallel feeds off (the "pf" variant): no feed row. The Sort · Category · Gender · Filters
+   row (components/SortFilterPills) takes its sticky slot under "Products for you" and docks to
+   the top bar the same way; the shop-by-category band above it is plain white (no picked feed's
+   pink tab to continue) */
+.home.home--pf-off {
+  --home-feeds-h: 48px;
+}
+
+.home--pf-off .home-subcats {
+  background: var(--white);
+}
+
+.home-pfy-title {
+  margin: 0;
+  padding: 16px 16px 12px;
+  font: 700 20px/24px var(--font-mier);
+  color: var(--grey-base);
+  background: var(--white);
+}
+
+.home-categories.home-feeds.home-feeds--pills {
+  overflow: visible;
+}
+
 .home-feeds-row {
   display: flex;
   align-items: flex-start;
