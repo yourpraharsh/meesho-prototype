@@ -164,6 +164,198 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sdo { display: none; }
+  .sdo:not(.sdo--ticket) { display: none; }
 }
 
+
+/* =====================================================================
+   'ticket' (Roll): a green overlay over Home, a close button and a white vertical ticket, as the
+   "Upto ₹60 OFF on your 1st order" pop-up. Their shop's name between two rules and DS confetti,
+   ₹10 OFF in big green, the line under it in grey, the kirana-store art under an arch at its
+   foot. It waits for the shopper: the X, a tap anywhere or Esc closes it (Roll's prices then roll).
+   ===================================================================== */
+.sdo.sdo--ticket {
+  pointer-events: auto;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* the green overlay: the DS green, deepened, with Home faintly through it */
+.sdo-ticket-scrim {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--green-base) 86%, #000);
+  opacity: 0.9;
+  animation: sdo-ticket-scrim-in 220ms ease-out both;
+}
+
+.sdo-ticket-stack {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  margin-top: -24px; /* the pair sits a little above the middle, as in the design */
+}
+
+/* white disc, grey ring, green X */
+.sdo-ticket-close {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  padding: 0;
+  border: 2px solid #dcdce8;
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--green-base);
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+  animation: sdo-ticket-close-in 320ms cubic-bezier(0.2, 0.9, 0.25, 1.2) 260ms both;
+}
+
+.sdo-ticket-close svg {
+  display: block;
+}
+
+.sdo-ticket {
+  position: relative;
+  width: 272px;
+  height: 380px;
+  filter: drop-shadow(0 18px 36px rgba(0, 0, 0, 0.22));
+  animation: sdo-ticket-in 440ms cubic-bezier(0.2, 0.9, 0.25, 1.2) 60ms both;
+}
+
+.sdo-ticket-shape {
+  display: block;
+  overflow: visible; /* the rim's outer half */
+}
+
+/* the words, over the white part (top notch to the arch) */
+.sdo-ticket-body {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 60px 20px 0;
+  font-family: var(--font-mier);
+  text-align: center;
+}
+
+.sdo-ticket-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  font: var(--subtitle1);
+  color: var(--green-base);
+}
+
+.sdo-ticket-shop {
+  flex: none;
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* hairline rules that fade out towards the card's edges */
+.sdo-ticket-rule {
+  flex: 1 1 24px;
+  min-width: 6px;
+  height: 1.5px;
+  border-radius: 1px;
+  background: linear-gradient(90deg, rgba(3, 141, 99, 0), var(--green-base));
+}
+
+.sdo-ticket-rule--r {
+  background: linear-gradient(270deg, rgba(3, 141, 99, 0), var(--green-base));
+}
+
+.sdo-ticket-confetti {
+  display: block;
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.sdo-ticket-confetti--flip {
+  transform: scaleX(-1);
+}
+
+/* the saving, big and green (a promo display size, as the design's ₹60 OFF) */
+.sdo-ticket-amount {
+  margin-top: 14px;
+  font: 700 52px/56px var(--font-mier);
+  letter-spacing: -0.01em;
+  color: var(--green-base);
+  white-space: nowrap;
+  animation: sdo-ticket-amount-in 520ms cubic-bezier(0.2, 0.9, 0.25, 1.3) 320ms both;
+}
+
+.sdo-ticket-sub {
+  margin-top: 10px;
+  max-width: 220px;
+  font: var(--headline6);
+  color: var(--grey-base);
+  text-wrap: balance;
+}
+
+/* closing: the card and the X sink and fade, then the overlay */
+.sdo--leaving .sdo-ticket,
+.sdo--leaving .sdo-ticket-close {
+  animation: sdo-ticket-out 200ms ease-in both;
+}
+
+.sdo--leaving .sdo-ticket-scrim {
+  animation: sdo-ticket-scrim-out 240ms ease-in both;
+}
+
+@keyframes sdo-ticket-scrim-in {
+  from { opacity: 0; }
+  to { opacity: 0.9; }
+}
+
+@keyframes sdo-ticket-scrim-out {
+  from { opacity: 0.9; }
+  to { opacity: 0; }
+}
+
+@keyframes sdo-ticket-in {
+  0% { opacity: 0; transform: translateY(24px) scale(0.86); }
+  70% { opacity: 1; transform: translateY(0) scale(1.02); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes sdo-ticket-close-in {
+  0% { opacity: 0; transform: scale(0.6); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes sdo-ticket-amount-in {
+  0% { transform: scale(0.88); }
+  60% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+
+@keyframes sdo-ticket-out {
+  to { opacity: 0; transform: translateY(12px) scale(0.94); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sdo--ticket .sdo-ticket-scrim,
+  .sdo--ticket .sdo-ticket,
+  .sdo--ticket .sdo-ticket-close,
+  .sdo--ticket .sdo-ticket-amount {
+    animation: none;
+  }
+
+  .sdo--ticket.sdo--leaving {
+    opacity: 0;
+  }
+}

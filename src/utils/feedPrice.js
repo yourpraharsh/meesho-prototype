@@ -12,6 +12,8 @@
  *   coupon the banner as a bold, taller coupon (₹10 OFF stub · dashed tear line · notches)
  *   address roll, led by their shop's address: a card with the store comes up first and flies into
  *          "Delivering to", then the store-discount drop plays and the prices roll
+ *   popup  a ₹10 OFF ticket pops up right above the product cards 1s after landing, the prices
+ *          roll while it shows, and it closes by itself after 6s (PickupTicketPopup)
  *   off    cards as today
  * Old links keep working: drop → roll, switch → toggle, offer → off.
  */
@@ -20,7 +22,7 @@ import { RETAINED_PICKUP_SAVINGS } from './deliveryTypes'
 import { IS_DUO_COVER } from './duoCoverEmbed'
 import { isRetainedUser } from './retained'
 
-export const FEED_PRICE_VARIANTS = ['roll', 'address', 'banner', 'toggle', 'coupon', 'off']
+export const FEED_PRICE_VARIANTS = ['roll', 'address', 'banner', 'toggle', 'coupon', 'popup', 'off']
 const VARIANT_ALIASES = { drop: 'roll', switch: 'toggle', offer: 'off' }
 const DEFAULT_VARIANT = 'roll'
 const normalise = (v) => VARIANT_ALIASES[v] ?? v
@@ -138,6 +140,12 @@ export function addressIntroDueOnLoad() {
   return getFeedPriceVariant() === 'address' && getPickupSwitchOn()
 }
 
+/** 'popup': whether Home should open with the ticket pop-up above the product cards. */
+export function popupDueOnLoad() {
+  if (!isRetainedUser() || read(OVERLAY_SEEN_KEY)) return false
+  return getFeedPriceVariant() === 'popup' && getPickupSwitchOn()
+}
+
 /** Play the store-discount overlay now (the address card calls it as it lands). */
 export function playStoreDiscountOverlay() {
   window.dispatchEvent(new Event(FEED_OVERLAY_EVENT))
@@ -198,10 +206,10 @@ const snapshot = () =>
 
 /**
  * Feed price state for the current shopper.
- *   variant         'roll' | 'address' | 'banner' | 'toggle' | 'coupon' | 'off' ('off' for a new shopper)
+ *   variant         'roll' | 'address' | 'banner' | 'toggle' | 'coupon' | 'popup' | 'off' ('off' for a new shopper)
  *   switchOn        the banner's switch (meaningful in 'toggle')
  *   showPickupPrice cards show the pickup price in place of today's
- *   animated        'roll' / 'address': the overlay, rolling prices and the store swap play
+ *   animated        'roll' / 'address' / 'popup': rolling prices and the store swap play
  *   pickupPrice     price → pickup price
  */
 export function useFeedPickupPrice() {
@@ -211,8 +219,8 @@ export function useFeedPickupPrice() {
     variant,
     switchOn,
     /* switchOn is also the Home delivery sheet's choice: Home delivery = today's prices */
-    showPickupPrice: ['roll', 'address', 'banner', 'toggle', 'coupon'].includes(variant) && switchOn,
-    animated: variant === 'roll' || variant === 'address',
+    showPickupPrice: ['roll', 'address', 'banner', 'toggle', 'coupon', 'popup'].includes(variant) && switchOn,
+    animated: variant === 'roll' || variant === 'address' || variant === 'popup',
     pickupPrice: pickupPriceOf,
   }
 }

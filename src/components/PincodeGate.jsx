@@ -127,11 +127,12 @@ const PICKUP_GROUPS = [
     name: 'feed',
     label: 'Feed',
     options: [
-      { value: 'roll', label: 'Roll', meta: 'Store-discount card and arrow, then prices roll down and “Delivering to” turns into their shop' },
+      { value: 'roll', label: 'Roll', meta: 'A green pop-up with their shop’s ₹10 OFF ticket; once it’s closed, prices roll down and “Delivering to” turns into their shop' },
       { value: 'address', label: 'Address', meta: 'Their shop’s address comes up first and flies into “Delivering to”, then the store-discount drop and prices roll' },
       { value: 'banner', label: 'Banner', meta: 'A sticky green strip on top of the feed; prices already ₹10 lower' },
       { value: 'toggle', label: 'Toggle', meta: 'The banner with an on / off switch for the pickup prices' },
       { value: 'coupon', label: 'Coupon', meta: 'A bold coupon (₹10 OFF stub) pinned on top of the feed' },
+      { value: 'popup', label: 'Pop-up', meta: 'A ₹10 OFF ticket for their shop pops up right above the product cards 1s after landing; prices roll while it shows, and it closes by itself after 6s' },
     ],
   },
   {
@@ -368,7 +369,12 @@ export default function PincodeGate({ children }) {
               return (
                 <div key={group.name} className="pincode-gate-variant">
                   <span id={labelId} className="pincode-gate-variant-label">{group.label}</span>
-                  <div className="pincode-gate-seg" role="radiogroup" aria-labelledby={labelId}>
+                  {/* six feed versions don't fit one row at 360px: two rows of three */}
+                  <div
+                    className={`pincode-gate-seg${group.options.length > 5 ? ' pincode-gate-seg--wrap' : ''}`}
+                    role="radiogroup"
+                    aria-labelledby={labelId}
+                  >
                     {group.options.map((option) => {
                       const on = option.value === picked.value
                       return (

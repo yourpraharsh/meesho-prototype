@@ -15,8 +15,9 @@ import CartBadge, { cartAriaLabel } from '../components/cart/CartBadge'
 import ProductCardGrid from '../components/ProductCardGrid'
 import PickupPriceSwitch from '../components/PickupPriceSwitch'
 import StoreDiscountOverlay from '../components/StoreDiscountOverlay'
+import PickupTicketPopup from '../components/PickupTicketPopup'
 import StoreAddressIntro from '../components/StoreAddressIntro'
-import { addressIntroDueOnLoad, useFeedPickupPrice, useFeedRevealOpen } from '../utils/feedPrice'
+import { addressIntroDueOnLoad, popupDueOnLoad, useFeedPickupPrice, useFeedRevealOpen } from '../utils/feedPrice'
 import SwapText from '../components/SwapText'
 import HomeDeliverySheet from '../components/HomeDeliverySheet'
 import PickupDiscountBanner from '../components/PickupDiscountBanner'
@@ -230,8 +231,14 @@ export default function Home() {
   const [addressIntroPending, setAddressIntroPending] = useState(
     () => Boolean(pickupStoreName) && addressIntroDueOnLoad(),
   )
+  /* 'popup': one thing at a time — the ticket above the cards (the prices roll under it), then, as
+     it leaves, the strip swaps to their shop with its glow */
+  const popupFeed = feedPriceVariant === 'popup'
+  const [popupPending, setPopupPending] = useState(() => Boolean(pickupStoreName) && popupDueOnLoad())
   const wantStoreLabel = Boolean(
-    pickupStoreName && showPickupPrice && (addressFeed ? !addressIntroPending : revealOpen),
+    pickupStoreName &&
+      showPickupPrice &&
+      (addressFeed ? !addressIntroPending : popupFeed ? !popupPending && revealOpen : revealOpen),
   )
   /* 'roll' swaps to the store with an announcement once the prices land; 'address' as its card
      lands on the strip; 'banner' / 'toggle' simply show the store (a toggle tap swaps it, without
@@ -244,6 +251,12 @@ export default function Home() {
   const announceCalmRef = useRef(null)
   const onAddressLand = useCallback(() => {
     setAddressIntroPending(false)
+    setAnnounceStore(true)
+    clearTimeout(announceCalmRef.current)
+    announceCalmRef.current = setTimeout(() => setAnnounceStore(false), 2400)
+  }, [])
+  const onPopupLeave = useCallback(() => {
+    setPopupPending(false)
     setAnnounceStore(true)
     clearTimeout(announceCalmRef.current)
     announceCalmRef.current = setTimeout(() => setAnnounceStore(false), 2400)
@@ -634,7 +647,8 @@ export default function Home() {
       {/* 'address': their shop's address first, flying into "Delivering to" */}
       {addressFeed && <StoreAddressIntro store={pickupStore} onLand={onAddressLand} />}
       {/* the big green "Store discount" arrow over the feed, just before the prices roll down */}
-      {(feedPriceVariant === 'roll' || addressFeed) && <StoreDiscountOverlay />}
+      {/* Roll: the ticket pop-up (closed by the shopper); Address: the green card + arrow drop */}
+      {(feedPriceVariant === 'roll' || addressFeed) && <StoreDiscountOverlay look={addressFeed ? 'drop' : 'ticket'} />}
 
       {/* Parallel feeds (in place of the category bar): sticks under the top bar on scroll */}
       <div ref={feedsAnchorRef} className="home-feeds-anchor" aria-hidden="true" />
@@ -720,6 +734,8 @@ export default function Home() {
 
       {/* 'banner' / 'toggle': one line at the top of the feed says every price has the ₹10 off */}
       {['banner', 'toggle', 'coupon'].includes(feedPriceVariant) && <PickupDiscountBanner />}
+      {/* 'popup': the ₹10 OFF ticket pops in right above the product cards, then leaves by itself */}
+      {feedPriceVariant === 'popup' && pickupStoreName && <PickupTicketPopup shop={pickupStoreName} onLeave={onPopupLeave} />}
 
       <ProductCardGrid
         columns={feedColumns}

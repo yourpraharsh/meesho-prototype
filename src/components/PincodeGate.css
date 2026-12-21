@@ -180,6 +180,15 @@
   transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
 }
 
+/* more options than one row holds: rows of three */
+.pincode-gate-seg--wrap {
+  flex-wrap: wrap;
+}
+
+.pincode-gate-seg--wrap .pincode-gate-seg-option {
+  flex: 1 1 calc((100% - 8px) / 3);
+}
+
 .pincode-gate-seg-option--on {
   background: var(--white);
   box-shadow: inset 0 0 0 1.5px var(--jamun-base), 0 1px 3px rgba(53, 53, 67, 0.12);

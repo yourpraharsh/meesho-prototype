@@ -1,0 +1,149 @@
+/* 'popup' feed version: the ₹10 OFF ticket right above Home's product cards (PickupTicketPopup.jsx).
+   Its slot opens (0 → its height) as it pops in and closes again as it leaves, so the cards glide
+   down and back instead of jumping. */
+.ptp {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 360ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.ptp--open {
+  grid-template-rows: 1fr;
+}
+
+/* closing: the ticket fades first, then the slot closes */
+.ptp--out {
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 300ms cubic-bezier(0.4, 0, 0.2, 1) 220ms;
+}
+
+/* the row's content box (it clips while the slot opens): 10px of room on each side and below
+   for the ticket's edge and glow, so the ticket itself sits 16px in */
+.ptp-slot {
+  min-height: 0;
+  overflow: hidden;
+  margin: 0 6px;
+  padding: 0 10px;
+}
+
+.ptp-slot > .ptp-card {
+  margin: 12px 0 18px;
+}
+
+.ptp-card {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 60px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  /* a soft green glow under the ticket */
+  filter: drop-shadow(0 6px 10px rgba(3, 141, 99, 0.22)) drop-shadow(0 1px 2px rgba(53, 53, 67, 0.08));
+  animation: ptp-in 440ms cubic-bezier(0.2, 0.9, 0.25, 1.2) 120ms both;
+}
+
+.ptp--out .ptp-card {
+  animation: ptp-out 240ms ease-in both;
+}
+
+.ptp-shape {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: visible; /* the edge's outer half */
+}
+
+.ptp-text {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 16px;
+  max-width: calc(100% - 128px); /* clear of the art and the stub */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  font-family: var(--font-mier);
+  color: var(--green-base);
+}
+
+.ptp-shop {
+  overflow: hidden;
+  font: var(--subtitle2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ptp-offer {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+/* the saving, big and green (a promo size, as the design's ₹60 OFF) */
+.ptp-amount {
+  font: 700 26px/30px var(--font-mier);
+  letter-spacing: -0.01em;
+}
+
+.ptp-sub {
+  font: var(--subtitle2);
+}
+
+/* one gloss across the ticket as it lands */
+.ptp-sheen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 10px;
+  pointer-events: none;
+}
+
+.ptp-sheen::after {
+  content: '';
+  position: absolute;
+  top: -8px;
+  bottom: -8px;
+  left: -60px;
+  width: 44px;
+  transform: skewX(-20deg);
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.85) 50%, rgba(255, 255, 255, 0) 100%);
+  animation: ptp-sheen 1100ms cubic-bezier(0.65, 0, 0.35, 1) 380ms both;
+}
+
+@keyframes ptp-in {
+  0% { opacity: 0; transform: translateY(-12px) scale(0.96); }
+  70% { opacity: 1; transform: translateY(0) scale(1.01); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes ptp-out {
+  to { opacity: 0; transform: translateY(-10px) scale(0.97); }
+}
+
+@keyframes ptp-sheen {
+  to { left: calc(100% + 16px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ptp,
+  .ptp--out {
+    transition: none;
+  }
+
+  .ptp-card,
+  .ptp--out .ptp-card,
+  .ptp-sheen::after {
+    animation: none;
+  }
+
+  .ptp--out .ptp-card {
+    opacity: 0;
+  }
+}
