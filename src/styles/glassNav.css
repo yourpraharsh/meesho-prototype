@@ -23,15 +23,30 @@ body.ui-ios {
   --glass-blur-capsule: 6px;
   --glass-blur-wash: 2px;
 
-  --glass-shadow-capsule: 0 5px 20px rgba(0, 0, 0, 0.08);
-  --glass-shadow-pill: 0 5px 20px rgba(0, 0, 0, 0.06);
-  --glass-shadow-fab: 0 4px 15px rgba(0, 0, 0, 0.1);
+  /* the Liquid Glass edge (Blinkit's iOS search bar, ios-sot VD 551:7819, measured): a white
+     rim just inside the top and bottom edges where the light catches, and a hairline darkening
+     just outside, strongest down the sides (the glass bending what's behind it). Shadows only,
+     so nothing moves. Every capsule / pill / card shadow token below carries it */
+  --glass-rim: inset 0 1px 0.5px rgba(255, 255, 255, 0.95), inset 0 -1px 0.5px rgba(255, 255, 255, 0.8),
+    -0.75px 0 0.5px rgba(0, 0, 0, 0.16), 0.75px 0 0.5px rgba(0, 0, 0, 0.16), 0 0 0 0.5px rgba(0, 0, 0, 0.06);
+  /* full-width bars show one edge: a top bar its bottom, a footer its top */
+  --glass-rim-bar: inset 0 -1px 0.5px rgba(255, 255, 255, 0.8), 0 0.5px 0 rgba(0, 0, 0, 0.07);
+  --glass-rim-footer: inset 0 1px 0.5px rgba(255, 255, 255, 0.9), 0 -0.5px 0 rgba(0, 0, 0, 0.07);
+  /* on the sale theme's red glass: the same rim, the dark edge in the deep red */
+  --glass-rim-sale: inset 0 1px 0.5px rgba(255, 255, 255, 0.95), inset 0 -1px 0.5px rgba(255, 255, 255, 0.8),
+    -0.75px 0 0.5px rgba(96, 0, 4, 0.34), 0.75px 0 0.5px rgba(96, 0, 4, 0.34), 0 0 0 0.5px rgba(96, 0, 4, 0.12);
 
-  /* search field: a plain white pill (as in Zomato's search) — no outline, just a soft diffuse
-     shadow so its edge melts into the light glass bar */
+  --glass-shadow-capsule: var(--glass-rim), 0 5px 20px rgba(0, 0, 0, 0.08);
+  --glass-shadow-pill: var(--glass-rim), 0 5px 20px rgba(0, 0, 0, 0.06);
+  --glass-shadow-fab: var(--glass-rim), 0 4px 15px rgba(0, 0, 0, 0.1);
+  /* full-width bars: the capsule's soft shadow without the capsule rim (they add --glass-rim-bar) */
+  --glass-shadow-bar: 0 5px 20px rgba(0, 0, 0, 0.08);
+
+  /* search field: a plain white pill (as in Zomato's search) — a soft diffuse shadow so its
+     edge melts into the light glass bar, and the glass rim */
   --glass-fill-search: #fff;
   --glass-blur-search: 20px;
-  --glass-shadow-search: 0 2px 14px rgba(0, 0, 0, 0.07), 0 0 2px rgba(0, 0, 0, 0.04);
+  --glass-shadow-search: var(--glass-rim), 0 2px 14px rgba(0, 0, 0, 0.07), 0 0 2px rgba(0, 0, 0, 0.04);
 
   --glass-radius: 999px;
   --glass-capsule-size: 40px;
@@ -164,7 +179,7 @@ body.ui-ios .review-v4-header {
   -webkit-backdrop-filter: blur(var(--glass-blur-bar));
   backdrop-filter: blur(var(--glass-blur-bar));
   border-bottom: none;
-  box-shadow: none;
+  box-shadow: var(--glass-rim-bar); /* the glass edge only, no drop shadow */
 }
 
 /* separation from content is a grey gutter, not a hairline */
@@ -222,6 +237,8 @@ body.ui-ios:not(.duo-device):not(.layout-duo) .buy-now-sheet-header::before {
   background: var(--glass-fill-bar);
   -webkit-backdrop-filter: blur(var(--glass-blur-bar));
   backdrop-filter: blur(var(--glass-blur-bar));
+  /* the white rim only: the dark hairline would draw a divider under the title at rest */
+  box-shadow: inset 0 -1px 0.5px rgba(255, 255, 255, 0.8);
 }
 
 /* OLP has no capsules: keep the 40px row so the title aligns with ODP */
@@ -405,7 +422,7 @@ body.ui-ios .home-header {
   backdrop-filter: blur(var(--home-bar-blur)) brightness(1.17);
   border-bottom: none;
   border-radius: 0 0 var(--home-bar-radius) var(--home-bar-radius);
-  box-shadow: var(--glass-shadow-capsule), inset 0 -1px 0 rgba(255, 255, 255, 0.9);
+  box-shadow: var(--glass-rim-bar), var(--glass-shadow-bar);
   /* no padding transition: the bar must grow behind the docked filter chips in the same
      frame the chips' own strip turns clear, never 220ms later (chips would sit unbacked) */
   transition: background-color 200ms ease, box-shadow 200ms ease;
@@ -429,12 +446,16 @@ body.ui-ios .home-header::before {
   transition: opacity 200ms ease;
 }
 
+/* the same three shadows as the white bar, in the same order (a clear inset first), so the
+   switch between white and red still animates */
 body.ui-ios .home-header--sale {
-  box-shadow: 0 5px 20px rgba(200, 0, 9, 0.24), inset 0 -1px 0 rgba(255, 255, 255, 0.24);
+  box-shadow: inset 0 -1px 0.5px rgba(255, 255, 255, 0), 0 0.5px 0 rgba(96, 0, 4, 0.2), 0 5px 20px rgba(200, 0, 9, 0.24);
 }
 
+/* the red sheet covers the bar's own inset rim, so the sale bar's white rim rides on it */
 body.ui-ios .home-header--sale::before {
   opacity: 1;
+  box-shadow: inset 0 -1px 0.5px rgba(255, 255, 255, 0.3);
 }
 
 /* explicit height (not max-height): the bar's height then follows one curve as it collapses,
@@ -578,7 +599,7 @@ body.ui-ios .home-header--sale .home-loan-pill {
 
 body.ui-ios .home-header--sale .home-actions button {
   background: rgba(255, 255, 255, 0.94);
-  box-shadow: 0 4px 14px rgba(96, 0, 4, 0.18);
+  box-shadow: var(--glass-rim-sale), 0 4px 14px rgba(96, 0, 4, 0.18);
 }
 
 body.ui-ios .home .home-header--sale .home-location,
@@ -686,10 +707,11 @@ body.ui-ios .home-search {
   color: var(--glass-ink);
 }
 
-/* Home's own search pill sits without a shadow (the search sheet, the results page and
-   My Orders keep theirs — on their white bars the shadow is what shows the pill) */
+/* Home's own search pill sits without a drop shadow (the search sheet, the results page and
+   My Orders keep theirs — on their white bars the shadow is what shows the pill); it keeps
+   the glass rim */
 body.ui-ios .home-search-wrap > .home-search {
-  box-shadow: none;
+  box-shadow: var(--glass-rim); /* no drop shadow inside the bar, the glass edge only */
 }
 
 /* mic and camera inside the pill, ~16px apart (Figma: 17.9px between the two 22px glyphs) */
@@ -768,7 +790,7 @@ body.ui-ios .home-header :is(.home-search, .home-actions button) {
    is a little more opaque there, with a red-tinted glow instead of the grey one */
 body.ui-ios .home-header--sale .home-search {
   background: #fff;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 0 10px rgba(96, 0, 4, 0.12), 0 4px 14px rgba(96, 0, 4, 0.16);
+  box-shadow: var(--glass-rim-sale), 0 0 10px rgba(96, 0, 4, 0.12), 0 4px 14px rgba(96, 0, 4, 0.16);
 }
 
 /* 0–4 order users' long copy ("Search by Keyword or Product ID") ends in an ellipsis on a
@@ -829,6 +851,7 @@ body.ui-ios .pdp-header::before {
   background: var(--glass-fill-bar);
   -webkit-backdrop-filter: blur(var(--glass-blur-bar));
   backdrop-filter: blur(var(--glass-blur-bar));
+  box-shadow: var(--glass-rim-bar);
   opacity: 0;
 }
 
@@ -1114,7 +1137,7 @@ body.ui-ios:not(.duo-device):not(.layout-duo) .buy-now-sheet-footer::before {
   background: rgba(245, 245, 245, 0.6);
   -webkit-backdrop-filter: blur(var(--glass-blur-bar)) brightness(1.17);
   backdrop-filter: blur(var(--glass-blur-bar)) brightness(1.17);
-  box-shadow: var(--glass-shadow-capsule), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  box-shadow: var(--glass-rim-footer), var(--glass-shadow-bar);
 }
 
 /* the outlined button lets the glass show through (Figma 14:5323, "Go to Cart") */

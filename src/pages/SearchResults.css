@@ -106,7 +106,8 @@ body.ui-ios .srp-top {
   background: rgba(255, 255, 255, 0.8); /* white glass, as the Home bar — low frost */
   -webkit-backdrop-filter: blur(var(--glass-blur-bar)) brightness(1.17);
   backdrop-filter: blur(var(--glass-blur-bar)) brightness(1.17);
-  box-shadow: none; /* no drop shadow onto the visual filters band under it (by request) */
+  /* no drop shadow onto the visual filters band under it (by request): the glass edge only */
+  box-shadow: var(--glass-rim-bar);
 }
 
 /* the bar closes 12px under the search pill (the pills row used to sit there) */
