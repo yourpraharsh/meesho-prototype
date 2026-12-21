@@ -30,7 +30,12 @@ import { buildMixedFeed, buildCohortFeed } from '../utils/cohortFeed'
 import { rememberFeedPosition } from '../utils/pickupVariants'
 import { useCohort } from '../context/CohortContext'
 import { COHORT_TAGS } from '../constants/cohortNavigation'
-import { CATEGORY_FALLBACK_IMG, HOME_SUBCATEGORIES, PARALLEL_FEEDS } from '../constants/homeCategoryNav'
+import {
+  CATEGORY_FALLBACK_IMG,
+  HOME_SUBCATEGORIES,
+  OLD_CATEGORY_NAV,
+  PARALLEL_FEEDS,
+} from '../constants/homeCategoryNav'
 import feedCheckIcon from '../assets/review-sot/check-on.svg'
 import SkinText from '../components/SkinText'
 import SortFilterPills from '../components/SortFilterPills'
@@ -585,28 +590,60 @@ export default function Home() {
         </div>
       )}
 
-      {/* shop by category: on the pink band under the feed row (white without it), scrolls away
-          with the page */}
-      <section className="home-subcats" aria-label="Shop by category">
-        <div className="home-subcats-row">
-          {subcategories.map((item) => (
-            <button key={item.id} type="button" className="home-subcat" onClick={() => openCategory(item.id)}>
-              <span className="home-subcat-img">
-                <img
-                  src={item.image}
-                  alt=""
-                  loading="lazy"
-                  onError={(e) => {
-                    e.target.onerror = null
-                    e.target.src = CATEGORY_FALLBACK_IMG
-                  }}
-                />
-              </span>
-              <span className="home-subcat-label">{item.label}</span>
-            </button>
-          ))}
-        </div>
-      </section>
+      {/* parallel feeds off (today's app): Meesho's category bar — two rows of arched tiles that
+          scroll sideways together — in place of the shop-by-category row */}
+      {!pfOn && (
+        <nav className="home-oldcats" aria-label="Categories">
+          <div className="home-oldcats-grid">
+            {OLD_CATEGORY_NAV.map((row, r) => (
+              <div key={r} className="home-oldcats-row">
+                {row.map((item) => (
+                  <button
+                    key={item.slug}
+                    type="button"
+                    className={`home-oldcat${item.plain ? ' home-oldcat--plain' : ''}`}
+                    onClick={() => (item.searchTerm ? goToSearch(item.searchTerm) : openSearch())}
+                  >
+                    <span className="home-oldcat-art">
+                      <img src={item.image} alt="" draggable="false" />
+                    </span>
+                    <span className="home-oldcat-label">{item.label}</span>
+                  </button>
+                ))}
+              </div>
+            ))}
+          </div>
+        </nav>
+      )}
+
+      {/* shop by category: on the pink band under the feed row, scrolls away with the page */}
+      {pfOn && (
+        <section className="home-subcats" aria-label="Shop by category">
+          <div className="home-subcats-row">
+            {subcategories.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className="home-subcat"
+                onClick={() => openCategory(item.id)}
+              >
+                <span className="home-subcat-img">
+                  <img
+                    src={item.image}
+                    alt=""
+                    loading="lazy"
+                    onError={(e) => {
+                      e.target.onerror = null
+                      e.target.src = CATEGORY_FALLBACK_IMG
+                    }}
+                  />
+                </span>
+                <span className="home-subcat-label">{item.label}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* parallel feeds off (today's app): "Products for you" over the Sort · Category · Gender ·
           Filters row, which docks to the top bar once it reaches it — the feed row's own sticky

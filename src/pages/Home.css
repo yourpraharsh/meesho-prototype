@@ -867,14 +867,107 @@ body:not(.ui-ios) .home-location button {
 
 /* parallel feeds off (the "pf" variant): no feed row. The Sort · Category · Gender · Filters
    row (components/SortFilterPills) takes its sticky slot under "Products for you" and docks to
-   the top bar the same way; the shop-by-category band above it is plain white (no picked feed's
-   pink tab to continue) */
+   the top bar the same way. Above it, Meesho's category bar (.home-oldcats) replaces the
+   shop-by-category row */
 .home.home--pf-off {
   --home-feeds-h: 48px;
 }
 
-.home--pf-off .home-subcats {
+/* Meesho's category bar (Design SoT "Category Navigation 13px - rounded" 158:18092): two rows of
+   56 x 72 tiles, 8px apart, that scroll sideways together. Each tile is a soft blue arch (56 x 48,
+   #D7E3FF) with its cut-out rising out of the top, and an 11px label under it */
+.home-oldcats {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 12px 0 8px;
   background: var(--white);
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.home-oldcats::-webkit-scrollbar {
+  display: none;
+}
+
+.home-oldcats-grid {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 16px;
+}
+
+.home-oldcats-row {
+  display: flex;
+  gap: 8px;
+}
+
+.home-oldcat {
+  flex: 0 0 56px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 56px;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  color: var(--grey-base);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.home-oldcat-art {
+  position: relative;
+  display: block;
+  width: 56px;
+  height: 56px;
+}
+
+/* the arch: fully round on top, under the cut-out */
+.home-oldcat-art::before {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 48px;
+  border-radius: 28px 28px 4px 4px;
+  background: #d7e3ff;
+}
+
+/* Categories carries its own blue card */
+.home-oldcat--plain .home-oldcat-art::before {
+  content: none;
+}
+
+/* the art is drawn on a 64 x 62 canvas that reaches 4px past each side and 6px above the tile */
+.home-oldcat-art img {
+  position: absolute;
+  top: -6px;
+  left: -4px;
+  width: 64px;
+  height: 62px;
+  pointer-events: none;
+  user-select: none;
+}
+
+.home-oldcat-label {
+  max-width: 56px;
+  overflow: hidden;
+  font: 400 11px/16px var(--font-mier);
+  color: var(--grey-base);
+  text-align: center;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* iPhone Duo rail postures: the bar runs on under the rail, its last tile scrolls clear of it */
+body.layout-duo .home-oldcats {
+  margin-right: calc(-1 * var(--duo-rail-w));
+}
+
+body.layout-duo .home-oldcats-grid {
+  padding-right: calc(16px + var(--duo-rail-w));
 }
 
 .home-pfy-title {

@@ -595,7 +595,27 @@ body.ui-ios:not(.layout-duo) .home .home-feeds {
    them once they dock under it (Home sets home--pills-docked) — then in every bar state, full or
    collapsed, as the feed row's glass does; before that the bar ends at its own edge */
 body.ui-ios:not(.layout-duo) .home.home--pf-off:not(.home--pills-docked) .home-header {
-  padding-bottom: 16px;
+  padding-bottom: 24px;
+}
+
+/* …and the bar ends 8px further under "Delivering to" than with the feed row (24px, not 16px):
+   the full and the collapsed bar are each 8px taller, so the page starts, and the pills dock,
+   8px lower (the collapse point, full − collapsed = 62, is unchanged) */
+body.ui-ios:not(.layout-duo) .home.home--pf-off {
+  --home-bar-full-h: calc(170px + var(--safe-top, 0px));
+  --home-sticky-header-h: calc(108px + var(--safe-top, 0px));
+}
+
+body.ui-ios:not(.layout-duo) .home.home--pf-off.home--sale {
+  --home-bar-full-h: calc(170px + var(--home-sale-banner-h) + var(--safe-top, 0px));
+}
+
+body.ui-ios:not(.layout-duo) .home.home--pf-off.home--pills-docked .home-header {
+  padding-bottom: calc(24px + var(--home-feeds-h));
+}
+
+body.ui-ios:not(.layout-duo) .home.home--pf-off.home--sale.home--bar-full:not(.home--sale-red) .home-feeds {
+  top: calc(170px + var(--safe-top, 0px));
 }
 
 body.ui-ios .home-pfy-title {
