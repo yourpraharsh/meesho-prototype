@@ -144,9 +144,22 @@ export function FilterSheet({ initialTab = 'category', picks, onDone, onClose })
       footer={
         <div className="sfs-foot">
           <span className="sfs-count">1000+ Products</span>
-          <button type="button" className="sfs-done" onClick={() => onDone(draft)}>
-            Done
-          </button>
+          <div className="sfs-ctas">
+            {/* secondary CTA: unticks everything in the sheet (every tab); Done then applies it */}
+            <button
+              type="button"
+              className="sfs-clear"
+              onClick={() => {
+                setDraft({})
+                setQuery('')
+              }}
+            >
+              Clear filters
+            </button>
+            <button type="button" className="sfs-done" onClick={() => onDone(draft)}>
+              Done
+            </button>
+          </div>
         </div>
       }
     >
