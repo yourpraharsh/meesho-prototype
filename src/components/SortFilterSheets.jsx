@@ -127,6 +127,7 @@ export function FilterSheet({ initialTab = 'category', picks, onDone, onClose })
     return q ? group.options.filter((o) => o.toLowerCase().includes(q)) : group.options
   }, [group, query])
   const chosen = draft[group.id] ?? []
+  const anyPicked = Object.values(draft).some((list) => list.length > 0)
   const toggle = (option) =>
     setDraft((prev) => {
       const list = prev[group.id] ?? []
@@ -145,17 +146,20 @@ export function FilterSheet({ initialTab = 'category', picks, onDone, onClose })
         <div className="sfs-foot">
           <span className="sfs-count">1000+ Products</span>
           <div className="sfs-ctas">
-            {/* secondary CTA: unticks everything in the sheet (every tab); Done then applies it */}
-            <button
-              type="button"
-              className="sfs-clear"
-              onClick={() => {
-                setDraft({})
-                setQuery('')
-              }}
-            >
-              Clear filters
-            </button>
+            {/* secondary CTA, only while something is ticked: unticks everything in the sheet
+                (every tab); Done then applies it */}
+            {anyPicked && (
+              <button
+                type="button"
+                className="sfs-clear"
+                onClick={() => {
+                  setDraft({})
+                  setQuery('')
+                }}
+              >
+                Clear filters
+              </button>
+            )}
             <button type="button" className="sfs-done" onClick={() => onDone(draft)}>
               Done
             </button>
