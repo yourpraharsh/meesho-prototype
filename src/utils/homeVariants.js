@@ -1,7 +1,12 @@
 /**
  * Design variants, picked by the moderator on the tester gate's FIRST screen (every skin), before
- * the pincode / payment / pickup-card questions. One screen, four choices (Android asks only od and
+ * the pincode / payment / pickup-card questions. One screen, five choices (Android asks pf, od and
  * loanNav; pill and sale are iOS top-bar variants):
+ *   pf       'on' | 'off'            parallel feeds. On: Home opens on the feed tiles row (For You,
+ *                                     Kurtis…) and search has the visual filters. Off (the fallback,
+ *                                     today's app): Home shows "Products for you" with Sort · Category ·
+ *                                     Gender · Filters (glass pills on iOS) that dock to the top bar
+ *                                     like the feed row, and the search pages have the same pills.
  *   od       '0-4' | '5plus'          orders delivered. 0–4 OD users see the language (अ/A) icon
  *                                     in the top bars (Home on iOS, every product page except
  *                                     Gold / Mall); 5+ OD users don't.
@@ -10,23 +15,26 @@
  *   loanNav  'off' | 'on'             loan new design: a Loans tab in the bottom bar + its FTUX card.
  *   sale     'off' | 'on'             sale colour: the Home top bar turns red instead of white glass.
  *
- * URL params pre-select (read once at load, kept for the tab session): ?od=0-4|5plus
- * ?pill=refer|pl|bnpl ?loanNav=on|off ?sale=on|off. With all four set the screen is skipped.
+ * URL params pre-select (read once at load, kept for the tab session): ?pf=on|off ?od=0-4|5plus
+ * ?pill=refer|pl|bnpl ?loanNav=on|off ?sale=on|off. With od, pill, loanNav and sale set the
+ * screen is skipped (pf is not required, so earlier links still skip it; it defaults to on).
  * Legacy ?tenure=new|old (earlier links) maps to od + pill.
  */
 import { useEffect, useState } from 'react'
 
 export const VARIANT_OPTIONS = {
+  pf: ['on', 'off'],
   od: ['0-4', '5plus'],
   pill: ['refer', 'pl', 'bnpl'],
   loanNav: ['off', 'on'],
   sale: ['off', 'on'],
 }
 
-/* today's prototype: no language icon, Pay Later pill, no Loans tab, white top bar */
-export const VARIANT_DEFAULTS = { od: '5plus', pill: 'bnpl', loanNav: 'off', sale: 'off' }
+/* today's prototype: parallel feeds, no language icon, Pay Later pill, no Loans tab, white top bar */
+export const VARIANT_DEFAULTS = { pf: 'on', od: '5plus', pill: 'bnpl', loanNav: 'off', sale: 'off' }
 
 const KEYS = {
+  pf: 'meesho-var-pf',
   od: 'meesho-var-od',
   pill: 'meesho-var-pill',
   loanNav: 'meesho-var-loan-nav',
@@ -82,9 +90,10 @@ export function getStoredVariant(name) {
   return read(name)
 }
 
-/** All four, with today's defaults for any not chosen. */
+/** All five, with today's defaults for any not chosen. */
 export function getVariants() {
   return {
+    pf: read('pf') ?? VARIANT_DEFAULTS.pf,
     od: read('od') ?? VARIANT_DEFAULTS.od,
     pill: read('pill') ?? VARIANT_DEFAULTS.pill,
     loanNav: read('loanNav') ?? VARIANT_DEFAULTS.loanNav,
@@ -92,9 +101,10 @@ export function getVariants() {
   }
 }
 
-/** True once every variant asked (default: all four) has a stored pick — the gate's variants
- *  screen is then skipped. Android asks only od and loanNav, so it passes just those two. */
-export function variantsChosen(names = Object.keys(KEYS)) {
+/** True once every variant asked has a stored pick — the gate's variants screen is then skipped.
+ *  pf never holds the screen open (it came later; links made before it still skip the screen),
+ *  so the default list is od, pill, loanNav and sale; Android passes just od and loanNav. */
+export function variantsChosen(names = Object.keys(KEYS).filter((name) => name !== 'pf')) {
   return names.every((name) => read(name) != null)
 }
 
@@ -117,8 +127,9 @@ export const showsLanguageIcon = () => getVariants().od === '0-4'
 export const getTopPill = () => getVariants().pill
 export const loanNavOn = () => getVariants().loanNav === 'on'
 export const saleThemeOn = () => getVariants().sale === 'on'
+export const parallelFeedsOn = () => getVariants().pf !== 'off'
 
-/** Live variants for components ({ od, pill, loanNav, sale }). */
+/** Live variants for components ({ pf, od, pill, loanNav, sale }). */
 export function useVariants() {
   const [value, set] = useState(getVariants)
   useEffect(() => {

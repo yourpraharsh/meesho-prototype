@@ -1,0 +1,112 @@
+/* =====================================================================
+   Sort · Category · Gender · Filters (components/SortFilterPills.jsx) — shown when the parallel
+   feeds are off. Android: today's app, one 48px white bar of four equal cells split by hairlines,
+   Sort and Filters with their glyph first, Category and Gender with a ⌄ after. iOS: four
+   Liquid Glass pills on a clear row (the bar's glass backs them once the row docks under it).
+   ===================================================================== */
+.sf-pills {
+  display: flex;
+  align-items: stretch;
+  box-sizing: border-box;
+  height: 48px;
+  background: var(--white);
+  border-top: 1px solid var(--grey-t3-divider);
+  border-bottom: 1px solid var(--grey-t3-divider);
+}
+
+.sf-pill {
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 0 6px;
+  border: none;
+  border-radius: 0;
+  background: none;
+  font: 400 15px/20px var(--font-mier);
+  color: var(--grey-base);
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sf-pill:not(:last-child) {
+  border-right: 1px solid var(--grey-t3-divider);
+}
+
+.sf-pill svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.sf-pill-icon {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+
+/* applied state: Filters carries a Jamun dot — on its glyph's top-right corner on Android */
+.sf-pill-dot {
+  position: absolute;
+  top: -3px;
+  right: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--jamun-base, #9f2089);
+  box-shadow: 0 0 0 1.5px var(--white);
+}
+
+/* ---------- iOS: glass pills ---------- */
+body.ui-ios .sf-pills {
+  align-items: center;
+  gap: 6px;
+  padding: 0 16px;
+  border: none;
+  background: transparent;
+}
+
+body.ui-ios .sf-pill {
+  flex: 1 1 auto;
+  gap: 4px;
+  height: 36px;
+  padding: 0 10px;
+  border-right: none;
+  border-radius: var(--glass-radius);
+  background: var(--glass-fill-pill);
+  -webkit-backdrop-filter: blur(var(--glass-blur-capsule));
+  backdrop-filter: blur(var(--glass-blur-capsule));
+  /* the glass edge and a short soft shadow (it stays inside the 48px row) */
+  box-shadow: var(--glass-rim), 0 2px 8px rgba(0, 0, 0, 0.06);
+  font: 400 14px/18px var(--font-mier);
+  color: var(--glass-ink);
+}
+
+body.ui-ios .sf-pill svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* iOS: the dot sits on the Filters pill's top-right edge, like a badge */
+body.ui-ios .sf-pill--filters {
+  position: relative;
+}
+
+body.ui-ios .sf-pill--filters .sf-pill-icon {
+  position: static;
+}
+
+body.ui-ios .sf-pill-dot {
+  top: -2px;
+  right: 6px;
+  width: 9px;
+  height: 9px;
+}
+
+/* iPhone Duo rail postures: the row ends before the rail */
+body.layout-duo .sf-pills {
+  padding-right: calc(16px + var(--duo-rail-w));
+}
