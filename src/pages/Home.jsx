@@ -321,8 +321,10 @@ export default function Home() {
   const variants = useVariants()
   const topPill = isIos ? variants.pill : 'bnpl'
   const showLanguage = isIos && variants.od === '0-4'
-  /* sale variant: the bar is red only at rest (full bar); scrolled (collapsed) it is the usual
-     white glass, and it turns red again when the full bar comes back */
+  /* sale variant: the bar is red (with the sale banner) only at the top of the page. Scrolled
+     (collapsed) it is the usual white glass; a scroll back up in the middle of the feed brings
+     the full bar back as the usual white bar too (no banner), and it turns red again only once
+     the page is back at the top (saleTop, below) */
   const saleBar = isIos && variants.sale === 'on'
   const [uiLayout] = useUiLayout()
   const committedPosture = useCommittedPosture()
@@ -347,11 +349,24 @@ export default function Home() {
     saleBar && !railLayout && typeof window !== 'undefined'
       ? Math.min(window.innerWidth - 32, 366) * (223 / 1015)
       : 0
+  const barCollapseAt = Math.round(HOME_BAR_COLLAPSE_AT + saleBannerH)
   const chrome = useScrollChrome({
     enabled: isIos,
     rootKey: `${uiLayout}:${committedPosture ?? ''}`,
-    collapseAt: Math.round(HOME_BAR_COLLAPSE_AT + saleBannerH),
+    collapseAt: barCollapseAt,
   })
+  /* sale variant: "the top of the page" is the stretch the bar stays full in on the way down
+     (up to where it first collapses). Back in it, the bar is red with its banner again; the page
+     keeps the banner's room at the top throughout, so turning red never leaves a gap or moves
+     the feed */
+  const [saleTop, setSaleTop] = useState(true)
+  useEffect(() => {
+    if (!saleBar) return undefined
+    const check = () => setSaleTop(getScrollY() <= barCollapseAt)
+    check()
+    return onRootScroll(check)
+  }, [saleBar, barCollapseAt, uiLayout, committedPosture])
+  const saleRed = saleBar && saleTop && !chrome.collapsed
   /* iOS phone (and the upright Duo): the full bar — avatar row, search, "Delivering to" — is
      out. The parallel-feed row then sticks under the full bar instead of the search row. */
   const barFull = isIos && !railLayout && !chrome.collapsed
@@ -514,7 +529,7 @@ export default function Home() {
   return (
     <div
       ref={homeRef}
-      className={`home has-bottom-nav${pickupStoreName ? ' home--store-strip' : ''}${showOfdBar ? ' home--ofd' : ''}${homeBar ? ' home--nudge' : ''}${feedsDocked && (collapseSettled || railLayout) ? ' home--feeds-docked' : ''}${barFull ? ' home--bar-full' : ''}${saleBar ? ' home--sale' : ''}`}
+      className={`home has-bottom-nav${pickupStoreName ? ' home--store-strip' : ''}${showOfdBar ? ' home--ofd' : ''}${homeBar ? ' home--nudge' : ''}${feedsDocked && (collapseSettled || railLayout) ? ' home--feeds-docked' : ''}${barFull ? ' home--bar-full' : ''}${saleBar ? ' home--sale' : ''}${saleRed ? ' home--sale-red' : ''}`}
     >
       {isListening && (
         <div className="voice-modal-overlay" onClick={() => recognitionRef.current?.stop()}>
@@ -532,7 +547,7 @@ export default function Home() {
         </div>
       )}
       <header
-        className={`home-header${isIos && chrome.collapsed ? ' home-header--collapsed' : ''}${saleBar && !chrome.collapsed ? ' home-header--sale' : ''}`}
+        className={`home-header${isIos && chrome.collapsed ? ' home-header--collapsed' : ''}${saleRed ? ' home-header--sale' : ''}`}
       >
         <div className="home-header-row">
           <div className="home-user-row">
@@ -581,7 +596,8 @@ export default function Home() {
           </div>
         </div>
         {/* sale variant: the sale banner rides on the red bar between the avatar row and the
-            search; it goes with the avatar row when the bar collapses (to white glass) */}
+            search; it goes with the red (glassNav.css): when the bar collapses to white glass,
+            and when the full bar comes back white in the middle of the feed */}
         {saleBar && (
           <div className="home-sale-banner">
             <img src={saleBannerSrc} alt="First Sunday Maha Sale: up to 70% off, 6th July" draggable="false" />

@@ -472,6 +472,7 @@ body.ui-ios .acc-header {
   background: var(--glass-fill-bar);
   -webkit-backdrop-filter: blur(var(--glass-blur-bar));
   backdrop-filter: blur(var(--glass-blur-bar));
+  box-shadow: var(--glass-rim-bar);
 }
 
 body.ui-ios .acc-back,
