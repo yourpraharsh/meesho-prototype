@@ -404,7 +404,8 @@ export default function PaymentPage({
   /* step progress (Android stepper row, iOS glass stepper, Duo STEP pill): cart flow only
      (Cart · Review · Payment); Buy Now shows none */
   showSteps = false,
-  /* retained shopper's last UPI app ({ id, brand, label }): Pay Online leads, that app on top */
+  /* retained shopper's last UPI app ({ id, brand, label }): that app on top of Pay Online's UPI
+     list (the methods keep the usual order: Cash on Delivery, then Pay Online) */
   lastUsedUpi = null,
 }) {
   useRailActions([{ id: 'back', icon: 'back', label: 'Back', onClick: onBack }])
@@ -417,10 +418,8 @@ export default function PaymentPage({
   const [walletsOpen, setWalletsOpen] = useState(false)
 
   const methodIds = getPaymentMethodIdsForCohort(cohort)
-  const primaryIds =
-    lastUsedUpi && methodIds.includes('pay_online')
-      ? ['pay_online', ...methodIds.filter((id) => id !== 'pay_online')]
-      : methodIds
+  /* always the usual order — Cash on Delivery first, then Pay Online — for Pickup regulars too */
+  const primaryIds = methodIds
 
   /* footer "Change payment method": back to the list with every UPI app shown */
   const showAllMethods = () => {

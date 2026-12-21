@@ -1,6 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { RETAINED_PICKUP_SAVINGS } from '../utils/deliveryTypes'
 import { holdFeedReveal, markOverlaySeen, popupDueOnLoad, releaseFeedReveal } from '../utils/feedPrice'
+import { PICKUP_PROGRAMME } from '../utils/pickupComms'
 import storeScene from '../assets/store-faq/pickup-store-scene.jpg'
 import './PickupTicketPopup.css'
 
@@ -44,10 +45,10 @@ const ART_W = Math.round((ART_H * 956) / 512)
 /**
  * 'popup' feed version (Pickup regulars): a horizontal ticket, as the "Upto ₹60 OFF on 1st order"
  * banner, pops in right above Home's product cards 1s after landing (once per tab, as the other
- * first-time moments): their shop's name, ₹10 OFF in big green, "on every item", the kirana-store
+ * first-time moments): "Meesho Store Pickup", ₹10 OFF in big green, "on every item", the kirana-store
  * art and a striped green stub. The prices roll while it shows; it closes by itself after 6s.
  */
-export default function PickupTicketPopup({ shop, onLeave }) {
+export default function PickupTicketPopup({ onLeave }) {
   /* null (not this time) · 'wait' · 'in' · 'out' · 'done' */
   const [phase, setPhase] = useState(null)
   const ref = useRef(null)
@@ -113,7 +114,7 @@ export default function PickupTicketPopup({ shop, onLeave }) {
         <button
           type="button"
           className="ptp-card"
-          aria-label={`${shop}: ₹${RETAINED_PICKUP_SAVINGS} off on every item. Close`}
+          aria-label={`${PICKUP_PROGRAMME}: ₹${RETAINED_PICKUP_SAVINGS} off on every item. Close`}
           onClick={() => setPhase('out')}
         >
           <svg className="ptp-shape" width={w} height={H} viewBox={`0 0 ${w} ${H}`} aria-hidden="true">
@@ -147,7 +148,7 @@ export default function PickupTicketPopup({ shop, onLeave }) {
             <path d={ticketPath(w)} fill="none" style={{ stroke: 'var(--green-base)' }} strokeWidth="1.5" />
           </svg>
           <span className="ptp-text">
-            <span className="ptp-shop">{shop}</span>
+            <span className="ptp-shop">{PICKUP_PROGRAMME}</span>
             <span className="ptp-offer">
               <span className="ptp-amount">₹{RETAINED_PICKUP_SAVINGS} OFF</span>
               <span className="ptp-sub">on every item</span>

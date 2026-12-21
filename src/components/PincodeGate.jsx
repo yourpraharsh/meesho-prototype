@@ -144,12 +144,12 @@ const PICKUP_GROUPS = [
     name: 'feed',
     label: 'Feed',
     options: [
-      { value: 'roll', label: 'Roll', meta: 'A green pop-up with their shop’s ₹10 OFF ticket that closes by itself in 5s (a ring fills round the ✕); then prices roll down and “Delivering to” turns into their shop' },
+      { value: 'roll', label: 'Roll', meta: 'A green pop-up with a Meesho Store Pickup ₹10 OFF ticket that closes by itself in 5s (a ring fills round the ✕); then prices roll down and “Delivering to” turns into their shop' },
       { value: 'address', label: 'Address', meta: 'Their shop’s address comes up first and flies into “Delivering to”, then the store-discount drop and prices roll' },
       { value: 'banner', label: 'Banner', meta: 'A sticky green strip on top of the feed; prices already ₹10 lower' },
       { value: 'toggle', label: 'Toggle', meta: 'The banner with an on / off switch for the pickup prices' },
       { value: 'coupon', label: 'Coupon', meta: 'A bold coupon (₹10 OFF stub) pinned on top of the feed' },
-      { value: 'popup', label: 'Pop-up', meta: 'A ₹10 OFF ticket for their shop pops up right above the product cards 1s after landing; prices roll while it shows, and it closes by itself after 6s' },
+      { value: 'popup', label: 'Pop-up', meta: 'A Meesho Store Pickup ₹10 OFF ticket pops up right above the product cards 1s after landing; prices roll while it shows, and it closes by itself after 6s' },
     ],
   },
   {

@@ -756,7 +756,7 @@ export default function Home() {
       {/* 'banner' / 'toggle': one line at the top of the feed says every price has the ₹10 off */}
       {['banner', 'toggle', 'coupon'].includes(feedPriceVariant) && <PickupDiscountBanner />}
       {/* 'popup': the ₹10 OFF ticket pops in right above the product cards, then leaves by itself */}
-      {feedPriceVariant === 'popup' && pickupStoreName && <PickupTicketPopup shop={pickupStoreName} onLeave={onPopupLeave} />}
+      {feedPriceVariant === 'popup' && pickupStoreName && <PickupTicketPopup onLeave={onPopupLeave} />}
 
       <ProductCardGrid
         columns={feedColumns}

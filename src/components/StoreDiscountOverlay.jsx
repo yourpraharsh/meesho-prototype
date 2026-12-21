@@ -11,7 +11,7 @@ import priceDropArrow from '../assets/cart-sot/cart-price-drop-arrow.svg'
 import confettiIcon from '../assets/cart-sot/savings-confetti.svg'
 import storeIcon from '../assets/pdp-sot/size/soldby-store.svg'
 import storeScene from '../assets/store-faq/pickup-store-scene.jpg'
-import { pickupCopy, pickupShopName } from '../utils/pickupComms'
+import { pickupCopy } from '../utils/pickupComms'
 import './StoreDiscountOverlay.css'
 
 /* beats (ms): the green card pops in (0–0.45s), then the arrow drops (0.65–1.65s), the overlay
@@ -34,7 +34,7 @@ const reducedMotion = () =>
  *  (feedPrice drop / switch ON, Pickup regulars only). Two looks:
  *  - 'drop' (Address): the green card and the big green arrow dropping, gone in 2.2s by itself
  *  - 'ticket' (Roll): a green overlay and a white vertical ticket (as the "₹60 OFF on your 1st
- *    order" pop-up): their shop's name, ₹10 OFF in green, the kirana-store art at its foot and a
+ *    order" pop-up): "Meesho Store Pickup", ₹10 OFF in green, the kirana-store art at its foot and a
  *    close button above whose ring fills as a 5s countdown; it closes by itself when the ring is
  *    full (or sooner on the X / any tap), then the prices roll */
 export default function StoreDiscountOverlay({ look = 'drop' }) {
@@ -116,14 +116,13 @@ export default function StoreDiscountOverlay({ look = 'drop' }) {
   /* wording: "store pickup", or their shop by name (utils/pickupComms) */
   const overlayCopy = pickupCopy('overlay', RETAINED_PICKUP_SAVINGS)
   if (ticket) {
-    const shop = pickupShopName()
     return (
       <div
         key={run}
         className={`sdo sdo--ticket${leaving ? ' sdo--leaving' : ''}`}
         role="dialog"
         aria-modal="true"
-        aria-label={`${shop ?? 'Store pickup'}: ₹${RETAINED_PICKUP_SAVINGS} off ${overlayCopy.sub}`}
+        aria-label={`${overlayCopy.eyebrow}: ₹${RETAINED_PICKUP_SAVINGS} off ${overlayCopy.sub}`}
         onClick={close}
       >
         <div className="sdo-ticket-scrim" aria-hidden="true" />
@@ -146,7 +145,7 @@ export default function StoreDiscountOverlay({ look = 'drop' }) {
               <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </button>
-          <TicketCard clipId={clipId} shop={shop} sub={overlayCopy.sub} />
+          <TicketCard clipId={clipId} eyebrow={overlayCopy.eyebrow} sub={overlayCopy.sub} />
         </div>
       </div>
     )
@@ -213,7 +212,7 @@ const ARCH_PATH = `M 0 ${SIDE_Y - 4} Q ${TW / 2} ${SIDE_Y - 64} ${TW} ${SIDE_Y -
 const SCENE_W = 300
 const SCENE_H = Math.round((SCENE_W * 512) / 956)
 
-function TicketCard({ clipId, shop, sub }) {
+function TicketCard({ clipId, eyebrow, sub }) {
   const ticketClip = `${clipId}-ticket`
   const archClip = `${clipId}-arch`
   return (
@@ -247,7 +246,7 @@ function TicketCard({ clipId, shop, sub }) {
         <span className="sdo-ticket-eyebrow">
           <span className="sdo-ticket-rule" />
           <img className="sdo-ticket-confetti" src={confettiIcon} alt="" />
-          <span className="sdo-ticket-shop">{shop ?? 'Store pickup'}</span>
+          <span className="sdo-ticket-shop">{eyebrow}</span>
           <img className="sdo-ticket-confetti sdo-ticket-confetti--flip" src={confettiIcon} alt="" />
           <span className="sdo-ticket-rule sdo-ticket-rule--r" />
         </span>

@@ -104,8 +104,8 @@ const StoreBadge = () => (
   <img className="dtr-store-badge" src={publicUrl('/badges/m-store.svg')} alt="Meesho Store" height={16} />
 )
 
-/* `bare` (Pickup regulars, who know their store): photo, name, the m-Store badge, landmark and
-   walk only — no tags, no See Map / Call Store */
+/* `bare` (Pickup regulars, who know their store): photo, name, the m-Store badge, landmark, walk
+   and See Map / Call Store — no tags */
 function StoreCard({ store, radio = false, selected = false, onCallStore = null, lastStore = false, bare = false }) {
   const mapsHref =
     store.mapsHref ??
@@ -132,7 +132,6 @@ function StoreCard({ store, radio = false, selected = false, onCallStore = null,
           <WalkIcon /> {store.walk}
         </p>
         {/* no store-hours row (Self-pickup v2): the hours live in the Call Store sheet */}
-        {!bare && (
         <div className="dtr-store-actions">
           <a
             className="dtr-store-action"
@@ -168,7 +167,6 @@ function StoreCard({ store, radio = false, selected = false, onCallStore = null,
             )
           )}
         </div>
-        )}
       </div>
       {radio && (
         <span className="dtr-store-radio-col">
