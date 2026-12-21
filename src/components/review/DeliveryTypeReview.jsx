@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import storeIcon from '../../assets/pdp-sot/size/soldby-store.svg'
+import { publicUrl } from '../../utils/publicUrl'
 import { pickupCopy } from '../../utils/pickupComms'
 import { useRailActions } from '../../context/RailContext'
 import { getHeroImageForProduct } from '../../data/categoryProductImages'
@@ -218,11 +218,12 @@ export default function DeliveryTypeReview({
   const bandLine = (step) => (storeNote && step % 2 === 0 ? 'store' : 'total')
   const bandNow = bandLine(band.step)
   const bandBefore = band.swapping ? bandLine(band.step - 1) : null
-  /* wording (utils/pickupComms): "₹10" big, then "Meesho Store Pickup discount already applied" */
+  /* the Meesho Store "m" tile (the m-Store badge without its "Store" word), then "₹10 OFF" big and
+     bold, then "Meesho Store Pickup discount already applied" (utils/pickupComms) */
   const reviewCopy = pickupCopy('review', pickupSavings)
   const storeLine = (
     <>
-      <span className="dtr-offer-store-icon" style={{ '--store-icon': `url("${storeIcon}")` }} aria-hidden="true" />
+      <span className="dtr-offer-store-icon" style={{ '--store-icon': `url("${publicUrl('/badges/m-store-icon.svg')}")` }} aria-hidden="true" />
       <span className="dtr-offer-highlight">{reviewCopy.strong}</span>
       <span className="dtr-offer-rest">{reviewCopy.rest}</span>
     </>

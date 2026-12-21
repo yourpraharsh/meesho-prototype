@@ -2017,16 +2017,15 @@ body.ui-ios.shape-round .dtr .dtr-delivery .dtr-waiting {
   animation: dtr-offer-out 760ms cubic-bezier(0.45, 0, 0.25, 1) both;
 }
 
+/* the Meesho Store "m" tile, in its own colours */
 .dtr-offer-store-icon {
   display: inline-block;
   flex: none;
   align-self: center;
-  width: 16px;
-  height: 14px;
+  width: 18px;
+  height: 16px;
   margin-right: 2px;
-  background: var(--green-base);
-  -webkit-mask: var(--store-icon) center / contain no-repeat;
-  mask: var(--store-icon) center / contain no-repeat;
+  background: var(--store-icon) center / contain no-repeat;
 }
 
 @keyframes dtr-offer-in {
