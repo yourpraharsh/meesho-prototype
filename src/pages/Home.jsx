@@ -299,6 +299,15 @@ export default function Home() {
     return onRootScroll(check)
   }, [saleBar, barCollapseAt, uiLayout, committedPosture])
   const saleRed = saleBar && saleTop && !chrome.collapsed
+  /* parallel feeds off, iOS: at the very top of the page the glass bar casts no shadow onto the
+     category bar under it; the shadow comes in as soon as the page scrolls (home--at-top) */
+  const [pageTop, setPageTop] = useState(true)
+  useEffect(() => {
+    if (pfOn || !isIos) return undefined
+    const check = () => setPageTop(getScrollY() <= 2)
+    check()
+    return onRootScroll(check)
+  }, [pfOn, isIos, uiLayout, committedPosture])
   /* iOS phone (and the upright Duo): the full bar — avatar row, search, "Delivering to" — is
      out. The parallel-feed row then sticks under the full bar instead of the search row. */
   const barFull = isIos && !railLayout && !chrome.collapsed
@@ -436,7 +445,7 @@ export default function Home() {
   return (
     <div
       ref={homeRef}
-      className={`home has-bottom-nav${showOfdBar ? ' home--ofd' : ''}${homeBar ? ' home--nudge' : ''}${feedsDocked && (collapseSettled || railLayout) ? ' home--feeds-docked' : ''}${pfOn ? '' : ' home--pf-off'}${!pfOn && feedsDocked ? ' home--pills-docked' : ''}${barFull ? ' home--bar-full' : ''}${saleBar ? ' home--sale' : ''}${saleRed ? ' home--sale-red' : ''}`}
+      className={`home has-bottom-nav${showOfdBar ? ' home--ofd' : ''}${homeBar ? ' home--nudge' : ''}${feedsDocked && (collapseSettled || railLayout) ? ' home--feeds-docked' : ''}${pfOn ? '' : ' home--pf-off'}${!pfOn && feedsDocked ? ' home--pills-docked' : ''}${!pfOn && isIos && pageTop ? ' home--at-top' : ''}${barFull ? ' home--bar-full' : ''}${saleBar ? ' home--sale' : ''}${saleRed ? ' home--sale-red' : ''}`}
     >
       {isListening && (
         <div className="voice-modal-overlay" onClick={() => recognitionRef.current?.stop()}>
@@ -650,7 +659,8 @@ export default function Home() {
           slot, anchor and docking (glass pills on iOS) */}
       {!pfOn && (
         <>
-          <h2 className="home-pfy-title">Products for you</h2>
+          {/* Android (the app) titles the list; the iOS reference runs the pills straight on */}
+          {!isIos && <h2 className="home-pfy-title">Products for you</h2>}
           <div ref={feedsAnchorRef} className="home-feeds-anchor" aria-hidden="true" />
           <nav ref={feedsRef} className="home-categories home-feeds home-feeds--pills" aria-label="Sort and filter">
             <SortFilterPills />

@@ -60,10 +60,12 @@
   box-shadow: 0 0 0 1.5px var(--white);
 }
 
-/* ---------- iOS: glass pills ---------- */
+/* ---------- iOS: glass pills ----------
+   As the earlier iOS Home (the reference screenshot): 32px pills, 15px labels, label first and the glyph after
+   (Sort ⇅, Category ⌄, Price ⌄, Filters ≡), 8px apart, filling the row inside 16px insets */
 body.ui-ios .sf-pills {
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   padding: 0 16px;
   border: none;
   background: transparent;
@@ -71,9 +73,9 @@ body.ui-ios .sf-pills {
 
 body.ui-ios .sf-pill {
   flex: 1 1 auto;
-  gap: 4px;
-  height: 36px;
-  padding: 0 10px;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px 0 12px;
   border-right: none;
   border-radius: var(--glass-radius);
   background: var(--glass-fill-pill);
@@ -81,13 +83,22 @@ body.ui-ios .sf-pill {
   backdrop-filter: blur(var(--glass-blur-capsule));
   /* the glass edge and a short soft shadow (it stays inside the 48px row) */
   box-shadow: var(--glass-rim), 0 2px 8px rgba(0, 0, 0, 0.06);
-  font: 400 14px/18px var(--font-mier);
+  font: 400 15px/20px var(--font-mier);
   color: var(--glass-ink);
 }
 
+body.ui-ios .sf-pill > span:not(.sf-pill-icon) {
+  order: 1;
+}
+
+body.ui-ios .sf-pill > svg,
+body.ui-ios .sf-pill > .sf-pill-icon {
+  order: 2;
+}
+
 body.ui-ios .sf-pill svg {
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
 }
 
 /* iOS: the dot sits on the Filters pill's top-right edge, like a badge */
