@@ -623,6 +623,59 @@ body.ui-ios .home-pfy-title {
   color: var(--glass-ink);
 }
 
+/* at the very top of the page (Home sets home--at-top) the bar casts no shadow onto the category
+   bar under it: the same three shadows with the drop one clear, so it fades in on the first
+   scroll (the red sale bar likewise) */
+body.ui-ios .home.home--pf-off.home--at-top .home-header {
+  box-shadow: var(--glass-rim-bar), 0 5px 20px rgba(0, 0, 0, 0);
+}
+
+body.ui-ios .home.home--pf-off.home--at-top .home-header--sale {
+  box-shadow: inset 0 -1px 0.5px rgba(255, 255, 255, 0), 0 0.5px 0 rgba(96, 0, 4, 0.2), 0 5px 20px rgba(200, 0, 9, 0);
+}
+
+/* the category bar a size up on iOS, as the reference screenshot: 62px arches (the 56px art
+   scaled by 62/56), 13px labels, tiles 10px apart, rows 6px apart; 20px under it, then the pills */
+body.ui-ios .home-oldcats {
+  padding: 14px 0 20px;
+}
+
+body.ui-ios .home-oldcats-grid {
+  gap: 6px;
+}
+
+body.ui-ios .home-oldcats-row {
+  gap: 10px;
+}
+
+body.ui-ios .home-oldcat {
+  flex-basis: 62px;
+  width: 62px;
+}
+
+body.ui-ios .home-oldcat-art {
+  width: 62px;
+  height: 62px;
+}
+
+body.ui-ios .home-oldcat-art::before {
+  height: 53px;
+  border-radius: 31px 31px 5px 5px;
+}
+
+body.ui-ios .home-oldcat-art img {
+  top: -6.64px;
+  left: -4.43px;
+  width: 70.86px;
+  height: 68.64px;
+}
+
+body.ui-ios .home-oldcat-label {
+  max-width: 72px;
+  font: 400 13px/20px var(--font-mier);
+  color: var(--glass-ink);
+}
+
 /* ---- parallel-feed tiles: clear Liquid Glass cards (ios-sot experiment "PF 1", 607:2266) ----
    Each tile is see-through white glass with the glass edge, no grey outline or gradient; the
    picked feed is the same glass tinted Jamun, with a Jamun edge and its 1.5px Jamun outline,

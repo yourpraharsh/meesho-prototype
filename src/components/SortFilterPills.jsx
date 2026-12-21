@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useUiTheme } from '../utils/uiTheme'
 import { FilterSheet, SortSheet } from './SortFilterSheets'
 import './SortFilterPills.css'
 
@@ -7,8 +8,11 @@ import './SortFilterPills.css'
    "FY-feed-old" 158:19120): one white bar of four equal cells on Android; on the iOS skin each is
    its own Liquid Glass pill.
 
-   Each pill opens its sheet (components/SortFilterSheets): Sort the SORT sheet; Category and Gender
-   the FILTERS sheet on their own tab; Filters the FILTERS sheet on its first tab. Done with any
+   The middle pair is Category · Gender on Android (the app) and Category · Price on iOS, where
+   each pill reads label first, glyph after (Sort ⇅, Filters ≡).
+
+   Each pill opens its sheet (components/SortFilterSheets): Sort the SORT sheet; Category, Gender
+   and Price the FILTERS sheet on their own tab; Filters the FILTERS sheet on its first tab. Done with any
    filter ticked is the applied state: the row is then just Sort and Filters (the all-filters
    pill), and Filters carries a Jamun dot; unticking everything and Done brings the four back.
    ?filters=applied opens a page in the applied state (share links, Figma captures). */
@@ -41,6 +45,8 @@ const FilterIcon = () => (
 )
 
 export default function SortFilterPills({ className = '' }) {
+  const [uiTheme] = useUiTheme()
+  const second = uiTheme === 'ios' ? { tab: 'price', label: 'Price' } : { tab: 'gender', label: 'Gender' }
   const [sort, setSort] = useState('Relevance')
   /* { groupId: [options] } — a shared link in the applied state starts with one category ticked */
   const [picks, setPicks] = useState(() => (appliedFromUrl() ? { category: ['Women Tops And Tunics'] } : {}))
@@ -75,9 +81,9 @@ export default function SortFilterPills({ className = '' }) {
             type="button"
             className="sf-pill sf-pill--menu"
             aria-haspopup="dialog"
-            onClick={() => setSheet({ kind: 'filters', tab: 'gender' })}
+            onClick={() => setSheet({ kind: 'filters', tab: second.tab })}
           >
-            <span>Gender</span>
+            <span>{second.label}</span>
             <ChevronDownIcon />
           </button>
         )}
