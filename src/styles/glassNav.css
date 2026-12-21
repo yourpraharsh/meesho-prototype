@@ -35,6 +35,9 @@ body.ui-ios {
   /* on the sale theme's red glass: the same rim, the dark edge in the deep red */
   --glass-rim-sale: inset 0 1px 0.5px rgba(255, 255, 255, 0.95), inset 0 -1px 0.5px rgba(255, 255, 255, 0.8),
     -0.75px 0 0.5px rgba(96, 0, 4, 0.34), 0.75px 0 0.5px rgba(96, 0, 4, 0.34), 0 0 0 0.5px rgba(96, 0, 4, 0.12);
+  /* on Jamun-tinted glass (the picked feed tile): the same rim, the dark edge in Jamun */
+  --glass-rim-jamun: inset 0 1px 0.5px rgba(255, 255, 255, 0.95), inset 0 -1px 0.5px rgba(255, 255, 255, 0.8),
+    -0.75px 0 0.5px rgba(159, 32, 137, 0.3), 0.75px 0 0.5px rgba(159, 32, 137, 0.3), 0 0 0 0.5px rgba(159, 32, 137, 0.1);
 
   --glass-shadow-capsule: var(--glass-rim), 0 5px 20px rgba(0, 0, 0, 0.08);
   --glass-shadow-pill: var(--glass-rim), 0 5px 20px rgba(0, 0, 0, 0.06);
@@ -585,6 +588,46 @@ body.ui-ios:not(.layout-duo) .home .home-feeds {
   z-index: 21; /* over the extended bar, which it sits on */
   border-bottom-color: transparent;
   background: transparent;
+}
+
+/* ---- parallel-feed tiles: clear Liquid Glass cards (ios-sot experiment "PF 1", 607:2266) ----
+   Each tile is see-through white glass with the glass edge, no grey outline or gradient; the
+   picked feed is the same glass tinted Jamun, with a Jamun edge and its 1.5px Jamun outline,
+   and its pale pink tab is pink glass. Colour and shadows only: sizes and places don't change
+   (the borders stay, transparent, so the art and labels keep their positions) */
+body.ui-ios .home-feed-tile {
+  border-color: transparent;
+  background: rgba(255, 255, 255, 0.45);
+  box-shadow: var(--glass-rim), 0 4px 12px rgba(0, 0, 0, 0.06);
+}
+
+body.ui-ios .home-feed-tile--active {
+  border-color: var(--jamun-base);
+  background: rgba(159, 32, 137, 0.1);
+  box-shadow: var(--glass-rim-jamun), 0 4px 12px rgba(0, 0, 0, 0.06);
+}
+
+body.ui-ios .home-feed-tile--active::before {
+  border-radius: 16px 16px 0 0;
+  background: rgba(253, 233, 248, 0.55);
+  box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.95), inset 0 -1px 0.5px rgba(255, 255, 255, 0.8);
+}
+
+/* on the red sale bar the tiles stay light, like its capsules and search (clear glass would
+   turn them red): near-opaque white glass with the deep-red edge; the picked tile keeps its
+   Jamun tint on white and its tab stays pale pink */
+body.ui-ios .home:has(.home-header--sale) .home-feed-tile {
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: var(--glass-rim-sale), 0 4px 12px rgba(96, 0, 4, 0.14);
+}
+
+body.ui-ios .home:has(.home-header--sale) .home-feed-tile--active {
+  background: linear-gradient(rgba(159, 32, 137, 0.1), rgba(159, 32, 137, 0.1)), rgba(255, 255, 255, 0.94);
+  box-shadow: var(--glass-rim-jamun), 0 4px 12px rgba(96, 0, 4, 0.14);
+}
+
+body.ui-ios .home:has(.home-header--sale) .home-feed-tile--active::before {
+  background: rgba(253, 233, 248, 0.94);
 }
 
 /* ---- sale bar: white type and glyphs on red; the capsules and the search stay light ---- */
