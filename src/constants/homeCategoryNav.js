@@ -15,6 +15,34 @@ export const SEARCH_SHIRT_REFERENCE_IMG =
 
 export const categoryImage = (filename) => publicUrl(`/categories/${encodeURIComponent(filename)}`)
 
+/**
+ * Meesho's category bar (Design SoT "Category Navigation 13px - rounded" 158:18092): two rows of six
+ * arched tiles that scroll sideways together. Home shows it when the parallel feeds are off (the
+ * "pf" variant), in place of the shop-by-category row. Each image is the tile's art composited at
+ * 4x from the design's own transparent cut-outs (crop, mirror and tilt as in the design), on a
+ * 64 x 62 canvas (x -4..60, y -6..56 of the 56 x 56 art box); Categories carries its own blue card,
+ * so it has no arch. A tap searches the term (Categories opens the search sheet).
+ */
+const navImage = (slug) => publicUrl(`/categories/nav/${slug}.png`)
+export const OLD_CATEGORY_NAV = [
+  [
+    { slug: 'categories', label: 'Categories', searchTerm: '', plain: true },
+    { slug: 'kurtis', label: 'Kurtis', searchTerm: 'kurti' },
+    { slug: 'western', label: 'Western...', searchTerm: 'western' },
+    { slug: 'sarees', label: 'Sarees', searchTerm: 'saree' },
+    { slug: 'men', label: 'Men', searchTerm: 'shirt' },
+    { slug: 'electronics', label: 'Electronics', searchTerm: 'electronics' },
+  ],
+  [
+    { slug: 'home-tex', label: 'Home Tex..', searchTerm: 'bedsheet' },
+    { slug: 'jewellery', label: 'Jewellery', searchTerm: 'jewellery' },
+    { slug: 'beauty', label: 'Beauty', searchTerm: 'lipstick' },
+    { slug: 'footwear', label: 'Footwear', searchTerm: 'shoes' },
+    { slug: 'accessories', label: 'Accessor..', searchTerm: 'accessory' },
+    { slug: 'sports', label: 'Sports', searchTerm: 'sports' },
+  ],
+].map((row) => row.map((item) => ({ ...item, image: navImage(item.slug) })))
+
 /** Original two-row category nav (search by term). Preserved for browse shortcuts. */
 export const LEGACY_CATEGORIES_ROW1 = [
   { label: 'Categories', slug: 'categories', searchTerm: '', image: categoryImage('Categories.png') },

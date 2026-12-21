@@ -1,0 +1,368 @@
+/* =====================================================================
+   Sort / Filters sheets (components/SortFilterSheets.jsx), from Meesho's app: a white sheet
+   over a dim, an uppercase title row with ✕ and a hairline under it. SORT: radio rows that close
+   the sheet on a pick. FILTERS: about 84% of the screen tall, a lavender rail of filter types
+   (the picked one white, Jamun, with a Jamun bar on its left edge) beside the options with
+   checkboxes, "1000+ Products" and a Jamun Done at the foot.
+   ===================================================================== */
+.sfs-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.5);
+  animation: sfs-fade 180ms ease;
+}
+
+.sfs-sheet {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 430px;
+  max-height: 88%;
+  overflow: hidden;
+  border-radius: 12px 12px 0 0;
+  background: var(--white);
+  animation: sfs-rise 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.sfs-sheet--filters {
+  height: 84%;
+}
+
+@keyframes sfs-fade {
+  from { opacity: 0; }
+}
+
+@keyframes sfs-rise {
+  from { transform: translateY(100%); }
+}
+
+.sfs-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 16px 14px;
+  border-bottom: 1px solid var(--grey-t3-divider);
+}
+
+.sfs-title {
+  margin: 0;
+  font: 600 15px/20px var(--font-mier);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--grey-base);
+}
+
+.sfs-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin: -4px -4px -4px 0;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--grey-base);
+  cursor: pointer;
+}
+
+/* ---------- SORT ---------- */
+.sfs-sort {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 0 calc(16px + var(--safe-bottom, 0px));
+}
+
+.sfs-sort-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 16px;
+  border: none;
+  background: none;
+  font: 400 16px/20px var(--font-mier);
+  color: var(--grey-t1, #666);
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sfs-sort-row--on {
+  font-weight: 600;
+  color: var(--grey-base);
+}
+
+.sfs-radio {
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--grey-t2, #8b8ba3);
+  border-radius: 50%;
+}
+
+.sfs-sort-row--on .sfs-radio {
+  border-color: var(--jamun-base);
+}
+
+.sfs-sort-row--on .sfs-radio::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: var(--jamun-base);
+}
+
+/* ---------- FILTERS ---------- */
+.sfs-filters {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.sfs-rail {
+  flex: 0 0 118px;
+  overflow-y: auto;
+  background: #eef0f8;
+  scrollbar-width: none;
+}
+
+.sfs-rail::-webkit-scrollbar {
+  display: none;
+}
+
+.sfs-rail-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 6px 0 16px;
+  border: none;
+  border-bottom: 1px solid #dfe1ec;
+  background: none;
+  font: 400 15px/20px var(--font-mier);
+  color: var(--grey-base);
+  text-align: left;
+  cursor: pointer;
+}
+
+.sfs-rail-item span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.sfs-rail-item--on {
+  background: var(--white);
+  font-weight: 600;
+  color: var(--jamun-base);
+}
+
+.sfs-rail-item--on::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 4px;
+  background: var(--jamun-base);
+}
+
+.sfs-panel {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 16px 16px 8px;
+}
+
+.sfs-panel-title {
+  margin: 0 0 14px;
+  font: 700 20px/24px var(--font-mier);
+  color: var(--grey-base);
+}
+
+.sfs-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  margin-bottom: 8px;
+  padding: 0 14px;
+  border: 1px solid var(--grey-t3-divider);
+  border-radius: 20px;
+  color: var(--grey-t2, #8b8ba3);
+}
+
+.sfs-search input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: none;
+  font: 400 15px/20px var(--font-mier);
+  color: var(--grey-base);
+}
+
+.sfs-options {
+  display: flex;
+  flex-direction: column;
+}
+
+.sfs-option {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 44px;
+  padding: 0;
+  border: none;
+  background: none;
+  font: 400 15px/20px var(--font-mier);
+  color: var(--grey-base);
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sfs-check {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--grey-t2, #8b8ba3);
+  border-radius: 2px;
+  color: var(--white);
+}
+
+.sfs-option--on .sfs-check {
+  border-color: var(--jamun-base);
+  background: var(--jamun-base);
+}
+
+.sfs-empty {
+  margin: 12px 0;
+  font: 400 14px/20px var(--font-mier);
+  color: var(--grey-t1, #666);
+}
+
+.sfs-foot {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px calc(12px + var(--safe-bottom, 0px));
+  border-top: 1px solid var(--grey-t3-divider);
+  background: var(--white);
+}
+
+.sfs-count {
+  font: 400 15px/20px var(--font-mier);
+  color: var(--grey-base);
+}
+
+.sfs-done {
+  min-width: 104px;
+  height: 40px;
+  padding: 0 24px;
+  border: none;
+  border-radius: 6px;
+  background: var(--jamun-base);
+  font: 600 16px/20px var(--font-mier);
+  color: var(--white);
+  cursor: pointer;
+}
+
+/* ---------- iOS skin: rounder sheet, title in words, Done on the glass footer bar ---------- */
+body.ui-ios .sfs-sheet {
+  border-radius: 24px 24px 0 0;
+}
+
+body.ui-ios .sfs-head {
+  padding: 18px 16px 14px;
+}
+
+body.ui-ios .sfs-title {
+  font: 600 17px/22px var(--font-mier);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--glass-ink);
+}
+
+body.ui-ios .sfs-close {
+  width: 32px;
+  height: 32px;
+  background: rgba(118, 118, 128, 0.12);
+  color: var(--glass-ink);
+}
+
+body.ui-ios .sfs-close svg {
+  width: 18px;
+  height: 18px;
+}
+
+body.ui-ios .sfs-rail {
+  background: #f3f3f7;
+}
+
+body.ui-ios .sfs-rail-item {
+  border-bottom-color: rgba(60, 60, 67, 0.08);
+}
+
+body.ui-ios .sfs-rail-item--on::before {
+  top: 10px;
+  bottom: 10px;
+  border-radius: 0 3px 3px 0;
+}
+
+body.ui-ios .sfs-check {
+  border-radius: 5px;
+}
+
+body.ui-ios .sfs-search {
+  border: none;
+  background: rgba(118, 118, 128, 0.12);
+}
+
+body.ui-ios .sfs-foot {
+  position: relative;
+  isolation: isolate;
+  border-top: none;
+  background: transparent;
+}
+
+body.ui-ios .sfs-foot::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgba(245, 245, 245, 0.6);
+  -webkit-backdrop-filter: blur(var(--glass-blur-bar)) brightness(1.17);
+  backdrop-filter: blur(var(--glass-blur-bar)) brightness(1.17);
+  box-shadow: var(--glass-rim-footer);
+}
+
+body.ui-ios .sfs-done {
+  border-radius: var(--glass-radius);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sfs-backdrop,
+  .sfs-sheet {
+    animation: none;
+  }
+}

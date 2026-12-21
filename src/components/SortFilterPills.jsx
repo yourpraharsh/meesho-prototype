@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { FilterSheet, SortSheet } from './SortFilterSheets'
 import './SortFilterPills.css'
 
 /* Sort · Category · Gender · Filters — the product list's sort / filter row when the parallel
@@ -6,9 +7,10 @@ import './SortFilterPills.css'
    "FY-feed-old" 158:19120): one white bar of four equal cells on Android; on the iOS skin each is
    its own Liquid Glass pill.
 
-   Applied state: once a filter is on, the row is just Sort and Filters (the all-filters pill), and
-   Filters carries a Jamun dot. This prototype has no sort or filter sheets, so a tap on Category,
-   Gender or Filters stands for applying one, and a tap on Filters in the applied state clears it.
+   Each pill opens its sheet (components/SortFilterSheets): Sort the SORT sheet; Category and Gender
+   the FILTERS sheet on their own tab; Filters the FILTERS sheet on its first tab. Done with any
+   filter ticked is the applied state: the row is then just Sort and Filters (the all-filters
+   pill), and Filters carries a Jamun dot; unticking everything and Done brings the four back.
    ?filters=applied opens a page in the applied state (share links, Figma captures). */
 
 const appliedFromUrl = () => {
@@ -39,42 +41,81 @@ const FilterIcon = () => (
 )
 
 export default function SortFilterPills({ className = '' }) {
-  const [applied, setApplied] = useState(appliedFromUrl)
-  const apply = () => setApplied(true)
+  const [sort, setSort] = useState('Relevance')
+  /* { groupId: [options] } — a shared link in the applied state starts with one category ticked */
+  const [picks, setPicks] = useState(() => (appliedFromUrl() ? { category: ['Women Tops And Tunics'] } : {}))
+  /* null | { kind: 'sort' } | { kind: 'filters', tab } */
+  const [sheet, setSheet] = useState(null)
+  const applied = Object.values(picks).some((list) => list.length > 0)
+  const close = () => setSheet(null)
   return (
-    <div
-      className={`sf-pills${applied ? ' sf-pills--applied' : ''} ${className}`.trim()}
-      role="toolbar"
-      aria-label="Sort and filter"
-    >
-      <button type="button" className="sf-pill">
-        <SortIcon />
-        <span>Sort</span>
-      </button>
-      {!applied && (
-        <button type="button" className="sf-pill sf-pill--menu" onClick={apply}>
-          <span>Category</span>
-          <ChevronDownIcon />
-        </button>
-      )}
-      {!applied && (
-        <button type="button" className="sf-pill sf-pill--menu" onClick={apply}>
-          <span>Gender</span>
-          <ChevronDownIcon />
-        </button>
-      )}
-      <button
-        type="button"
-        className={`sf-pill sf-pill--filters${applied ? ' sf-pill--applied' : ''}`}
-        aria-label={applied ? 'Filters, filters applied' : 'Filters'}
-        onClick={() => setApplied((on) => !on)}
+    <>
+      <div
+        className={`sf-pills${applied ? ' sf-pills--applied' : ''} ${className}`.trim()}
+        role="toolbar"
+        aria-label="Sort and filter"
       >
-        <span className="sf-pill-icon">
-          <FilterIcon />
-          {applied && <span className="sf-pill-dot" aria-hidden />}
-        </span>
-        <span>Filters</span>
-      </button>
-    </div>
+        <button type="button" className="sf-pill" aria-haspopup="dialog" onClick={() => setSheet({ kind: 'sort' })}>
+          <SortIcon />
+          <span>Sort</span>
+        </button>
+        {!applied && (
+          <button
+            type="button"
+            className="sf-pill sf-pill--menu"
+            aria-haspopup="dialog"
+            onClick={() => setSheet({ kind: 'filters', tab: 'category' })}
+          >
+            <span>Category</span>
+            <ChevronDownIcon />
+          </button>
+        )}
+        {!applied && (
+          <button
+            type="button"
+            className="sf-pill sf-pill--menu"
+            aria-haspopup="dialog"
+            onClick={() => setSheet({ kind: 'filters', tab: 'gender' })}
+          >
+            <span>Gender</span>
+            <ChevronDownIcon />
+          </button>
+        )}
+        <button
+          type="button"
+          className={`sf-pill sf-pill--filters${applied ? ' sf-pill--applied' : ''}`}
+          aria-haspopup="dialog"
+          aria-label={applied ? 'Filters, filters applied' : 'Filters'}
+          onClick={() => setSheet({ kind: 'filters', tab: 'category' })}
+        >
+          <span className="sf-pill-icon">
+            <FilterIcon />
+            {applied && <span className="sf-pill-dot" aria-hidden />}
+          </span>
+          <span>Filters</span>
+        </button>
+      </div>
+      {sheet?.kind === 'sort' && (
+        <SortSheet
+          value={sort}
+          onClose={close}
+          onPick={(option) => {
+            setSort(option)
+            close()
+          }}
+        />
+      )}
+      {sheet?.kind === 'filters' && (
+        <FilterSheet
+          initialTab={sheet.tab}
+          picks={picks}
+          onClose={close}
+          onDone={(next) => {
+            setPicks(next)
+            close()
+          }}
+        />
+      )}
+    </>
   )
 }
