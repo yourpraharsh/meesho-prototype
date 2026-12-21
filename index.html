@@ -2,6 +2,39 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      /* Always the newest build: GitHub Pages lets a browser keep this page for 10 minutes, so a
+         link opened soon after an update could still run the build before it. This asks the
+         server (past the browser's cache) which build is current and, if this copy of the page
+         loads an older one, reopens the same link — its ?params as opened, so a fresh link still
+         starts fresh — on the newest build, once. Local development has no built bundle: skipped. */
+      ;(function () {
+        try {
+          var KEY = 'meesho-fresh-build'
+          var url = new URL(location.href)
+          if (url.searchParams.has('_fresh')) {
+            url.searchParams.delete('_fresh')
+            history.replaceState(history.state, '', url.href)
+          }
+          var opened = url.href
+          var bundle = /assets\/index-[\w-]+\.js/
+          fetch('%BASE_URL%?_fresh=' + Date.now(), { cache: 'no-store' })
+            .then(function (res) { return res.ok ? res.text() : '' })
+            .then(function (html) {
+              var latest = (html.match(bundle) || [])[0]
+              var tag = document.querySelector('script[type="module"][src*="/assets/index-"]')
+              var mine = tag && ((tag.getAttribute('src') || '').match(bundle) || [])[0]
+              if (!latest || !mine || latest === mine) return
+              if (sessionStorage.getItem(KEY) === latest) return /* tried once already */
+              sessionStorage.setItem(KEY, latest)
+              var next = new URL(opened)
+              next.searchParams.set('_fresh', String(Date.now()))
+              location.replace(next.href)
+            })
+            .catch(function () {})
+        } catch (e) {}
+      })()
+    </script>
     <!-- Mier B02 (Meesho's typeface), bundled from public/fonts/mier; preloaded so text never flashes a fallback -->
     <link rel="preload" href="/fonts/mier/Mier_B02-Book.otf" as="font" type="font/otf" crossorigin />
     <link rel="preload" href="/fonts/mier/Mier_B02-Demi.otf" as="font" type="font/otf" crossorigin />
