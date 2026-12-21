@@ -4,50 +4,23 @@ import { useScrollActivity } from '../hooks/useScrollActivity'
 import { useRail } from '../context/RailContext'
 import { postureSplits, postureUsesRail, useCommittedPosture, useCommittedSplit, useUiLayout } from '../utils/uiTheme'
 import { useNavItems } from './BottomNav'
-import languageIcon from '../assets/account/language.svg'
+import { LgAccount, LgBack, LgCart, LgLanguages, LgSearch, LgWishlist } from './ios/LiquidIcons'
 import '../styles/cart-sot/badge.css'
 import CartBadge, { cartAriaLabel } from './cart/CartBadge'
 import './DuoRail.css'
 
 const stroke = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round' }
 
+/* the rail's actions: the Liquid Glass icon set, as on the iOS top bars (Duo always wears the
+   iOS skin) — close and more have no equivalent in the set */
 const ICONS = {
-  back: (
-    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden>
-      <path d="M10 17L5 12L9.99996 7M5 12H19" {...stroke} strokeWidth={1.5} />
-    </svg>
-  ),
-  /* Meesho's coloured अ/A language icon, the same as the iOS top bars */
-  translate: <img src={languageIcon} width="20" height="20" alt="" aria-hidden />,
-  search: (
-    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden>
-      <circle cx="11" cy="11" r="7" {...stroke} />
-      <path d="m20 20-4-4" {...stroke} />
-    </svg>
-  ),
-  heart: (
-    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden>
-      <path d="M12 20.5s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 8a4.3 4.3 0 0 1 7.5 2.5c0 5.4-7.5 10-7.5 10Z" {...stroke} />
-    </svg>
-  ),
-  heartFilled: (
-    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden>
-      <path d="M12 20.5s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 8a4.3 4.3 0 0 1 7.5 2.5c0 5.4-7.5 10-7.5 10Z" fill="currentColor" />
-    </svg>
-  ),
-  cart: (
-    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden>
-      <path d="M3 4h2.2l2.1 10.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.2L20.5 7H6" {...stroke} />
-      <circle cx="9.5" cy="19.5" r="1.3" fill="currentColor" />
-      <circle cx="17" cy="19.5" r="1.3" fill="currentColor" />
-    </svg>
-  ),
-  profile: (
-    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden>
-      <circle cx="12" cy="8.5" r="3.8" {...stroke} />
-      <path d="M4.5 20c.8-3.6 3.9-5.5 7.5-5.5s6.7 1.9 7.5 5.5" {...stroke} />
-    </svg>
-  ),
+  back: <LgBack />,
+  translate: <LgLanguages />,
+  search: <LgSearch />,
+  heart: <LgWishlist />,
+  heartFilled: <LgWishlist filled />,
+  cart: <LgCart />,
+  profile: <LgAccount />,
   close: (
     <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden>
       <path d="m6 6 12 12M18 6 6 18" {...stroke} />

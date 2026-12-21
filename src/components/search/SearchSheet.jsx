@@ -2,9 +2,10 @@ import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState }
 import SoftKeyboard from './SoftKeyboard'
 import { getSuggestions, normalize, POPULAR_SEARCHES } from '../../utils/search'
 import { useUiTheme } from '../../utils/uiTheme'
+import { LgCamera, LgMic, LgSearch, skinIcon } from '../ios/LiquidIcons'
 import './SearchSheet.css'
 
-const SearchIcon = () => (
+const SearchIconSot = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
 )
 const BackIcon = () => (
@@ -19,16 +20,21 @@ const CloseIcon = () => (
   </svg>
 )
 /* the same mic and camera as the Home search pill */
-const MicIcon = () => (
+const MicIconSot = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
 )
 /* ↖ fill arrow: a drawn line icon, not the ↖ character (which iOS shows as an emoji) */
 const FillArrowIcon = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M17 17 7 7"/><path d="M7 15V7h8"/></svg>
 )
-const CameraIcon = () => (
+const CameraIconSot = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
 )
+
+/* iOS: the Liquid Glass icon set; the suggestion rows' search glyph keeps its 20px slot */
+const SearchIcon = skinIcon(LgSearch, SearchIconSot, { style: { margin: -2 } })
+const MicIcon = skinIcon(LgMic, MicIconSot)
+const CameraIcon = skinIcon(LgCamera, CameraIconSot)
 
 /* a desktop preview has no OS keyboard, so it gets the drawn one; phones raise their own */
 const wantsSoftKeyboard = () =>

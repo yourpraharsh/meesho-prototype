@@ -1291,3 +1291,17 @@ body:not(.ui-ios) .home-header {
   top: -56px;
 }
 
+
+/* ---------- Pickup regulars (Android): the store strip stays as well ----------
+   Scrolled, only the search, the "Delivering to <their shop>" strip and the parallel feeds stay:
+   the strip docks under the search (56px), and everything that docks under the bar (parallel
+   feeds, the pickup banner / coupon, the feeds anchor) moves down by the strip's 40px. */
+body:not(.ui-ios):not(.layout-duo) .home--store-strip {
+  --home-sticky-header-h: calc(var(--safe-top) + 56px + 40px);
+}
+
+body:not(.ui-ios):not(.layout-duo) .home--store-strip .home-location {
+  position: sticky;
+  top: calc(var(--safe-top) + 56px);
+  z-index: 11;
+}
