@@ -1199,14 +1199,13 @@ body.ui-ios:is(.shape-round, .shape-buttons) .home-subcat-tag {
    As the pickup prices finish rolling, the strip glows green with a shine sweeping across, the pin
    pops into a store glyph and the store name lands in green, then it all settles back
    (Home.jsx announceStore). Android only for now: iOS is left as it is until it ships. */
+/* the Meesho Store "m" tile, in its own colours */
 .home-location-store {
   display: inline-block;
   flex: none;
-  width: 16px;
-  height: 14px;
-  background: var(--green-base);
-  -webkit-mask: var(--store-icon) center / contain no-repeat;
-  mask: var(--store-icon) center / contain no-repeat;
+  width: 18px;
+  height: 16px;
+  background: var(--store-icon) center / contain no-repeat;
   animation: home-loc-pop 560ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 

@@ -60,7 +60,7 @@ body.ui-ios.shape-round .pdp .pdps-store-return {
 
 /* ---------- Pickup regulars' offer bubble: "Extra ₹N Off | UPI + Meesho Store Pickup" ----------
    As Google Pay's offer bubble: a mint card that fades to white on the right, a light green edge
-   that fades with it, a tail up at the price, the store glyph in a white badge, the saving in
+   that fades with it, a tail up at the price, the m-Store badge, the saving in
    green, a hairline divider, then the offer's name in grey. The edge is a border-box gradient
    under an opaque padding-box fill, so it can fade (a border-image would lose the radius). */
 .pdp .pdps-info .pdps-upi-offer.pdps-upi-offer--pickup {
@@ -68,8 +68,8 @@ body.ui-ios.shape-round .pdp .pdps-store-return {
   --offer-edge: #bfe6d4;
   box-sizing: border-box;
   height: 40px;
-  gap: 8px;
-  padding: 0 12px 0 4px;
+  gap: 6px;
+  padding: 0 8px 0 8px;
   border: 1px solid transparent;
   border-radius: 12px;
   background:
@@ -94,27 +94,18 @@ body.ui-ios.shape-round .pdp .pdps-store-return {
   pointer-events: none;
 }
 
-.pdp .pdps-info .pdps-upi-offer-badge {
-  position: relative; /* over the tail's lower corner */
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: var(--white);
-  box-shadow: 0 0 0 1px rgba(53, 53, 67, 0.06), 0 1px 3px rgba(53, 53, 67, 0.12);
-}
-
-.pdp .pdps-info .pdps-upi-offer-badge img {
+/* the Meesho Store badge (m tile + "Store") at its native 46 × 16, over the tail's lower corner */
+.pdp .pdps-info .pdps-upi-offer-mstore {
+  position: relative;
   display: block;
-  width: 16px;
-  height: 14px;
+  flex: none;
+  width: 46px;
+  height: 16px;
   max-width: none;
 }
 
 .pdp .pdps-info .pdps-upi-offer--pickup .pdps-upi-offer-text {
-  gap: 8px;
+  gap: 6px;
 }
 
 .pdp .pdps-info .pdps-upi-offer-extra {

@@ -21,7 +21,7 @@ import { addressIntroDueOnLoad, popupDueOnLoad, useFeedPickupPrice, useFeedRevea
 import SwapText from '../components/SwapText'
 import HomeDeliverySheet from '../components/HomeDeliverySheet'
 import PickupDiscountBanner from '../components/PickupDiscountBanner'
-import storeIcon from '../assets/pdp-sot/size/soldby-store.svg'
+import { publicUrl } from '../utils/publicUrl'
 import languageIcon from '../assets/account/language.svg'
 import saleBannerSrc from '../assets/home/sale-banner@3x.png'
 import BottomNav from '../components/BottomNav'
@@ -500,7 +500,8 @@ export default function Home() {
     >
       <span>
         {storeLabelOn ? (
-          <span className="home-location-store" style={{ '--store-icon': `url("${storeIcon}")` }} aria-hidden="true" />
+          /* the Meesho Store "m" tile (the m-Store badge without its "Store" word) */
+          <span className="home-location-store" style={{ '--store-icon': `url("${publicUrl('/badges/m-store-icon.svg')}")` }} aria-hidden="true" />
         ) : (
           <PinIcon />
         )}{' '}

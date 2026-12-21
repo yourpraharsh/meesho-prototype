@@ -652,10 +652,7 @@ body.ui-ios .home .home-header--sale .home-location .pickup-price-switch {
   color: var(--white);
 }
 
-/* the green store glyph turns white on red (the line pin follows the strip's white text) */
-body.ui-ios .home-header--sale .home-location-store {
-  background: var(--white);
-}
+/* the m-Store tile keeps its own colours on red (it has its own light ground) */
 
 /* narrow phones (≤ 400px, e.g. 375): with the language icon there are three circles, so the
    row tightens (8px between the circles and before them, a snugger pill) and the pill's copy

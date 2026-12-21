@@ -1,6 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { addressIntroDueOnLoad, holdFeedReveal, markOverlaySeen, playStoreDiscountOverlay } from '../utils/feedPrice'
-import storeIcon from '../assets/pdp-sot/size/soldby-store.svg'
 import { publicUrl } from '../utils/publicUrl'
 import './StoreAddressIntro.css'
 
@@ -120,7 +119,8 @@ export default function StoreAddressIntro({ store, onLand }) {
   if (!phase || !store) return null
   /* pincode stores carry their kind (Grocery Store…) as `landmark` */
   const meta = [store.landmark, store.walk].filter(Boolean).join(' · ')
-  const glyph = { '--store-icon': `url("${storeIcon}")` }
+  /* the Meesho Store "m" tile, as on the strip it lands on */
+  const glyph = { '--store-icon': `url("${publicUrl('/badges/m-store-icon.svg')}")` }
   return (
     <div className={`sai sai--${phase}`} role="status">
       <span className="sai-sr">{`Delivering to ${store.name}`}</span>

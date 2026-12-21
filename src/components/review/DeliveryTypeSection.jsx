@@ -104,8 +104,8 @@ const StoreBadge = () => (
   <img className="dtr-store-badge" src={publicUrl('/badges/m-store.svg')} alt="Meesho Store" height={16} />
 )
 
-/* `bare` (Pickup regulars, who know their store): photo, name, landmark and walk only — no
-   m-Store badge, no tags, no See Map / Call Store */
+/* `bare` (Pickup regulars, who know their store): photo, name, the m-Store badge, landmark and
+   walk only — no tags, no See Map / Call Store */
 function StoreCard({ store, radio = false, selected = false, onCallStore = null, lastStore = false, bare = false }) {
   const mapsHref =
     store.mapsHref ??
@@ -115,7 +115,9 @@ function StoreCard({ store, radio = false, selected = false, onCallStore = null,
       <StorePhoto src={store.photo} />
       <div className="dtr-store-body">
         <h3 className="dtr-store-name">{store.name}</h3>
-        {bare ? null : lastStore ? (
+        {bare ? (
+          <StoreBadge />
+        ) : lastStore ? (
           <span className="dtr-store-tags">
             <StoreBadge />
             <span className="dtr-store-last">Your last store</span>

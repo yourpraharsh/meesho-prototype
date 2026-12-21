@@ -17,7 +17,6 @@ import {
 } from '../../utils/plpCardData'
 import pdpsInfoIcon from '../../assets/pdp-sot/info/info.svg'
 import pdpsUpiIcon from '../../assets/pdp-sot/info/upi.svg'
-import pdpsStoreIcon from '../../assets/pdp-sot/size/soldby-store.svg'
 import pdpsUpiNotch from '../../assets/pdp-sot/info/upi-offer-notch.svg'
 import pdpsDealTimerIcon from '../../assets/pdp-sot/info/deal-timer.svg'
 import pdpsRatingStar from '../../assets/pdp-sot/info/rating-star.svg'
@@ -270,9 +269,8 @@ export function PdpPriceTags({ flavour, productId, buyAgainLess = 0, pickupOffer
       {pickupOffer && flavour.codPayable != null && (
         <div ref={offerRef} className="pdps-upi-offer pdps-upi-offer--pickup">
           <span className="pdps-upi-offer-tail" aria-hidden />
-          <span className="pdps-upi-offer-badge" aria-hidden>
-            <img src={pdpsStoreIcon} alt="" />
-          </span>
+          {/* the Meesho Store badge (m tile + "Store"), as on the review page's store card */}
+          <img className="pdps-upi-offer-mstore" src={publicUrl('/badges/m-store.svg')} alt="Meesho Store" />
           <span className="pdps-upi-offer-text">
             {flavour.codPayable > flavour.price && (
               <>
