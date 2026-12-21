@@ -1,8 +1,9 @@
 /**
  * How Pickup regulars' discount comms name the pickup: their own shop by name (their last store,
  * e.g. "Dipak Kirana And Stores") wherever the copy said "store" — the feed banner / coupon, the
- * Store-discount overlay card, the product page's offer pill + free line, and the review page's
- * top band. Without a known shop (and for everyone else) it falls back to "store pickup".
+ * Store-discount overlay card, the product page's free line, and the review page's top band. The
+ * product page's offer bubble keeps the programme's own name, "UPI + Meesho Store Pickup". Without
+ * a known shop (and for everyone else) it falls back to "store pickup".
  *   store  "₹10 off applied on all products with store pickup"          (no shop known)
  *   shop   "₹10 off applied on all products at Dipak Kirana And Stores"  (Pickup regulars)
  */
@@ -36,7 +37,7 @@ export function pickupCopy(surface, amount, variant = getCommsVariant(), shop = 
       coupon: { eyebrow: 'Store pickup discount', title: 'Applied on all products' },
       overlay: { eyebrow: 'Store discount', sub: 'on every item with store pickup' },
       review: { strong: `Store discount of ₹${amount}`, rest: 'already applied' },
-      pdpPill: 'UPI + Store offer',
+      pdpPill: 'UPI + Meesho Store Pickup',
       pdpFree: 'Free store pickup',
     },
     shop: {
@@ -45,7 +46,7 @@ export function pickupCopy(surface, amount, variant = getCommsVariant(), shop = 
       coupon: { eyebrow: shop, title: 'Applied on all products' },
       overlay: { eyebrow: `${shop} discount`, sub: 'on every item you pick up there' },
       review: { strong: `${shop} discount of ₹${amount}`, rest: 'already applied' },
-      pdpPill: `UPI + ${shop} offer`,
+      pdpPill: 'UPI + Meesho Store Pickup', /* the programme's name on the PDP, not the shop's */
       pdpFree: `Free pickup at ${shop}`,
     },
   }

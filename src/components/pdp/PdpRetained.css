@@ -58,14 +58,86 @@ body.ui-ios.shape-round .pdp .pdps-store-return {
   padding-bottom: 2px;
 }
 
-/* ---------- "UPI + Store offer" pill: the store glyph sits in the UPI logo's 24px slot ---------- */
-.pdp .pdps-info .pdps-upi-offer-icon--store {
+/* ---------- Pickup regulars' offer bubble: "Extra ₹N Off | UPI + Meesho Store Pickup" ----------
+   As Google Pay's offer bubble: a mint card that fades to white on the right, a light green edge
+   that fades with it, a tail up at the price, the store glyph in a white badge, the saving in
+   green, a hairline divider, then the offer's name in grey. The edge is a border-box gradient
+   under an opaque padding-box fill, so it can fade (a border-image would lose the radius). */
+.pdp .pdps-info .pdps-upi-offer.pdps-upi-offer--pickup {
+  --offer-mint: #e9f8f1;
+  --offer-edge: #bfe6d4;
   box-sizing: border-box;
-  padding: 3px 2px;
-  object-fit: contain;
+  height: 40px;
+  gap: 8px;
+  padding: 0 12px 0 4px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background:
+    linear-gradient(90deg, var(--offer-mint) 0%, #f5fcf8 60%, var(--white) 100%) padding-box,
+    linear-gradient(90deg, var(--offer-edge) 0%, rgba(191, 230, 212, 0.3) 100%) border-box;
 }
 
-/* the offer pill with a shop name: one line, shortened rather than spilling out of the pill */
+/* the tail: a square turned 45°, its top and left edges drawn in the bubble's edge colour; its
+   fill covers the bubble's own edge where the two meet */
+.pdp .pdps-info .pdps-upi-offer-tail {
+  position: absolute;
+  left: 26px;
+  top: -6px;
+  width: 10px;
+  height: 10px;
+  box-sizing: border-box;
+  border-top: 1px solid var(--offer-edge);
+  border-left: 1px solid var(--offer-edge);
+  border-top-left-radius: 2px;
+  background: var(--offer-mint);
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+
+.pdp .pdps-info .pdps-upi-offer-badge {
+  position: relative; /* over the tail's lower corner */
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--white);
+  box-shadow: 0 0 0 1px rgba(53, 53, 67, 0.06), 0 1px 3px rgba(53, 53, 67, 0.12);
+}
+
+.pdp .pdps-info .pdps-upi-offer-badge img {
+  display: block;
+  width: 16px;
+  height: 14px;
+  max-width: none;
+}
+
+.pdp .pdps-info .pdps-upi-offer--pickup .pdps-upi-offer-text {
+  gap: 8px;
+}
+
+.pdp .pdps-info .pdps-upi-offer-extra {
+  flex: none;
+  font: var(--subtitle1);
+  color: var(--green-base);
+  white-space: nowrap;
+}
+
+.pdp .pdps-info .pdps-upi-offer-divider {
+  flex: none;
+  width: 1px;
+  height: 16px;
+  background: var(--grey-t3-divider);
+}
+
+/* Body3 (13/16): the name fits one line at 360px, even with a three-digit saving */
+.pdp .pdps-info .pdps-upi-offer.pdps-upi-offer--pickup .pdps-upi-offer-title {
+  font: var(--body3);
+  color: var(--grey-t1);
+}
+
+/* the offer's name: one line, shortened rather than spilling out of the bubble */
 .pdp .pdps-info .pdps-upi-offer-text {
   min-width: 0;
 }
@@ -77,7 +149,7 @@ body.ui-ios.shape-round .pdp .pdps-store-return {
   white-space: nowrap;
 }
 
-/* ---------- "UPI + Store offer" pill: a gloss sweeps it 3 times, then rests ----------
+/* ---------- the offer bubble: a gloss sweeps it 3 times, then rests ----------
    (PdpTags offerShine, once the pill is on screen). A skewed white streak crosses the pill in its
    own clipped layer, over the text, so the words light up as it passes; ~0.5s rest between passes. */
 .pdp .pdps-info .pdps-upi-offer-shine {
