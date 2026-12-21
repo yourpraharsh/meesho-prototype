@@ -23,6 +23,8 @@ import {
   LgCategoriesActive,
   LgHome,
   LgHomeActive,
+  LgLoans,
+  LgLoansActive,
   LgMall,
   LgMallActive,
   LgOrders,
@@ -96,7 +98,7 @@ export const NAV_ITEMS = [
 /* loan new design (variant loanNav=on): Loans takes Live Video's place and My Orders reads
    Orders, as in the design. Loans has no page in the prototype. */
 const LOAN_NAV_ITEMS = NAV_ITEMS.map((item) => {
-  if (item.id === 'live') return { id: 'loans', label: 'Loans', Icon: LoansIcon }
+  if (item.id === 'live') return { id: 'loans', label: 'Loans', Icon: glassTab(LgLoans, LgLoansActive, LoansIcon) }
   if (item.id === 'orders') return { ...item, label: 'Orders' }
   return item
 })
