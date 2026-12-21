@@ -271,8 +271,32 @@
 }
 
 .sfs-count {
+  flex: 1 1 auto;
+  min-width: 0;
   font: 400 15px/20px var(--font-mier);
   color: var(--grey-base);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sfs-ctas {
+  display: flex;
+  flex: none;
+  gap: 8px;
+}
+
+/* secondary CTA: black outline + black label, same height and corners as Done */
+.sfs-clear {
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--grey-base);
+  border-radius: 6px;
+  background: transparent;
+  font: 600 16px/20px var(--font-mier);
+  color: var(--grey-base);
+  white-space: nowrap;
+  cursor: pointer;
 }
 
 .sfs-done {
@@ -285,6 +309,22 @@
   font: 600 16px/20px var(--font-mier);
   color: var(--white);
   cursor: pointer;
+}
+
+/* 360px phones: "1000+ Products" + Clear filters + Done only fit on one line with a little less air */
+@media (max-width: 380px) {
+  .sfs-foot {
+    gap: 8px;
+  }
+
+  .sfs-clear {
+    padding: 0 12px;
+  }
+
+  .sfs-done {
+    min-width: 92px;
+    padding: 0 20px;
+  }
 }
 
 /* ---------- iOS skin: rounder sheet, title in words, Done on the glass footer bar ---------- */
@@ -356,8 +396,14 @@ body.ui-ios .sfs-foot::before {
   box-shadow: var(--glass-rim-footer);
 }
 
-body.ui-ios .sfs-done {
+body.ui-ios .sfs-done,
+body.ui-ios .sfs-clear {
   border-radius: var(--glass-radius);
+}
+
+body.ui-ios .sfs-clear {
+  border-color: var(--glass-ink);
+  color: var(--glass-ink);
 }
 
 @media (prefers-reduced-motion: reduce) {
