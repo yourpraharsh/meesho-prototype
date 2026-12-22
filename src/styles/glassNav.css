@@ -23,25 +23,30 @@ body.ui-ios {
   --glass-blur-capsule: 6px;
   --glass-blur-wash: 2px;
 
-  /* the Liquid Glass edge (Blinkit's iOS search bar + round button, measured pixel by pixel 22 Dec):
-     NOT a shadow but a crisp black outline (~0.75pt), dark down the sides (≈50% over what's behind)
-     and faint across the top and bottom (≈12%), with a crisp white shine just inside the top and
-     bottom edges (none on the sides). Built from unblurred shadows so nothing moves: a faint ring
-     all round + a 0.75px crescent each side (thickest at mid-height, gone at top/bottom) + 1px
-     white inset bands. Every capsule / pill / card shadow token below carries it. Keep the five
-     layers in this order in every variant: the sale/Jamun swaps animate between them */
-  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(255, 255, 255, 0.85),
-    -0.75px 0 0 rgba(0, 0, 0, 0.42), 0.75px 0 0 rgba(0, 0, 0, 0.42), 0 0 0 0.75px rgba(0, 0, 0, 0.12);
+  /* the Liquid Glass edge, from Apple's own iOS 26 Settings › Liquid Glass screen (back button on
+     the grey page, filter button + search pill over the card and over the photo; measured pixel by
+     pixel 22 Dec — it replaced the Blinkit-measured edge, which was twice as dark). A crisp thin
+     outline, ≈25% dark down the sides and ≈8% across the top and bottom; inside the top and bottom a
+     crisp white line (~1pt) that melts into a soft white glow over ~4pt; no white on the sides.
+     Shadows only, so nothing moves: 1px white insets + soft white insets (negative spread keeps
+     them off the sides) + a 0.75px crescent each side + a faint 0.75px ring. Every capsule / pill /
+     card shadow token below carries it. Keep the seven layers in this order in every variant: the
+     sale/Jamun swaps animate between them */
+  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 -1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 4px 6px -3px rgba(255, 255, 255, 0.6), inset 0 -4px 6px -3px rgba(255, 255, 255, 0.5),
+    -0.75px 0 0 rgba(0, 0, 0, 0.18), 0.75px 0 0 rgba(0, 0, 0, 0.18), 0 0 0 0.75px rgba(0, 0, 0, 0.08);
   /* full-width bars show one edge: a top bar its bottom, a footer its top (straight edges, so
-     the faint top/bottom outline value + the white shine) */
-  --glass-rim-bar: inset 0 -1px 0 rgba(255, 255, 255, 0.9), 0 0.75px 0 rgba(0, 0, 0, 0.12);
-  --glass-rim-footer: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 -0.75px 0 rgba(0, 0, 0, 0.12);
+     the faint top/bottom outline value + the white line) */
+  --glass-rim-bar: inset 0 -1px 0 rgba(255, 255, 255, 0.95), 0 0.75px 0 rgba(0, 0, 0, 0.08);
+  --glass-rim-footer: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 -0.75px 0 rgba(0, 0, 0, 0.08);
   /* on the sale theme's red glass: the same edge, the outline in the deep red */
-  --glass-rim-sale: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(255, 255, 255, 0.85),
-    -0.75px 0 0 rgba(96, 0, 4, 0.55), 0.75px 0 0 rgba(96, 0, 4, 0.55), 0 0 0 0.75px rgba(96, 0, 4, 0.18);
+  --glass-rim-sale: inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 -1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 4px 6px -3px rgba(255, 255, 255, 0.6), inset 0 -4px 6px -3px rgba(255, 255, 255, 0.5),
+    -0.75px 0 0 rgba(96, 0, 4, 0.26), 0.75px 0 0 rgba(96, 0, 4, 0.26), 0 0 0 0.75px rgba(96, 0, 4, 0.12);
   /* on Jamun-tinted glass (the picked feed tile): the same edge, the outline in Jamun */
-  --glass-rim-jamun: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(255, 255, 255, 0.85),
-    -0.75px 0 0 rgba(159, 32, 137, 0.6), 0.75px 0 0 rgba(159, 32, 137, 0.6), 0 0 0 0.75px rgba(159, 32, 137, 0.18);
+  --glass-rim-jamun: inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 -1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 4px 6px -3px rgba(255, 255, 255, 0.6), inset 0 -4px 6px -3px rgba(255, 255, 255, 0.5),
+    -0.75px 0 0 rgba(159, 32, 137, 0.3), 0.75px 0 0 rgba(159, 32, 137, 0.3), 0 0 0 0.75px rgba(159, 32, 137, 0.12);
 
   --glass-shadow-capsule: var(--glass-rim), 0 5px 20px rgba(0, 0, 0, 0.08);
   --glass-shadow-pill: var(--glass-rim), 0 5px 20px rgba(0, 0, 0, 0.06);
@@ -245,7 +250,7 @@ body.ui-ios:not(.duo-device):not(.layout-duo) .buy-now-sheet-header::before {
   -webkit-backdrop-filter: blur(var(--glass-blur-bar));
   backdrop-filter: blur(var(--glass-blur-bar));
   /* the white rim only: the dark hairline would draw a divider under the title at rest */
-  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.9);
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.95);
 }
 
 /* OLP has no capsules: keep the 40px row so the title aligns with ODP */
@@ -700,7 +705,7 @@ body.ui-ios .home-feed-tile--active {
 body.ui-ios .home-feed-tile--active::before {
   border-radius: 16px 16px 0 0;
   background: rgba(253, 233, 248, 0.55);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(255, 255, 255, 0.85);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 -1px 0 rgba(255, 255, 255, 0.95), inset 0 4px 6px -3px rgba(255, 255, 255, 0.6), inset 0 -4px 6px -3px rgba(255, 255, 255, 0.5);
 }
 
 /* on the red sale bar the tiles stay light, like its capsules and search (clear glass would
