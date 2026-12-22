@@ -11,11 +11,13 @@ body.ui-ios {
   --glass-ink: var(--grey-base);                  /* icons, titles, tab labels */
   --glass-accent: var(--jamun-base);              /* mic glyph, HELP, active Home mark */
 
-  --glass-fill-capsule: rgba(255, 255, 255, 0.6); /* 40/48px circles, back, HELP */
-  --glass-fill-pill: rgba(255, 255, 255, 0.7);    /* search pill, tab bar */
-  --glass-fill-bar: rgba(255, 255, 255, 0.8);     /* full-width top bars */
-  --glass-fill-footer: rgba(255, 255, 255, 0.7);  /* bottom CTA footers */
-  --glass-fill-fab: rgba(255, 255, 255, 0.4);     /* Figma 0.1 — lifted for legibility */
+  /* 22 Dec: every glass a little more opaque ("make the glass a little bit more opaque … the glass bg
+     everywhere"): each fill closes a quarter of its remaining transparency (0.6→0.7, 0.7→0.78, 0.8→0.85) */
+  --glass-fill-capsule: rgba(255, 255, 255, 0.7); /* 40/48px circles, back, HELP */
+  --glass-fill-pill: rgba(255, 255, 255, 0.78);   /* search pill, tab bar */
+  --glass-fill-bar: rgba(255, 255, 255, 0.85);    /* full-width top bars */
+  --glass-fill-footer: rgba(255, 255, 255, 0.78); /* bottom CTA footers */
+  --glass-fill-fab: rgba(255, 255, 255, 0.55);    /* Figma 0.1 — lifted for legibility */
 
   /* Figma "Frost - Regular" ≈ a soft blur; measured ≈3–6px σ in the renders. No saturate().
      Bars (top bars, tab bar, CTA footers) run a LOW frost: the content shows through */
@@ -48,22 +50,22 @@ body.ui-ios {
     inset 0 4px 6px -3px rgba(255, 255, 255, 0.6), inset 0 -4px 6px -3px rgba(255, 255, 255, 0.5),
     -0.75px 0 0 rgba(159, 32, 137, 0.3), 0.75px 0 0 rgba(159, 32, 137, 0.3), 0 0 0 0.75px rgba(159, 32, 137, 0.12);
 
-  /* main CTAs as Liquid Glass (PM, 22 Dec: "have the main ctas in glass effect", "surface should be
-     glass", "keep the size of elements same"): tinted glass for the filled ones (the brand colour at
-     96% — a touch more opaque on request, vivid, never read as disabled — so a little of what's behind shows through, blurred, with a soft white sheen from the top),
-     clear glass for the outlined ones; both carry the glass edge. Paint only, so no size changes */
-  --glass-cta-tint: 96%;
-  --glass-cta-clear: rgba(255, 255, 255, 0.75);
-  --glass-cta-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 60%);
-  --glass-cta-blur: blur(10px) saturate(160%);
-  /* the edge on a coloured surface: the same seven layers as --glass-rim, the white softer */
-  --glass-cta-rim: inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 -1px 0 rgba(255, 255, 255, 0.28),
-    inset 0 4px 6px -3px rgba(255, 255, 255, 0.32), inset 0 -4px 6px -3px rgba(255, 255, 255, 0.18),
-    -0.75px 0 0 rgba(0, 0, 0, 0.18), 0.75px 0 0 rgba(0, 0, 0, 0.18), 0 0 0 0.75px rgba(0, 0, 0, 0.08);
-  /* outlined CTAs keep their own coloured border as the outline: only the white line + glow inside */
-  --glass-cta-shine: inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 -1px 0 rgba(255, 255, 255, 0.95),
-    inset 0 4px 6px -3px rgba(255, 255, 255, 0.6), inset 0 -4px 6px -3px rgba(255, 255, 255, 0.5);
-  --glass-cta-lift: 0 4px 12px rgba(0, 0, 0, 0.12);
+  /* main CTAs as Liquid Glass — surface and edge from Apple's own button (iOS 27 UI kit, "Button - Liquid
+     Glass - Text", Glass Prominent and Glass styles; PM 22 Dec: "take ref about surface and edges"). Shape,
+     size and type stay ours; paint only (background / backdrop-filter / box-shadow).
+     Prominent (filled): the colour near-solid (Apple: white backing 94% + the tint burned in), no sheen;
+     the edge = soft light bands just inside the top and bottom (Apple: inner shadows ±40 / spread −40 /
+     blur 10, +40 dodge), a faint shade near the top (inner 40/−40/30, burn), half-pixel darker sides
+     (drop ±1.25 / spread −0.75, burn) and a barely-there lift (0 8px 15px, 2%).
+     Glass (outlined CTAs): light frosted glass, no coloured border; the same light bands and shade, a
+     half-pixel faint ring (spread 0.5, burn) and darker sides (burn #D0D0D0). Label colours stay ours. */
+  --glass-cta-edge: inset 0 10px 10px -10px rgba(255, 255, 255, 0.32), inset 0 -10px 10px -10px rgba(255, 255, 255, 0.32),
+    inset 0 30px 30px -30px rgba(0, 0, 0, 0.1), -1.25px 0 0 -0.75px rgba(0, 0, 0, 0.12), 1.25px 0 0 -0.75px rgba(0, 0, 0, 0.12),
+    0 8px 15px rgba(0, 0, 0, 0.02);
+  --glass-cta-regular: rgba(250, 250, 250, 0.72);
+  --glass-cta-regular-edge: inset 0 10px 10px -10px rgba(255, 255, 255, 0.9), inset 0 -10px 10px -10px rgba(255, 255, 255, 0.9),
+    inset 0 30px 30px -30px rgba(0, 0, 0, 0.06), -1.25px 0 0 -0.75px rgba(0, 0, 0, 0.2), 1.25px 0 0 -0.75px rgba(0, 0, 0, 0.2),
+    0 0 0 0.5px rgba(0, 0, 0, 0.09), 0 8px 15px rgba(0, 0, 0, 0.02);
 
   --glass-shadow-capsule: var(--glass-rim), 0 5px 20px rgba(0, 0, 0, 0.08);
   --glass-shadow-pill: var(--glass-rim), 0 5px 20px rgba(0, 0, 0, 0.06);
@@ -431,7 +433,7 @@ body.ui-ios .home-header {
      edge (no rounded corners, by request); a soft 20px shadow 5px down; a bright rim */
   /* white glass, not Figma's 60% #f5f5f5: on the phone that read as a grey bar behind the white
      search pill (Zomato reference: white top, white search with a soft shadow) */
-  --home-bar-fill: rgba(255, 255, 255, 0.8); /* as every other top bar (--glass-fill-bar) */
+  --home-bar-fill: rgba(255, 255, 255, 0.85); /* as every other top bar (--glass-fill-bar) */
   --home-bar-blur: var(--glass-blur-bar); /* low frost */
   --home-bar-radius: 0px; /* square bottom edge (no rounded corners) */
   /* sale variant: the deep red of the sale tags (ProductCard / PLP markers) under Red Base */
@@ -709,7 +711,7 @@ body.ui-ios .home-oldcat-label {
    (the borders stay, transparent, so the art and labels keep their positions) */
 body.ui-ios .home-feed-tile {
   border-color: transparent;
-  background: rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.59);
   box-shadow: var(--glass-rim), 0 4px 12px rgba(0, 0, 0, 0.06);
 }
 
@@ -1298,7 +1300,7 @@ body.ui-ios:not(.duo-device):not(.layout-duo) .buy-now-sheet-footer::before {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: rgba(245, 245, 245, 0.6);
+  background: rgba(245, 245, 245, 0.7);
   -webkit-backdrop-filter: blur(var(--glass-blur-bar)) brightness(1.17);
   backdrop-filter: blur(var(--glass-blur-bar)) brightness(1.17);
   box-shadow: var(--glass-rim-footer), var(--glass-shadow-bar);
@@ -1376,9 +1378,8 @@ body.ui-ios.layout-duo .home.home--feeds-docked .home-feeds {
 }
 
 /* =====================================================================
-   Main CTAs as Liquid Glass (22 Dec) — page footers and sheet CTAs. Paint only: background,
-   backdrop-filter and box-shadow, so every button keeps its exact size, padding, border and
-   corners. Filled: tinted glass in the button's own colour; outlined: clear glass, border kept.
+   Main CTAs as Liquid Glass (22 Dec) — page footers and sheet CTAs, surface + edge from Apple's
+   button (tokens above). Paint only: every button keeps its size, padding, border width and corners.
    ===================================================================== */
 body.ui-ios :is(
   .pdp .pdp-cta-wrap:not(.pdp-cta-wrap--gold) .pdp-buy-now,
@@ -1401,27 +1402,25 @@ body.ui-ios :is(
   .odp .odp-idea-primary,
   .odp .odp-idea-choice--primary
 ) {
-  background: var(--glass-cta-sheen), color-mix(in srgb, var(--jamun-base) var(--glass-cta-tint), transparent);
-  -webkit-backdrop-filter: var(--glass-cta-blur);
-  backdrop-filter: var(--glass-cta-blur);
-  box-shadow: var(--glass-cta-rim), var(--glass-cta-lift);
+  background: var(--jamun-base);
+  box-shadow: var(--glass-cta-edge);
 }
 
-/* Gold PDP: the same glass in its brown */
+/* Gold PDP: the same in its brown */
 body.ui-ios :is(.pdp .pdp-cta-wrap--gold .pdp-buy-now, .buy-now-sheet--gold .buy-now-sheet-cta) {
-  background: var(--glass-cta-sheen), color-mix(in srgb, var(--pdpg-brown) var(--glass-cta-tint), transparent);
-  -webkit-backdrop-filter: var(--glass-cta-blur);
-  backdrop-filter: var(--glass-cta-blur);
-  box-shadow: var(--glass-cta-rim), var(--glass-cta-lift);
+  background: var(--pdpg-brown);
+  box-shadow: var(--glass-cta-edge);
 }
 
-/* the UPI sheet's CTA paints its Jamun with a fill span (once a 5s lock animation): the glass
-   surface replaces it */
+/* the UPI sheet's CTA paints its Jamun with a fill span (once a 5s lock animation): the surface
+   above replaces it */
 body.ui-ios .upi-sheet-cta--ready .upi-sheet-cta-fill {
   opacity: 0;
 }
 
-/* outlined CTAs: clear glass behind their own border and label colour */
+/* outlined CTAs → Apple's Glass button: frosted surface + its edge instead of the coloured border
+   (the border went transparent, not away, so nothing moves; its colour read as an outline only down
+   the sides, lost under the white line at the top and bottom). Labels keep their colours */
 body.ui-ios :is(
   .pdp .pdp-cta-wrap .pdp-add-to-cart,
   .pdp .pdp-cta-wrap .pdp-cta-notify-me,
@@ -1433,8 +1432,9 @@ body.ui-ios :is(
   .odp .odp-idea-choice.odp-ask-yes,
   .odp .odp-idea-choice--no
 ) {
-  background: var(--glass-cta-clear);
-  -webkit-backdrop-filter: blur(var(--glass-blur-capsule));
-  backdrop-filter: blur(var(--glass-blur-capsule));
-  box-shadow: var(--glass-cta-shine), 0 4px 12px rgba(0, 0, 0, 0.06);
+  border-color: transparent;
+  background: var(--glass-cta-regular);
+  -webkit-backdrop-filter: blur(var(--glass-blur-capsule)) saturate(140%);
+  backdrop-filter: blur(var(--glass-blur-capsule)) saturate(140%);
+  box-shadow: var(--glass-cta-regular-edge);
 }
