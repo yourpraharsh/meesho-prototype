@@ -337,8 +337,9 @@ body.ui-ios .acc-header {
   padding: var(--glass-inset-top) var(--glass-inset-x) 16px;
   border-bottom: none;
   background: var(--glass-fill-bar);
-  -webkit-backdrop-filter: blur(var(--glass-blur-bar));
-  backdrop-filter: blur(var(--glass-blur-bar));
+  /* brightened behind like every other top bar, so it stays white on the slider's Clear end */
+  -webkit-backdrop-filter: blur(var(--glass-blur-bar)) brightness(1.17);
+  backdrop-filter: blur(var(--glass-blur-bar)) brightness(1.17);
   box-shadow: var(--glass-rim-bar);
 }
 
