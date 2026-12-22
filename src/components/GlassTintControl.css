@@ -1,0 +1,139 @@
+/* =====================================================================
+   Research control (iOS skin): the Settings › Liquid Glass slider, outside the phone screen on its
+   right (GlassTintControl.jsx). As in iOS Settings: a white rounded card with the Clear glyph, a
+   blue-filled track with a white knob and two detent dots, the Tinted glyph; the grey note under
+   it. Only where the page has room beside the 402px screen.
+   ===================================================================== */
+
+.ui-glass-tint {
+  position: fixed;
+  top: 50%;
+  left: calc(50% + 201px + 28px);
+  z-index: 45;
+  width: 300px;
+  transform: translateY(-50%);
+  font-family: -apple-system, 'SF Pro Text', var(--font-mier), sans-serif;
+  color: #000;
+}
+
+.ui-glass-tint-title {
+  margin: 0 0 8px 16px;
+  font-size: 13px;
+  line-height: 18px;
+  letter-spacing: -0.08px;
+  text-transform: uppercase;
+  color: rgba(60, 60, 67, 0.6);
+}
+
+.ui-glass-tint-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 56px;
+  padding: 0 16px;
+  border-radius: 26px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.ui-glass-tint-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: #6e6e73;
+}
+
+.ui-glass-tint-icon:last-child {
+  color: #8e8e93;
+}
+
+.ui-glass-tint-track {
+  position: relative;
+  flex: 1 1 auto;
+  height: 28px;
+}
+
+/* the native range, restyled: 4px grey track, blue up to the knob, a white capsule knob */
+.ui-glass-tint-track input[type='range'] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+}
+
+.ui-glass-tint-track input[type='range']::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #0a84ff 0 var(--glass-tint-p, 50%), rgba(120, 120, 128, 0.2) var(--glass-tint-p, 50%) 100%);
+}
+
+.ui-glass-tint-track input[type='range']::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #0a84ff 0 var(--glass-tint-p, 50%), rgba(120, 120, 128, 0.2) var(--glass-tint-p, 50%) 100%);
+}
+
+.ui-glass-tint-track input[type='range']::-webkit-slider-thumb {
+  width: 38px;
+  height: 24px;
+  margin-top: -10px;
+  border: none;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 0.5px 4px rgba(0, 0, 0, 0.12), 0 6px 13px rgba(0, 0, 0, 0.12);
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.ui-glass-tint-track input[type='range']::-moz-range-thumb {
+  width: 38px;
+  height: 24px;
+  border: none;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 0.5px 4px rgba(0, 0, 0, 0.12), 0 6px 13px rgba(0, 0, 0, 0.12);
+}
+
+.ui-glass-tint-track input[type='range']:focus-visible {
+  outline: none;
+}
+
+.ui-glass-tint-track input[type='range']:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.35), 0 6px 13px rgba(0, 0, 0, 0.12);
+}
+
+/* the two detent dots under the track (Clear end, the prototype's own glass in the middle) */
+.ui-glass-tint-dot {
+  position: absolute;
+  top: calc(50% + 7px);
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: rgba(120, 120, 128, 0.4);
+  pointer-events: none;
+}
+
+.ui-glass-tint-dot:first-of-type {
+  margin-left: 17px; /* under the knob's centre at the left end */
+}
+
+.ui-glass-tint-note {
+  margin: 8px 16px 0;
+  font-size: 13px;
+  line-height: 18px;
+  letter-spacing: -0.08px;
+  color: rgba(60, 60, 67, 0.6);
+}
+
+/* no room beside the screen: hidden (the screen is 402 wide, centred) */
+@media (max-width: 1080px) {
+  .ui-glass-tint {
+    display: none;
+  }
+}
