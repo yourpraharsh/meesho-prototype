@@ -106,7 +106,7 @@
 }
 
 /* ── the non-pickup Review's item card (pickupOff, 22 Dec) ──
-   As today's app's Review (his screenshot), with a bigger photo (80, was 56): under the title
+   As today's app's Review (his screenshot), with a bigger photo (160, was 56): under the title
    "₹185 748 75% Off" on one line (the price, the MRP struck through, the % in green), and a grey
    "Sold by: <seller>" strip attached under the card (one block: no section gap, a hairline
    between). The pickup Reviews keep the plain card. */
@@ -116,8 +116,9 @@
 }
 
 .dtr .dtr-item.dtr-item--large .dtr-item-img {
-  width: 80px;
-  height: 80px;
+  /* 22 Dec, "2x the image size and keep everything same": 160 (was 80; today's app 56) */
+  width: 160px;
+  height: 160px;
 }
 
 .dtr-item-price {
