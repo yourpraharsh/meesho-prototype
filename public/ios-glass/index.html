@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Meesho iOS · Liquid Glass</title>
+<meta name="description" content="Same screens, flows and content as Android. Only the navigation layer moves to Apple’s glass: top bars, tab bar, sheets and main buttons.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✦</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+:root{--font-display:-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Inter', system-ui, 'Helvetica Neue', Arial, sans-serif;--font-body:-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Inter', system-ui, 'Helvetica Neue', Arial, sans-serif;--font-mono:-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Inter', system-ui, 'Helvetica Neue', Arial, sans-serif;--display-weight:700;--display-tracking:-0.022em;--radius:22px;--prose:720px;--wide:1180px;color-scheme:light;--bg:#f2f2f7;--surface:rgba(255,255,255,.6);--ink:#1c1c1e;--muted:#6c6c74;--line:rgba(60,60,67,.12);--accent:#9f2089;--accent-ink:#ffffff;--accent-soft:#f6e9f4;--frame:#111111;--shadow:0 18px 40px -18px rgba(0,0,0,.28)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0b0a0e;--surface:rgba(40,36,46,.55);--ink:#f5f5f7;--muted:#a1a1aa;--line:rgba(235,235,245,.12);--accent:#e07ad3;--accent-ink:#141116;--accent-soft:#2a1d29;--frame:#000000;--shadow:0 18px 40px -18px rgba(0,0,0,.7)}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0b0a0e;--surface:rgba(40,36,46,.55);--ink:#f5f5f7;--muted:#a1a1aa;--line:rgba(235,235,245,.12);--accent:#e07ad3;--accent-ink:#141116;--accent-soft:#2a1d29;--frame:#000000;--shadow:0 18px 40px -18px rgba(0,0,0,.7)}
+
+*,*::before,*::after{box-sizing:border-box}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:1.0625rem;line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img,video{max-width:100%;display:block}
+a{color:inherit;text-decoration-color:var(--accent);text-underline-offset:3px}
+a:hover{color:var(--accent)}
+.wrap{width:min(100% - 2.5rem,var(--prose));margin-inline:auto}
+.wide{width:min(100% - 2.5rem,var(--wide));margin-inline:auto}
+.mono{font-family:var(--font-mono);font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3{font-family:var(--font-display);font-weight:var(--display-weight);line-height:1.08;letter-spacing:var(--display-tracking);margin:0}
+h1{font-size:clamp(2.4rem,6.2vw,4.6rem)}
+h2{font-size:clamp(1.8rem,3.8vw,2.7rem)}
+h3{font-size:1.3rem;line-height:1.25}
+p{margin:0 0 1em}
+strong{font-weight:650}
+mark.todo{background:#fde68a;color:#3b2f00;border:1px dashed #b45309;border-radius:4px;padding:0 .3em;font-family:var(--font-mono);font-size:.85em}
+
+/* top bar */
+.topbar{display:flex;justify-content:space-between;align-items:center;padding:1.2rem 0}
+.topbar a{text-decoration:none}
+
+/* hero */
+.hero{padding:clamp(2rem,7vw,5rem) 0 2rem}
+.hero .eyebrow{margin-bottom:1.2rem}
+.hero .sub{font-size:clamp(1.1rem,2vw,1.35rem);color:var(--muted);max-width:40rem;margin-top:1.2rem}
+.hero-media{margin-top:clamp(2rem,5vw,3.5rem)}
+.hero-media .stage{background:var(--surface);border:1px solid var(--line);border-radius:calc(var(--radius) * 1.6);padding:clamp(1.2rem,4vw,3rem);display:flex;justify-content:center;gap:clamp(.8rem,3vw,2rem)}
+.hero-media .stage.bleed{padding:0;overflow:hidden}
+.hero-media .stage.bleed img,.hero-media .stage.bleed video{width:100%}
+.hero-media .stage .phone{width:min(300px,70vw)}
+
+/* facts */
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1.2rem 2rem;padding:2rem 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:2.5rem}
+.facts dt{margin-bottom:.35rem}
+.facts dd{margin:0;font-size:.98rem}
+
+/* sections */
+section.block{padding:clamp(3rem,8vw,5.5rem) 0 0}
+.block .kicker{margin-bottom:.9rem;display:block}
+.block h2{margin-bottom:1.1rem}
+.block .intro{font-size:1.15rem;color:var(--muted)}
+.block .body{margin-top:1rem}
+.figs{margin-top:2rem}
+figure{margin:0}
+figcaption{font-size:.88rem;color:var(--muted);margin-top:.7rem;line-height:1.45}
+
+/* frames */
+.shot{border-radius:var(--radius);border:1px solid var(--line);overflow:hidden;background:var(--surface)}
+.phone{border-radius:28px;border:7px solid var(--frame);overflow:hidden;background:var(--frame);box-shadow:var(--shadow)}
+.phone img,.phone video{border-radius:21px;width:100%}
+.browser{border-radius:var(--radius);border:1px solid var(--line);overflow:hidden;box-shadow:var(--shadow);background:var(--surface)}
+.browser::before{content:"";display:block;height:28px;background:var(--line) radial-gradient(circle at 16px 50%,var(--muted) 4px,transparent 5px),radial-gradient(circle at 32px 50%,var(--muted) 4px,transparent 5px),radial-gradient(circle at 48px 50%,var(--muted) 4px,transparent 5px);opacity:.8}
+[data-zoom]{cursor:zoom-in}
+
+/* gallery */
+.grid{display:grid;gap:clamp(1rem,2.5vw,1.8rem);grid-template-columns:repeat(auto-fill,minmax(var(--col,220px),1fr));align-items:start}
+.strip,.flow{display:flex;gap:1.2rem;overflow-x:auto;padding:.4rem .2rem 1.2rem;scroll-snap-type:x proximity;scrollbar-width:thin}
+.strip>figure,.flow>figure{flex:0 0 var(--col,230px);scroll-snap-align:start}
+.flow{align-items:flex-start}
+.flow .arrow{flex:0 0 28px;align-self:center;color:var(--muted);margin-top:-2.5rem}
+.flow .step{font-family:var(--font-mono);font-size:.72rem;color:var(--accent);letter-spacing:.06em;display:block;margin-top:.7rem}
+.flow .step+figcaption,.flow figcaption{margin-top:.25rem}
+.single{margin-top:2rem}
+
+/* compare */
+.compare{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:clamp(1rem,3vw,2.5rem);margin-top:2rem;align-items:start}
+.compare .label{display:inline-block;margin-bottom:.8rem}
+.compare .after .label{color:var(--accent)}
+.compare .phone{max-width:320px}
+
+/* explorations */
+.explore{margin-top:2rem;display:grid;grid-template-columns:minmax(0,1fr);gap:1.4rem}
+.ex{min-width:0;border:1px solid var(--line);border-radius:calc(var(--radius) * 1.3);background:var(--surface);padding:clamp(1.1rem,3vw,1.8rem)}
+.ex-head{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin-bottom:.6rem}
+.pill{font-family:var(--font-mono);font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:.25rem .65rem;border:1px solid var(--line);color:var(--muted)}
+.pill.chosen{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.ex .why{color:var(--muted);margin-bottom:1rem;font-size:.98rem}
+.ex .strip{margin-inline:-.2rem}
+
+/* cards, metrics, callout, quote */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--col,240px)),1fr));gap:1rem;margin-top:2rem}
+.card{border:1px solid var(--line);border-radius:var(--radius);padding:1.3rem 1.3rem 1.1rem;background:var(--surface)}
+.card .tag{display:block;margin-bottom:.6rem}
+.card h3{margin-bottom:.5rem}
+.card p{color:var(--muted);font-size:.96rem;margin:0}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:1rem;margin-top:2rem}
+.metric{border-radius:var(--radius);padding:1.4rem;background:var(--accent-soft);border:1px solid var(--line)}
+.metric .v{font-family:var(--font-display);font-size:clamp(2.2rem,5vw,3.2rem);line-height:1;color:var(--ink);display:block}
+.metric .l{display:block;margin-top:.7rem;font-weight:600;font-size:.98rem}
+.metric .n{display:block;margin-top:.3rem;color:var(--muted);font-size:.86rem;line-height:1.4}
+.callout{margin-top:2rem;border-left:3px solid var(--accent);padding:.3rem 0 .3rem clamp(1rem,3vw,1.8rem)}
+.callout p{font-family:var(--font-display);font-size:clamp(1.45rem,3vw,2.1rem);line-height:1.25;margin:0}
+.callout .note{display:block;margin-top:.9rem}
+blockquote{margin:2rem 0 0;font-family:var(--font-display);font-size:clamp(1.35rem,2.8vw,1.85rem);line-height:1.3}
+blockquote footer{font-family:var(--font-body);font-size:.9rem;color:var(--muted);margin-top:.8rem}
+.custom{margin-top:2rem}
+
+/* next */
+.next{margin:clamp(4rem,10vw,7rem) 0 2rem;border-top:1px solid var(--line);padding-top:2rem}
+.next a{display:block;text-decoration:none}
+.next a h2{margin-top:.6rem;transition:color .2s}
+.next a:hover h2{color:var(--accent)}
+footer.site{padding:2rem 0 4rem;color:var(--muted);font-size:.85rem}
+
+/* progress + lightbox */
+.progress{position:fixed;left:0;right:0;bottom:0;height:3px;background:var(--accent);transform-origin:0 50%;transform:scaleX(0);z-index:20;pointer-events:none}
+.lb{position:fixed;inset:0;z-index:50;background:rgba(10,10,12,.92);display:none;align-items:center;justify-content:center;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 3rem) 1rem calc(env(safe-area-inset-bottom,0px) + 2rem)}
+.lb.open{display:flex}
+.lb img{max-width:min(94vw,1600px);max-height:calc(100% - 3rem);width:auto;height:auto;object-fit:contain;border-radius:8px}
+.lb p{color:#d4d4d8;font-size:.9rem;margin:.9rem 0 0;max-width:46rem;text-align:center}
+.lb button{position:absolute;background:rgba(255,255,255,.1);color:#fff;border:0;border-radius:999px;width:44px;height:44px;font-size:1.3rem;cursor:pointer}
+.lb button:hover{background:rgba(255,255,255,.22)}
+.lb .x{top:calc(env(safe-area-inset-top,0px) + 1rem);right:1rem}
+.lb .prev{left:1rem;top:50%}.lb .nxt{right:1rem;top:50%}
+@media (max-width:640px){body{font-size:1rem}.lb .prev,.lb .nxt{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 1rem)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+:root{--glass:rgba(255,255,255,.56);--glass-hi:rgba(255,255,255,.74);--blur:blur(26px) saturate(1.8);
+ --rim:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.5),inset 1px 0 0 rgba(255,255,255,.4),inset -1px 0 0 rgba(255,255,255,.4),0 0 0 .5px rgba(0,0,0,.08),0 12px 32px rgba(40,20,50,.08);
+ --wall1:rgba(214,110,200,.42);--wall2:rgba(110,150,255,.36);--wall3:rgba(255,168,120,.32);--wall4:rgba(100,215,195,.28)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--glass:rgba(44,40,52,.52);--glass-hi:rgba(58,52,66,.7);
+ --rim:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -1px 0 rgba(255,255,255,.07),0 0 0 .5px rgba(255,255,255,.09),0 12px 32px rgba(0,0,0,.4);
+ --wall1:rgba(160,40,140,.42);--wall2:rgba(40,70,190,.4);--wall3:rgba(170,80,40,.3);--wall4:rgba(20,130,110,.3)}}
+:root[data-theme=dark]{--glass:rgba(44,40,52,.52);--glass-hi:rgba(58,52,66,.7);
+ --rim:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -1px 0 rgba(255,255,255,.07),0 0 0 .5px rgba(255,255,255,.09),0 12px 32px rgba(0,0,0,.4);
+ --wall1:rgba(160,40,140,.42);--wall2:rgba(40,70,190,.4);--wall3:rgba(170,80,40,.3);--wall4:rgba(20,130,110,.3)}
+body{background:var(--bg);font-size:17px;line-height:1.55;letter-spacing:-.01em;padding-bottom:96px}
+body::before{content:'';position:fixed;inset:-15%;z-index:-1;pointer-events:none;
+ background:radial-gradient(42% 38% at 10% 6%,var(--wall1),transparent 70%),radial-gradient(40% 36% at 92% 14%,var(--wall2),transparent 70%),
+ radial-gradient(46% 40% at 55% 96%,var(--wall3),transparent 70%),radial-gradient(38% 34% at 2% 70%,var(--wall4),transparent 70%),
+ radial-gradient(34% 30% at 96% 64%,var(--wall1),transparent 70%)}
+.mono{font-family:var(--font-body);text-transform:none;letter-spacing:0;font-size:.82rem;font-weight:600;color:var(--muted)}
+h1{letter-spacing:-.03em}h2{letter-spacing:-.025em}
+.block .kicker{font-size:.95rem;font-weight:600;color:var(--accent)}
+.g,.card,.tl li,.lk-a,.hero-media .stage,.facts,.shot,.callout,.srcbox,.live-bar,.ex,.metric{background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:0;box-shadow:var(--rim)}
+.hero-media .stage{border-radius:40px}
+.facts{border-radius:26px;padding:22px 26px;margin-top:2rem}
+.card{border-radius:26px;padding:22px 22px 20px}
+.card h3{font-size:1.18rem;letter-spacing:-.015em}
+.card p{font-size:.97rem}
+.callout{border-radius:28px;padding:26px 30px;border-left:0}
+.callout p{font-weight:600;letter-spacing:-.02em}
+.shot{border-radius:24px;padding:0}
+.compare .label{font-size:.9rem}
+.phone{border-color:#111;box-shadow:0 0 0 .5px rgba(0,0,0,.2),0 24px 50px rgba(30,10,40,.18)}
+.lk{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.lk-a{display:grid;gap:2px;padding:16px 20px;border-radius:26px;text-decoration:none;transition:transform .2s}
+.lk-a:hover{transform:translateY(-2px)}
+.lk-a span{font-size:.8rem;color:var(--muted)}.lk-a b{font-size:1.08rem;color:var(--accent);font-weight:600}.lk-a i{font-style:normal;font-size:.85rem;color:var(--muted)}
+.tl{list-style:none;margin:1.5rem 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(124px,1fr));gap:10px}
+.tl li{display:grid;gap:4px;padding:14px 16px;border-radius:22px}
+.tl span{font-weight:600;font-size:.85rem;color:var(--muted)}.tl b{line-height:1.25;font-weight:600}.tl i{font-style:normal;font-size:.84rem;color:var(--muted);line-height:1.3}
+.tl li.hot{background:color-mix(in srgb,var(--accent) 92%,transparent);color:#fff}.tl li.hot span,.tl li.hot i{color:rgba(255,255,255,.85)}
+.live-bar{display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:center;width:max-content;max-width:100%;margin:0 auto 22px;padding:5px;border-radius:999px}
+.live-hint{font-size:.82rem;color:var(--muted);padding:0 8px 0 12px}
+.live-bar button{font:inherit;font-size:.92rem;font-weight:500;min-height:38px;padding:0 15px;border-radius:999px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.live-bar button[aria-pressed=true]{background:var(--accent);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(255,255,255,.18),0 4px 12px rgba(159,32,137,.3)}
+.live-phones{display:grid;grid-template-columns:repeat(2,minmax(0,402px));justify-content:center;gap:clamp(16px,4vw,56px)}
+.live-ph{margin:0;display:grid;gap:10px;justify-items:center}
+.live-ph figcaption{font-size:1rem;color:var(--ink)}
+.live-box{--s:1;width:calc(402px * var(--s));height:calc(874px * var(--s));border-radius:calc(50px * var(--s));overflow:hidden;box-shadow:0 0 0 calc(10px * var(--s)) #111,0 0 0 calc(11px * var(--s)) rgba(255,255,255,.25),0 28px 60px rgba(30,10,40,.22);background:#fff}
+.live-box iframe{width:402px;height:874px;border:0;transform:scale(var(--s));transform-origin:0 0;display:block}
+.tint{display:flex;align-items:center;gap:10px;font-size:.85rem;color:var(--muted);min-height:44px;margin-top:10px;padding:0 16px;border-radius:999px}
+.tint:not(.tint-gap){background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:var(--rim)}
+.tint input{width:170px;accent-color:var(--accent)}
+.open{font-size:.9rem}
+.live-note{text-align:center;color:var(--muted);font-size:.95rem;max-width:640px;margin:20px auto 0}
+.srcbox{border-radius:26px;padding:18px 24px 12px;margin-top:1.4rem}
+.src{padding-left:1.1em;color:var(--muted);font-size:.95rem;margin:0}.src li{margin:.35em 0}
+.dock{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:30;display:flex;gap:2px;padding:5px;border-radius:999px;max-width:calc(100vw - 24px);overflow-x:auto;scrollbar-width:none;
+ background:var(--glass-hi);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:var(--rim)}
+.dock::-webkit-scrollbar{display:none}
+.dock a{flex:none;font-size:.88rem;font-weight:500;padding:9px 14px;border-radius:999px;text-decoration:none;color:var(--ink);white-space:nowrap}
+.dock a.on{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);font-weight:600}
+.progress{display:none}
+#sale figure{max-width:420px;margin-inline:auto}
+@media (max-width:640px){.live-phones{grid-template-columns:minmax(0,1fr)}.facts{padding:18px}}
+
+</style>
+</head>
+<body>
+<main><div class="wrap hero"><div class="eyebrow mono">iOS design · for the design team · December 2026</div><h1>Meesho on iPhone, in Liquid Glass</h1><p class="sub">Same screens, flows and content as Android. Only the navigation layer moves to Apple’s glass: top bars, tab bar, sheets and main buttons.</p></div>
+<div class="wide hero-media" data-group><div class="stage"><div class="phone"><img src="images/screen-home-scrolled-ios.dec892d4.webp?v=1797949287" alt="screen home scrolled ios" loading="lazy" decoding="async" data-zoom tabindex="0" data-caption=""></div><div class="phone"><img src="images/screen-pdp-ios.d84f3e60.webp?v=1797949287" alt="screen pdp ios" loading="lazy" decoding="async" data-zoom tabindex="0" data-caption=""></div><div class="phone"><img src="images/screen-cart-ios.2fd03f59.webp?v=1797949287" alt="screen cart ios" loading="lazy" decoding="async" data-zoom tabindex="0" data-caption=""></div></div></div>
+<div class="wide"><dl class="facts"><div><dt class="mono">Platform</dt><dd>iPhone · iOS 27</dd></div><div><dt class="mono">Same as Android</dt><dd>Screens, flows, content, copy</dd></div><div><dt class="mono">New on iOS</dt><dd>Glass navigation, glass CTAs, capsule shapes</dd></div><div><dt class="mono">Deadline</dt><dd>April 2027 (Apple’s iOS 27 SDK rule)</dd></div></dl></div>
+<section class="block" id="links"><div class="wrap"></div><div class="wrap custom"><div class="lk">
+<a class="lk-a" href="https://www.figma.com/design/Eb73tk5F8vGZfT99FeEjoB/ios-sot?node-id=118-1418" target="_blank" rel="noopener"><span>Figma</span><b>ios-sot · page “ios”</b><i>Every iOS screen, source of truth</i></a>
+<a class="lk-a" href="https://yourpraharsh.github.io/meesho-prototype/?ui=ios&shape=buttons&pin=440037&cohort=non-cod&user=new&card=open&layout=phone&od=5plus&pill=bnpl&loanNav=off&sale=off&pf=on&homeBar=none" target="_blank" rel="noopener"><span>Prototype</span><b>iOS · Liquid Glass</b><i>Live, opens on Home</i></a>
+<a class="lk-a" href="https://yourpraharsh.github.io/meesho-prototype/?ui=android&pin=440037&cohort=non-cod&user=new&card=open&layout=phone&od=5plus&pill=bnpl&loanNav=off&sale=off&pf=on&homeBar=none" target="_blank" rel="noopener"><span>Prototype</span><b>Android · as today</b><i>Live, same screens</i></a>
+</div><nav class="dock" aria-label="Sections"><a href="#goal">Goal</a><a href="#why-now">Why now</a><a href="#why-apple">Why Apple</a><a href="#why-different">vs Android</a><a href="#transparency">Transparency</a><a href="#glass">Changes</a><a href="#prototype">Prototype</a><a href="#more">Links</a></nav>
+<script>addEventListener('DOMContentLoaded',()=>{const L=[...document.querySelectorAll('.dock a')];const io=new IntersectionObserver(es=>{for(const e of es){if(e.isIntersecting){const id=e.target.id;const map={sale:'glass',ctas:'glass',shapes:'glass',timeline:'why-now',links:'goal'};const k=map[id]||id;L.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+k))}}},{rootMargin:'-45% 0px -50% 0px'});document.querySelectorAll('section.block[id]').forEach(s=>io.observe(s))})</script></div></section>
+<section class="block" id="goal"><div class="wrap"><span class="kicker mono">Goal</span><h2>An iPhone app that looks like iOS, built from the same Meesho screens</h2><div class="body"><p>Move the Meesho iOS app onto Apple’s Liquid Glass, while every screen, flow and piece of content stays what Android has today.</p><p>Only the navigation layer changes, the parts iOS itself draws: top bars, the tab bar, sheets, footers and the main buttons. Product cards, prices, offers and copy stay in the Meesho design system.</p><p>The output is what the iOS devs build from: every iOS screen in Figma (ios-sot, page “ios”) and a live prototype of both apps.</p></div></div></section>
+<section class="block" id="why-now"><div class="wrap"><span class="kicker mono">Why now</span><h2>From April 2027, app updates can’t opt out of Liquid Glass</h2></div><div class="wrap"><div class="callout"><p>Apple is forcing it. From April 2027 the App Store only accepts updates built with the iOS 27 SDK, and that SDK ignores the switch that let apps keep their old look. Updates on the old SDK are blocked; updates on the new one turn our bars, sheets and buttons into Liquid Glass, designed or not.</p><span class="note mono">Apple developer news, 9 Sep 2026</span></div></div></section>
+<section class="block" id="timeline"><div class="wrap"></div><div class="wrap custom"><ol class="tl">
+<li><span>Jun 2025</span><b>Liquid Glass announced</b><i>WWDC25</i></li>
+<li><span>Sep 2025</span><b>iOS 26 ships with it</b><i>Apps could still opt out</i></li>
+<li><span>Apr 2026</span><b>Updates need the iOS 26 SDK</b><i>Opt-out still allowed</i></li>
+<li><span>Sep 2026</span><b>iOS 27 ships</b><i>Its SDK ignores the opt-out</i></li>
+<li class="hot"><span>Apr 2027</span><b>Updates need the iOS 27 SDK</b><i>No opt-out: standard bars and buttons turn Liquid Glass</i></li>
+</ol></div></section>
+<section class="block" id="why-apple"><div class="wrap"><span class="kicker mono">Why Apple’s design</span><h2>So Meesho doesn’t look or feel out of place on an iPhone</h2><p class="intro">iOS users now see Liquid Glass everywhere: in the system and in the other apps they use every day. Following it keeps Meesho coherent with the new design and with the rest of their phone.</p></div><div class="wide"><div class="cards" style="--col:260px"><div class="card"><h3>Coherent with the phone</h3><p>Apple’s apps and most others now float their tab bar, top bars and sheets on glass. Matching them makes Meesho feel native, not like a port.</p></div><div class="card"><h3>Built in, not built by us</h3><p>With SwiftUI, standard bars, sheets, search and buttons draw Liquid Glass by themselves. Using them as they are means fewer custom parts to build and re-fix every iOS release.</p></div><div class="card"><h3>Settings and accessibility for free</h3><p>System glass follows each user’s Liquid Glass slider, Reduce Transparency and Increase Contrast with no work on our side.</p></div></div></div></section>
+<section class="block" id="why-different"><div class="wrap"><span class="kicker mono">Why it differs from Android</span><h2>Different only where the platforms differ</h2></div><div class="wide"><div class="cards" style="--col:260px"><div class="card"><h3>Content is Meesho</h3><p>Product cards, prices, offers, copy and flows are our design system and our business, so they are the same on both apps. Apple’s own guidance: no glass in the content layer.</p></div><div class="card"><h3>Navigation is the platform</h3><p>iOS draws controls as a glass layer floating above content. Android’s system, Material 3, has no glass material for apps, and its own bars, back gesture and predictive back.</p></div><div class="card"><h3>Android stays as it is</h3><p>Android users keep the app they know. Nothing is redesigned for them and nothing is built twice.</p></div></div></div></section>
+<section class="block" id="transparency"><div class="wrap"><span class="kicker mono">Transparency</span><h2>How see-through the glass looks is each user’s choice, not ours</h2><div class="body"><p>iOS 27 gives every user a Liquid Glass slider, from ultra-clear to fully tinted (Settings › Appearance › Liquid Glass), and Reduce Transparency and Increase Contrast override it. Our bars, sheets and buttons are SwiftUI’s own glass, so they follow those settings: we can’t fix one level for everyone.</p><p>So we design for the whole range: text and icons must read at both ends. The prototype has the same slider (right of the phone on a laptop, and under the iPhone below); the middle is our own glass.</p></div></div><div class="wide figs" data-group><div class="grid" style="--col:250px"><figure><div class="shot"><img src="images/tint-top-0.11f989c7.webp?v=1797949287" alt="Clear end" loading="lazy" decoding="async" data-zoom tabindex="0" data-caption="Clear end"></div><figcaption>Clear end</figcaption></figure><figure><div class="shot"><img src="images/tint-top-50.b4438ee1.webp?v=1797949287" alt="Middle: our glass" loading="lazy" decoding="async" data-zoom tabindex="0" data-caption="Middle: our glass"></div><figcaption>Middle: our glass</figcaption></figure><figure><div class="shot"><img src="images/tint-top-100.8c2055e5.webp?v=1797949287" alt="Tinted end" loading="lazy" decoding="async" data-zoom tabindex="0" data-caption="Tinted end"></div><figcaption>Tinted end</figcaption></figure></div></div></section>
+<section class="block" id="glass"><div class="wrap"><span class="kicker mono">What changes · Glass</span><h2>Navigation floats on glass and content scrolls under it</h2><div class="body"><p><strong>Top bar:</strong> one sheet of white glass holds search and <em>Delivering to</em>; search, filter pills and the round buttons are a thinner glass on top of it.</p><p><strong>Tab bar:</strong> a floating glass capsule that shrinks and drops its labels as you scroll down.</p><p><strong>Product page:</strong> no bar at rest. Glass circles float over the photo, and the bar fades in once the photo scrolls away.</p><p><strong>Checkout and sheets:</strong> headers and CTA footers are glass sheets that content shows through.</p></div></div><div class="wide" data-group><div class="compare" style="max-width:760px;margin-inline:auto"><figure class="before"><span class="label mono">Android</span><div class="phone"><img src="images/screen-home-scrolled-android.633120b5.webp?v=1797949287" alt="screen home scrolled android" loading="lazy" decoding="async" data-zoom tabindex="0" data-caption=""></div></figure><figure class="after"><span class="label mono">iOS</span><div class="phone"><img src="images/screen-home-scrolled-ios.dec892d4.webp?v=1797949287" alt="screen home scrolled ios" loading="lazy" decoding="async" data-zoom tabindex="0" data-caption=""></div></figure></div></div></section>
+<section class="block" id="sale"><div class="wrap"><h2>One surface, tinted: never a second layer</h2><div class="body"><p>Themes tint the same glass instead of adding an opaque layer on top. The sale bar is the same glass tinted sale red and turns white again on scroll, so the devs build one surface.</p></div></div><div class="wrap single" data-group><figure><div class="shot"><img src="images/sale-top-ios.f38708a5.webp?v=1797949287" alt="Sale bar: the Home glass with a red tint" loading="lazy" decoding="async" data-zoom tabindex="0" data-caption="Sale bar: the Home glass with a red tint"></div><figcaption>Sale bar: the Home glass with a red tint</figcaption></figure></div></section>
+<section class="block" id="ctas"><div class="wrap"><span class="kicker mono">What changes · CTAs</span><h2>Main buttons are Apple’s glass buttons: same size, never disabled</h2><div class="body"><p><strong>Filled</strong> (Buy Now, Continue, Place Order) use Apple’s Glass Prominent: near-solid Jamun with a light edge. <strong>Outlined</strong> (Add to Cart) use Apple’s Glass: frosted, with no coloured border.</p><p>Size, padding and type don’t change; only the surface does.</p><p><strong>Never disabled, on both apps:</strong> when a choice is missing, the tap scrolls to it, shakes it once and turns its heading red, instead of greying out the button.</p></div></div><div class="wide" data-group><div class="compare" style="max-width:none;margin-inline:auto"><figure class="before"><span class="label mono">Android</span><div class="shot"><img src="images/cta-pdp-android.71f28100.webp?v=1797949287" alt="cta pdp android" loading="lazy" decoding="async" data-zoom tabindex="0" data-caption=""></div></figure><figure class="after"><span class="label mono">iOS</span><div class="shot"><img src="images/cta-pdp-ios.79aeb92a.webp?v=1797949287" alt="cta pdp ios" loading="lazy" decoding="async" data-zoom tabindex="0" data-caption=""></div></figure></div></div></section>
+<section class="block" id="shapes"><div class="wrap"><span class="kicker mono">What changes · Shapes</span><h2>Capsule buttons, chips and pills, the way iOS now draws them</h2><div class="body"><p>Since iOS 26, Apple’s controls are rounder and concentric with the screen’s corners, and large controls are capsules. Our Figma source of truth uses rounded buttons only; squircle cards stay an option in the prototype (Rounded › All). Android keeps Meesho’s shapes.</p></div></div><div class="wide figs" data-group><div class="grid" style="--col:250px"><figure><div class="shot"><img src="images/shape-pdp-ios-default.d1b59657.webp?v=1797949287" alt="Meesho shapes, as on Android" loading="lazy" decoding="async" data-zoom tabindex="0" data-caption="Meesho shapes, as on Android"></div><figcaption>Meesho shapes, as on Android</figcaption></figure><figure><div class="shot"><img src="images/shape-pdp-ios.f4f8ad1b.webp?v=1797949287" alt="Final: capsule buttons, chips and pills" loading="lazy" decoding="async" data-zoom tabindex="0" data-caption="Final: capsule buttons, chips and pills"></div><figcaption>Final: capsule buttons, chips and pills</figcaption></figure><figure><div class="shot"><img src="images/shape-pdp-ios-round.bf56447c.webp?v=1797949287" alt="Option: squircle cards as well" loading="lazy" decoding="async" data-zoom tabindex="0" data-caption="Option: squircle cards as well"></div><figcaption>Option: squircle cards as well</figcaption></figure></div></div></section>
+<section class="block" id="prototype"><div class="wrap"><span class="kicker mono">Prototype</span><h2>Try both apps side by side</h2></div><div class="wide custom"><div class="live" id="live">
+  <div class="live-bar" role="group" aria-label="Open the same screen in both phones">
+    <span class="live-hint">Same screen in both</span>
+    <button type="button" data-route="/" aria-pressed="true">Home</button>
+    <button type="button" data-route="/search?q=kurti">Search results</button>
+    <button type="button" data-route="/product/5042241">Product</button>
+    <button type="button" data-route="/product/227785384">Gold product</button>
+    <button type="button" data-route="/cart">Cart</button>
+  </div>
+  <div class="live-phones">
+    <figure class="live-ph" data-ui="ios">
+      <figcaption><b>iOS</b> · Liquid Glass</figcaption>
+      <div class="live-box"><iframe title="iOS prototype" loading="lazy"></iframe></div>
+      <div class="tint" aria-label="iOS Settings, Liquid Glass">
+        <span>Clear</span>
+        <input type="range" id="tint" min="0" max="100" value="50" aria-label="Liquid Glass: Clear to Tinted">
+        <span>Tinted</span>
+      </div>
+      <a class="open" target="_blank" rel="noopener">Open full screen ↗</a>
+    </figure>
+    <figure class="live-ph" data-ui="android">
+      <figcaption><b>Android</b> · as it is today</figcaption>
+      <div class="live-box"><iframe title="Android prototype" loading="lazy"></iframe></div>
+      <div class="tint tint-gap" aria-hidden="true"></div>
+      <a class="open" target="_blank" rel="noopener">Open full screen ↗</a>
+    </figure>
+  </div>
+  <p class="live-note">Both phones are the live prototype: tap through anything. The slider under the iPhone does what <b>Settings › Appearance › Liquid Glass</b> does on a real iPhone; the middle is our own glass.</p>
+</div>
+<script>
+{
+  /* the live phones load the prototype from this same site, so the iOS slider can reach into its frame */
+  const BASE = location.hostname === 'localhost' ? location.origin : 'https://yourpraharsh.github.io/meesho-prototype';
+  const PARAMS = { ios: 'ui=ios&shape=buttons', android: 'ui=android' };
+  const COMMON = 'pin=440037&cohort=non-cod&user=new&card=open&layout=phone&od=5plus&pill=bnpl&loanNav=off&sale=off&pf=on&homeBar=none&embed=1';
+  const url = (ui, route) => {
+    const [path, q] = route.split('?');
+    return `${BASE}${path}?${q ? q + '&' : ''}${PARAMS[ui]}&${COMMON}`;
+  };
+  const phones = [...document.querySelectorAll('.live-ph')];
+  const load = (route) => {
+    for (const ph of phones) {
+      const u = url(ph.dataset.ui, route);
+      ph.querySelector('iframe').src = u;
+      ph.querySelector('a.open').href = u.replace('&embed=1', '');
+    }
+  };
+  /* scale the 402 × 874 phones to the space they have */
+  const fit = () => {
+    for (const box of document.querySelectorAll('.live-box')) {
+      const s = Math.min(1, box.parentElement.clientWidth / 402);
+      box.style.setProperty('--s', s.toFixed(4));
+    }
+  };
+  new ResizeObserver(fit).observe(document.querySelector('.live-phones'));
+  const bar = document.querySelector('.live-bar');
+  bar.addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-route]');
+    if (!b) return;
+    for (const x of bar.querySelectorAll('button')) x.setAttribute('aria-pressed', String(x === b));
+    load(b.dataset.route);
+  });
+  /* the iOS setting: Clear ↔ Tinted, the same mapping as the prototype's own slider */
+  const tint = document.getElementById('tint');
+  const iosFrame = phones.find((p) => p.dataset.ui === 'ios').querySelector('iframe');
+  const applyTint = () => {
+    const p = tint.value / 100;
+    const mul = p < 0.5 ? 0.35 + 0.65 * (p / 0.5) : 1;
+    const add = p > 0.5 ? ((p - 0.5) / 0.5) * 0.9 : 0;
+    try {
+      const st = iosFrame.contentDocument.body.style;
+      st.setProperty('--glass-mul', mul.toFixed(3));
+      st.setProperty('--glass-add', add.toFixed(3));
+    } catch { /* another origin: the slider can't reach in */ }
+  };
+  tint.addEventListener('input', applyTint);
+  iosFrame.addEventListener('load', () => setTimeout(applyTint, 300));
+  load('/');
+  fit();
+}
+</script>
+</div></section>
+<section class="block" id="more"><div class="wrap"><span class="kicker mono">Links</span><h2>Figma and prototypes</h2></div><div class="wrap custom"><div class="lk">
+<a class="lk-a" href="https://www.figma.com/design/Eb73tk5F8vGZfT99FeEjoB/ios-sot?node-id=118-1418" target="_blank" rel="noopener"><span>Figma</span><b>ios-sot · page “ios”</b><i>Every iOS screen, source of truth</i></a>
+<a class="lk-a" href="https://yourpraharsh.github.io/meesho-prototype/?ui=ios&shape=buttons&pin=440037&cohort=non-cod&user=new&card=open&layout=phone&od=5plus&pill=bnpl&loanNav=off&sale=off&pf=on&homeBar=none" target="_blank" rel="noopener"><span>Prototype</span><b>iOS · Liquid Glass</b><i>Live, opens on Home</i></a>
+<a class="lk-a" href="https://yourpraharsh.github.io/meesho-prototype/?ui=android&pin=440037&cohort=non-cod&user=new&card=open&layout=phone&od=5plus&pill=bnpl&loanNav=off&sale=off&pf=on&homeBar=none" target="_blank" rel="noopener"><span>Prototype</span><b>Android · as today</b><i>Live, same screens</i></a>
+</div><div class="srcbox"><h3 style="margin:0 0 .4rem;font-size:1.05rem">Sources</h3><ul class="src">
+<li><a href="https://developer.apple.com/news/?id=k1mtkt1k" target="_blank" rel="noopener">Apple: iOS 27 SDK required for uploads from April 2027</a></li>
+<li><a href="https://developer.apple.com/documentation/bundleresources/information-property-list/uidesignrequirescompatibility" target="_blank" rel="noopener">Apple: the opt-out key is ignored when building for iOS 27</a></li>
+<li><a href="https://developer.apple.com/news/upcoming-requirements/" target="_blank" rel="noopener">Apple: Xcode 26 / iOS 26 SDK required from 28 April 2026</a></li>
+<li><a href="https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass" target="_blank" rel="noopener">Apple: Adopting Liquid Glass (standard components adopt it automatically)</a></li>
+<li><a href="https://developer.apple.com/design/human-interface-guidelines/materials" target="_blank" rel="noopener">Apple HIG: Materials (glass is for controls and navigation, not content)</a></li>
+<li><a href="https://support.apple.com/guide/iphone/adjust-iphone-display-and-text-settings-iphd6804774e/ios" target="_blank" rel="noopener">Apple: Settings › Appearance › Liquid Glass slider (iOS 27)</a></li>
+<li><a href="https://developer.apple.com/videos/play/wwdc2025/356/" target="_blank" rel="noopener">WWDC25: Get to know the new design system (capsules, concentric shapes)</a></li>
+<li><a href="https://developer.android.com/develop/ui/compose/designsystems/material3" target="_blank" rel="noopener">Android: Material 3 (its own system, no glass material)</a></li>
+</ul></div></div></section>
+</main>
+<footer class="wide site">Meesho iOS design · updated 22 December 2026</footer>
+<div class="progress" aria-hidden="true"></div>
+<div class="lb" role="dialog" aria-modal="true" aria-label="Image viewer">
+  <button class="x" aria-label="Close">✕</button>
+  <button class="prev" aria-label="Previous">‹</button>
+  <img alt="">
+  <p></p>
+  <button class="nxt" aria-label="Next">›</button>
+</div>
+<script>
+(function(){
+  var bar=document.querySelector('.progress');
+  function onScroll(){var h=document.documentElement;var max=h.scrollHeight-h.clientHeight;bar.style.transform='scaleX('+(max>0?Math.min(1,h.scrollTop/max):0)+')';}
+  document.addEventListener('scroll',onScroll,{passive:true});onScroll();
+
+  var lb=document.querySelector('.lb'),img=lb.querySelector('img'),cap=lb.querySelector('p'),list=[],i=0,last=null;
+  function show(){var el=list[i];img.src=el.currentSrc||el.src;img.alt=el.alt||'';cap.textContent=el.getAttribute('data-caption')||'';
+    lb.querySelector('.prev').style.display=list.length>1?'':'none';lb.querySelector('.nxt').style.display=list.length>1?'':'none';}
+  function open(el){var g=el.closest('[data-group]');list=Array.prototype.slice.call((g||document).querySelectorAll('img[data-zoom]'));i=list.indexOf(el);last=el;show();lb.classList.add('open');document.body.style.overflow='hidden';lb.querySelector('.x').focus();}
+  function close(){lb.classList.remove('open');document.body.style.overflow='';if(last)last.focus();}
+  function step(d){i=(i+d+list.length)%list.length;show();}
+  document.addEventListener('click',function(e){var t=e.target.closest('img[data-zoom]');if(t&&!lb.contains(t))open(t);});
+  document.addEventListener('keydown',function(e){
+    if(!lb.classList.contains('open')){var t=document.activeElement;if(t&&t.matches&&t.matches('img[data-zoom]')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();open(t);}return;}
+    if(e.key==='Escape')close();if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1);});
+  lb.addEventListener('click',function(e){if(e.target===lb)close();});
+  lb.querySelector('.x').onclick=close;lb.querySelector('.prev').onclick=function(){step(-1)};lb.querySelector('.nxt').onclick=function(){step(1)};
+  var sx=null;lb.addEventListener('touchstart',function(e){sx=e.touches[0].clientX},{passive:true});
+  lb.addEventListener('touchend',function(e){if(sx===null)return;var dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>50)step(dx<0?1:-1);sx=null;});
+})();
+</script>
+</body>
+</html>

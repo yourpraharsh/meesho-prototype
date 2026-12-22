@@ -39,8 +39,20 @@ export function postureSplits(posture) {
 /* the Duo cover stand-in (an iframe of the app) always shows the folded cover screen */
 const COVER_STATE = { [KEY]: 'ios', [LAYOUT_KEY]: 'duo', [POSTURE_KEY]: 'folded', [SPLIT_KEY]: 'full' }
 
+/* ?embed=1 — the app shown inside another page (the iOS one-pager puts an iOS phone and an
+   Android phone side by side). Frames of one site share a tab's sessionStorage, so an embedded
+   app keeps its skin, layout and shape in memory, read once from its own URL; and the floating
+   skin toggle and Liquid Glass slider stay hidden. */
+export const IS_EMBED =
+  typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('embed') === '1'
+const embedState = {}
+
 function store(k, v) {
   if (IS_DUO_COVER) return
+  if (IS_EMBED) {
+    embedState[k] = v
+    return
+  }
   try {
     window.sessionStorage.setItem(k, v)
   } catch {
@@ -50,6 +62,7 @@ function store(k, v) {
 
 function read(k) {
   if (IS_DUO_COVER && k in COVER_STATE) return COVER_STATE[k]
+  if (IS_EMBED) return embedState[k] ?? null
   try {
     return window.sessionStorage.getItem(k)
   } catch {

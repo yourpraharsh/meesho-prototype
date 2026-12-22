@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Routes, Route, useLocation, useNavigate } from 'react-router-dom'
 import { IS_DUO_COVER, duoCoverSrc } from './utils/duoCoverEmbed'
+import { IS_EMBED } from './utils/uiTheme'
 import { WishlistProvider } from './context/WishlistContext'
 import { CartProvider } from './context/CartContext'
 import { ToastProvider, ToastHost } from './context/ToastContext'
@@ -95,8 +96,8 @@ export default function App() {
               <ToastHost />
             </div>
             </DuoDevice>
-            {IS_DUO_COVER ? <DuoCoverSync /> : <UiSkinToggle />}
-            {!IS_DUO_COVER && <GlassTintControl />}
+            {IS_DUO_COVER ? <DuoCoverSync /> : !IS_EMBED && <UiSkinToggle />}
+            {!IS_DUO_COVER && !IS_EMBED && <GlassTintControl />}
             </RailProvider>
             </PincodeGate>
           </CohortProvider>
