@@ -32,8 +32,9 @@ const reducedMotion = () =>
 
 /** The store-discount moment over Home's feed, just before the pickup prices roll down
  *  (feedPrice drop / switch ON, Pickup regulars only). Two looks:
- *  - 'drop' (Address): the green card and the big green arrow dropping, gone in 2.2s by itself
- *  - 'ticket' (Roll): a green overlay and a white vertical ticket (as the "₹60 OFF on your 1st
+ *  - 'drop' (no longer used; Address now plays the ticket too): the green card and the big green
+ *    arrow dropping, gone in 2.2s by itself
+ *  - 'ticket' (Roll and Address): a green overlay and a white vertical ticket (as the "₹60 OFF on your 1st
  *    order" pop-up): "Meesho Store Pickup", ₹10 OFF in green, the kirana-store art at its foot and a
  *    close button above whose ring fills as a 3s countdown; it closes by itself when the ring is
  *    full (or sooner on the X / any tap), then the prices roll */

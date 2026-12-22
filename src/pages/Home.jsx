@@ -661,9 +661,9 @@ export default function Home() {
       )}
       {/* 'address': their shop's address first, flying into "Delivering to" */}
       {addressFeed && <StoreAddressIntro store={pickupStore} onLand={onAddressLand} />}
-      {/* the big green "Store discount" arrow over the feed, just before the prices roll down */}
-      {/* Roll: the ticket pop-up (closed by the shopper); Address: the green card + arrow drop */}
-      {(feedPriceVariant === 'roll' || addressFeed) && <StoreDiscountOverlay look={addressFeed ? 'drop' : 'ticket'} />}
+      {/* the ₹10 OFF ticket pop-up just before the prices roll down: on landing (Roll), or once
+          their shop's address card has landed on "Delivering to" (Address) */}
+      {(feedPriceVariant === 'roll' || addressFeed) && <StoreDiscountOverlay look="ticket" />}
 
       {/* Parallel feeds (in place of the category bar): sticks under the top bar on scroll */}
       {pfOn && <div ref={feedsAnchorRef} className="home-feeds-anchor" aria-hidden="true" />}
