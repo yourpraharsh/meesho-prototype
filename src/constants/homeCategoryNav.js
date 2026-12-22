@@ -2,6 +2,12 @@ import { publicUrl } from '../utils/publicUrl'
 /* the For You feed's icon: a pink 3D shopping bag (cut from the design; the earlier flat Visual
    Library bag is for-you-bag.svg) */
 import forYouBag from '../assets/home/for-you-bag-3d.png'
+/* the theme feeds' 3D icons (22 Dec), lifted out of his live-app screenshots with Apple's subject
+   lift (Vision): no source file exists in the team's Figma files */
+import ganeshChaturthiIcon from '../assets/home/feeds/ganesh-chaturthi-3d.png'
+import sareesIcon from '../assets/home/feeds/sarees-3d.png'
+import trendingIcon from '../assets/home/feeds/trending-3d.png'
+import friendshipDayIcon from '../assets/home/feeds/friendship-day-3d.png'
 /**
  * Home category icon nav — legacy browse chips + user-test cohort mapping.
  * Cohorts reuse the same home-cat-item visual; legacy rows kept for quick search jumps.
@@ -102,17 +108,27 @@ const FEED_LABELS = { 'western-tags': 'Western', 'home-decor': 'Home Decor' }
 
 /**
  * Parallel feeds — Home's sticky feed row (it replaced the category bar): "For You" is the
- * mixed feed (no cohort), then one feed per user-test cohort. Picking one swaps the feed below.
+ * mixed feed (no cohort), then the theme feeds with their 3D icons (22 Dec, "use these 3d icons
+ * for PF": For You · Ganesh Chaturthi · Sarees · Trending · Friendship Day, as in the live app).
+ * Picking one swaps the feed below (cohortNavigation.js maps each to the catalogue). The
+ * user-test cohort feeds (Kurtis, Shirts, Western, Footwear, Beauty, Home Decor) are kept as
+ * COHORT_FEEDS for ?cohort= links, but no longer show in the row.
  */
 export const PARALLEL_FEEDS = [
   { cohortId: null, label: 'For You', image: forYouBag, icon: true },
-  ...COHORT_NAV_ITEMS.map((item) => ({
-    ...item,
-    label: FEED_LABELS[item.cohortId] ?? item.label,
-    /* a product photo on white (Shirts), not a cut-out: the tile blends its white away */
-    photo: !/\.png$/i.test(item.image),
-  })),
+  { cohortId: 'ganesh-chaturthi', label: 'Ganesh Chaturthi', image: ganeshChaturthiIcon },
+  { cohortId: 'sarees', label: 'Sarees', image: sareesIcon },
+  { cohortId: 'trending', label: 'Trending', image: trendingIcon },
+  { cohortId: 'friendship-day', label: 'Friendship Day', image: friendshipDayIcon },
 ]
+
+/** the earlier row: one feed per user-test cohort */
+export const COHORT_FEEDS = COHORT_NAV_ITEMS.map((item) => ({
+  ...item,
+  label: FEED_LABELS[item.cohortId] ?? item.label,
+  /* a product photo on white (Shirts), not a cut-out: the tile blends its white away */
+  photo: !/\.png$/i.test(item.image),
+}))
 
 /**
  * Shop-by-category row under the parallel feeds (scrolls with the page). Each opens the search

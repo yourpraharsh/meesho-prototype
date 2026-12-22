@@ -31,9 +31,17 @@ export function filterProductsForCohort(allProducts, cohortId) {
   const cohort = getCohortById(cohortId)
   if (!cohort) return []
   const allowed = new Set(cohort.categoryIds)
-  return allProducts
-    .filter((p) => allowed.has(p.categoryId))
-    .sort((a, b) => String(a.product_id).localeCompare(String(b.product_id)))
+  const list = allProducts.filter((p) => allowed.has(p.categoryId))
+  /* Trending: the most-reviewed first (then the higher rating) */
+  if (cohort.sort === 'popular') {
+    return list.sort(
+      (a, b) =>
+        (b.rating?.count ?? 0) - (a.rating?.count ?? 0) ||
+        (b.rating?.value ?? 0) - (a.rating?.value ?? 0) ||
+        String(a.product_id).localeCompare(String(b.product_id)),
+    )
+  }
+  return list.sort((a, b) => String(a.product_id).localeCompare(String(b.product_id)))
 }
 
 /** Default mixed feed — seeded shuffle interleave, cached for the session. */

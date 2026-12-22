@@ -75,7 +75,7 @@ const VARIANT_GROUPS = [
       {
         value: 'on',
         label: 'On',
-        meta: 'Home opens on the feed tiles (For You, Kurtis…); search shows the visual filters',
+        meta: 'Home opens on the feed tiles (For You, Ganesh Chaturthi, Sarees…); search shows the visual filters',
       },
       {
         value: 'off',
