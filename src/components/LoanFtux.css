@@ -175,9 +175,19 @@ body.ui-ios .loan-ftux-card {
   transform-origin: calc(100% - var(--loan-ftux-tail, 60px)) calc(100% + 10px);
 }
 
-/* the Lottie card's bottom ran into the bar square; as a tooltip it rounds off like its top */
+/* the Lottie card's bottom ran into the bar square; as a tooltip it rounds off like its top.
+   22 Dec: a 1px stroke round the card ("add some stroke to the loan ftux popup? the tip is getting
+   mixed up"), in a deeper shade of its blue, drawn from the card's own painted edge (four 1px
+   offsets) so it comes in with the card as the Lottie brings it in; the caret below carries the
+   same stroke down its sides */
+body.ui-ios .loan-ftux-card {
+  --loan-ftux-stroke: #6ab3dc;
+}
+
 body.ui-ios .loan-ftux-body {
   border-radius: 0 0 12px 12px;
+  filter: drop-shadow(1px 0 0 var(--loan-ftux-stroke)) drop-shadow(-1px 0 0 var(--loan-ftux-stroke))
+    drop-shadow(0 1px 0 var(--loan-ftux-stroke)) drop-shadow(0 -1px 0 var(--loan-ftux-stroke));
 }
 
 body.ui-ios .loan-ftux-lottie {
@@ -189,17 +199,27 @@ body.ui-ios .loan-ftux-fillet {
 }
 
 /* 20 × 10, a rounded tip 4px above the bar, in the card's blue just above the Loans tab
-   (sampled #c3e8fa), centred on the tab */
+   (sampled #c3e8fa), centred on the tab. Stroked down its sides and round its point (not across
+   its base, which runs into the card over the card's own stroke) */
 body.ui-ios .loan-ftux-caret {
   display: block;
   position: absolute;
-  top: calc(100% - 0.5px);
+  /* it starts 1.5px up inside the card, so its fill covers the card's stroke across its base */
+  top: calc(100% - 1.5px);
   right: calc(var(--loan-ftux-tail, 60px) - 10px);
   width: 20px;
-  height: 10.5px;
-  background: #c3e8fa;
-  clip-path: path('M0 0.5 H20 L11.5 9.3 Q10 10.8 8.5 9.3 Z');
+  height: 11.5px;
+  filter: drop-shadow(1px 0 0 var(--loan-ftux-stroke)) drop-shadow(-1px 0 0 var(--loan-ftux-stroke))
+    drop-shadow(0 1px 0 var(--loan-ftux-stroke));
   pointer-events: none;
+}
+
+body.ui-ios .loan-ftux-caret::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #c3e8fa;
+  clip-path: path('M0 0 H20 V1.5 L11.5 10.3 Q10 11.8 8.5 10.3 L0 1.5 Z');
 }
 
 /* iPhone Duo's inner display lets the glass bar run up to 560px (duoDevice.css): the card's row
