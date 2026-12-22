@@ -50,9 +50,10 @@ body.ui-ios {
 
   /* main CTAs as Liquid Glass (PM, 22 Dec: "have the main ctas in glass effect", "surface should be
      glass", "keep the size of elements same"): tinted glass for the filled ones (the brand colour at
-     92% — vivid, never read as disabled — so a little of what's behind shows through, blurred, with a soft white sheen from the top),
+     96% — a touch more opaque on request, vivid, never read as disabled — so a little of what's behind shows through, blurred, with a soft white sheen from the top),
      clear glass for the outlined ones; both carry the glass edge. Paint only, so no size changes */
-  --glass-cta-tint: 92%;
+  --glass-cta-tint: 96%;
+  --glass-cta-clear: rgba(255, 255, 255, 0.75);
   --glass-cta-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 60%);
   --glass-cta-blur: blur(10px) saturate(160%);
   /* the edge on a coloured surface: the same seven layers as --glass-rim, the white softer */
@@ -1432,7 +1433,7 @@ body.ui-ios :is(
   .odp .odp-idea-choice.odp-ask-yes,
   .odp .odp-idea-choice--no
 ) {
-  background: rgba(255, 255, 255, 0.55);
+  background: var(--glass-cta-clear);
   -webkit-backdrop-filter: blur(var(--glass-blur-capsule));
   backdrop-filter: blur(var(--glass-blur-capsule));
   box-shadow: var(--glass-cta-shine), 0 4px 12px rgba(0, 0, 0, 0.06);
