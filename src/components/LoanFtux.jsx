@@ -23,8 +23,11 @@ import './LoanFtux.css'
  *  localStorage and reset with the FTUX budgets (?spot=reset, a new participant at the gate).
  *  ?loanSession=N jumps to session N (demo).
  *
- * The strip stands on the bottom bar, joined to the Loans tab: the tab's highlight runs up into
- * its bottom edge, with concave fillets where they meet.
+ * Android: the strip stands on the bottom bar, joined to the Loans tab: the tab's highlight runs
+ * up into its bottom edge, with concave fillets where they meet. iOS (22 Dec): the native Liquid
+ * Glass tab bar can't carry a card or a highlight joined to it ("lets do loan FTUX like a tool
+ * tip as having it on the bottom bar is not possible"), so the same card floats above the bar as
+ * a tooltip, its caret pointing down at the Loans tab (LoanFtux.css).
  */
 const LAG_MS = 1000 /* "1 second lag before playing FTUX when user lands on HP" */
 const AUTO_DISMISS_MS = 10000 /* "auto-dismiss FTUX after 10 secs" */
@@ -300,9 +303,11 @@ export default function LoanFtux({ anchorRef, leaving, playing, onDismiss, onOpe
             <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
           </svg>
         </button>
-        {/* the joint into the Loans tab's highlight: concave fillets either side of it */}
+        {/* Android: the joint into the Loans tab's highlight, concave fillets either side of it */}
         <span className="loan-ftux-fillet loan-ftux-fillet--l" aria-hidden />
         <span className="loan-ftux-fillet loan-ftux-fillet--r" aria-hidden />
+        {/* iOS: the tooltip's caret, pointing down at the Loans tab */}
+        <span className="loan-ftux-caret" aria-hidden />
       </div>
     </aside>
   )
