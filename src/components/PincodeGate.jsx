@@ -471,7 +471,9 @@ export default function PincodeGate({ children }) {
               >
                 <span className="pincode-gate-pin">{value}</span>
                 <span className="pincode-gate-meta">
-                  Nagpur · {getStoreCountForPincode(value)} stores nearby
+                  {getStoreCountForPincode(value) > 0
+                    ? `Nagpur · ${getStoreCountForPincode(value)} stores nearby`
+                    : 'Nagpur · no pickup store nearby · home delivery only'}
                 </span>
                 <span className="pincode-gate-chevron" aria-hidden>
                   <ChevronIcon />

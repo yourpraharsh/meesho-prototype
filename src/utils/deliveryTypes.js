@@ -3,7 +3,7 @@
  * Pickup savings derive from computeOrder() totals; components never hold literal prices.
  */
 
-import { getStoresForSelectedPincode, isRetainedUser } from './testPincode'
+import { getSelectedPincode, getStoreCountForPincode, getStoresForSelectedPincode, isRetainedUser } from './testPincode'
 
 export const DELIVERY_TYPE = {
   HOME: 'home',
@@ -103,13 +103,17 @@ export const PICKUP_STORES = [
 
 /* ?pickup=off: today's app for a pincode without pickup stores (Design SoT 4557:135346) — the
    Review shows where and when the order arrives instead of the Home / Pickup choice.
-   ?pickup=on turns it back off. Remembered for the tab. */
+   ?pickup=on turns it back off. Remembered for the tab. A tester pincode with no pickup store
+   near it (440037 on the gate, 22 Dec: "add a non self pickup pincode so that in prototype i can
+   see non self pickup flow as well") is pickup-off too. */
 const PICKUP_OFF_KEY = 'meesho-pickup-off'
 export function isPickupOff() {
   try {
     const asked = new URLSearchParams(window.location.search).get('pickup')
     if (asked === 'off') window.sessionStorage.setItem(PICKUP_OFF_KEY, '1')
     else if (asked === 'on') window.sessionStorage.removeItem(PICKUP_OFF_KEY)
+    const pin = getSelectedPincode()
+    if (pin && getStoreCountForPincode(pin) === 0) return true
     return window.sessionStorage.getItem(PICKUP_OFF_KEY) === '1'
   } catch {
     return false
