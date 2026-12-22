@@ -945,6 +945,17 @@ body.ui-ios .home-header :is(.home-search, .home-actions button) {
   backdrop-filter: none;
 }
 
+/* the round buttons on a top bar's glass are the search pill's glass too (22 Dec: "there is no
+   white bg to search bar it is same as icons, just another glass bg on top of glass main bg" — on
+   the live SwiftUI app the search field and the wishlist / cart circles are one material, ≈248 on
+   a 252 bar): Home's and the results page's circles (and Back there) take the same thin grey glass
+   and the glass edge, no drop shadow. The red sale bar keeps its light circles (below) */
+body.ui-ios .home-header:not(.home-header--sale) .home-actions button,
+body.ui-ios .srp-top :is(.srp-back, .srp-actions button) {
+  background: var(--glass-fill-search);
+  box-shadow: var(--glass-shadow-search);
+}
+
 /* on the red sale bar the frosted pill would turn pink (its blur is off inside the bar), so it
    is a little more opaque there, with a red-tinted glow instead of the grey one */
 body.ui-ios .home-header--sale .home-search {
