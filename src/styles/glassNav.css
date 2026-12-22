@@ -74,12 +74,15 @@ body.ui-ios {
   /* full-width bars: the capsule's soft shadow without the capsule rim (they add --glass-rim-bar) */
   --glass-shadow-bar: 0 5px 20px rgba(0, 0, 0, 0.08);
 
-  /* search field: the same Liquid Glass as the round buttons beside it (22 Dec, the SwiftUI kit's
-     search bar — "have search bar like this"): see-through frosted white with the glass edge (the
-     outline darker down the sides, a white glow inside the top and bottom), no drop shadow. It was
-     a solid white pill with a soft diffuse shadow (Zomato). Home, the results page, the search
-     sheet and My Orders all take it; the red sale bar keeps its search solid white (below) */
-  --glass-fill-search: var(--glass-fill-capsule);
+  /* search field: Liquid Glass as in the SwiftUI kit (22 Dec — "have search bar like this"): the
+     glass edge (the outline darker down the sides, a white glow inside the top and bottom), no drop
+     shadow. It was a solid white pill with a soft diffuse shadow (Zomato). Then "this is search
+     unscrolled in live swift ui screen, i think its more translucent": measured on the live app the
+     field is a touch GREYER than its near-white bar (≈247 inside on a 252 bar), not whiter — a thin
+     light-grey glass, 30% #eee, so the bar and what scrolls under it show through. Home, the results
+     page, the search sheet, My Orders and the Sort · Filters pills take it; the red sale bar keeps
+     its search solid white (below) */
+  --glass-fill-search: rgba(238, 238, 238, 0.3);
   --glass-blur-search: 20px;
   --glass-shadow-search: var(--glass-rim);
 
