@@ -584,8 +584,15 @@ export default function Home() {
               <img className="home-avatar" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=80" alt="" />
             </button>
             {/* the pill in place of the user's name: Refer and Earn · Personal loan · Pay Later
-                limit (iOS variant; Android always shows the Pay Later limit) */}
-            {topPill === 'refer' ? (
+                limit (iOS variant; Android always shows the Pay Later limit). With the Loans tab in
+                the bottom bar (loanNav on) nothing about loans sits up here: the user's name, as on
+                the Account screen (22 Dec: "when loan is there in bottom bar, nothing will be
+                visible on top bar related to loan show user name there") */}
+            {variants.loanNav === 'on' ? (
+              <span className="home-user-text">
+                <span className="home-user-name">Meesho User</span>
+              </span>
+            ) : topPill === 'refer' ? (
               <button type="button" className="home-loan-pill home-loan-pill--refer" aria-label="Refer and Earn">
                 <GiftIcon />
                 <span>Refer and Earn</span>

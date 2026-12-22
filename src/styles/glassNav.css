@@ -502,6 +502,11 @@ body.ui-ios .home-user-name {
   color: var(--glass-ink);
 }
 
+/* on the red sale bar the name is white, as the rest of its type */
+body.ui-ios .home-header--sale .home-user-name {
+  color: var(--white);
+}
+
 /* the "Delivering to" strip (Duo rail: under the bar) is content, but its hairline would read
    as a bar edge */
 body.ui-ios .home-location {
