@@ -345,6 +345,12 @@ body.duo-device:is([data-posture='portrait'], [data-posture='laptop']) .app:has(
   margin: 0;
 }
 
+/* on the Home sale bar (the glass tinted sale red) the time and the signal ring are white, as
+   iOS puts light status content on a dark bar: black read 4:1 on the red tint, white 5.2:1 */
+body.duo-device:is([data-posture='portrait'], [data-posture='laptop']) .app:has(.home-header--sale) .duo-top-status :is(.duo-rail-time, .duo-rail-signal) {
+  color: #fff;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .duo-rail-tabslot > .duo-rail-tabs {
     transition: none;
