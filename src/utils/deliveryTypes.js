@@ -55,7 +55,7 @@ export function applyDeliveryType(order, deliveryTypeId) {
   }
 }
 
-import { getStoresForSelectedPincode } from './testPincode'
+import { getSelectedPincode, getStoreCountForPincode, getStoresForSelectedPincode } from './testPincode'
 
 /**
  * Pickup stores for the session — real stores (<1km, closest first) for the
@@ -105,6 +105,9 @@ export function isPickupOff() {
     const asked = new URLSearchParams(window.location.search).get('pickup')
     if (asked === 'off') window.sessionStorage.setItem(PICKUP_OFF_KEY, '1')
     else if (asked === 'on') window.sessionStorage.removeItem(PICKUP_OFF_KEY)
+    /* a tester pincode with no pickup store near it (440037 on the gate) is pickup-off too */
+    const pin = getSelectedPincode()
+    if (pin && getStoreCountForPincode(pin) === 0) return true
     return window.sessionStorage.getItem(PICKUP_OFF_KEY) === '1'
   } catch {
     return false
