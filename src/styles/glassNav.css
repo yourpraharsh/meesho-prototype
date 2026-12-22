@@ -23,21 +23,25 @@ body.ui-ios {
   --glass-blur-capsule: 6px;
   --glass-blur-wash: 2px;
 
-  /* the Liquid Glass edge (Blinkit's iOS search bar, ios-sot VD 551:7819, measured): a white
-     rim just inside the top and bottom edges where the light catches, and a hairline darkening
-     just outside, strongest down the sides (the glass bending what's behind it). Shadows only,
-     so nothing moves. Every capsule / pill / card shadow token below carries it */
-  --glass-rim: inset 0 1px 0.5px rgba(255, 255, 255, 0.95), inset 0 -1px 0.5px rgba(255, 255, 255, 0.8),
-    -0.75px 0 0.5px rgba(0, 0, 0, 0.16), 0.75px 0 0.5px rgba(0, 0, 0, 0.16), 0 0 0 0.5px rgba(0, 0, 0, 0.06);
-  /* full-width bars show one edge: a top bar its bottom, a footer its top */
-  --glass-rim-bar: inset 0 -1px 0.5px rgba(255, 255, 255, 0.8), 0 0.5px 0 rgba(0, 0, 0, 0.07);
-  --glass-rim-footer: inset 0 1px 0.5px rgba(255, 255, 255, 0.9), 0 -0.5px 0 rgba(0, 0, 0, 0.07);
-  /* on the sale theme's red glass: the same rim, the dark edge in the deep red */
-  --glass-rim-sale: inset 0 1px 0.5px rgba(255, 255, 255, 0.95), inset 0 -1px 0.5px rgba(255, 255, 255, 0.8),
-    -0.75px 0 0.5px rgba(96, 0, 4, 0.34), 0.75px 0 0.5px rgba(96, 0, 4, 0.34), 0 0 0 0.5px rgba(96, 0, 4, 0.12);
-  /* on Jamun-tinted glass (the picked feed tile): the same rim, the dark edge in Jamun */
-  --glass-rim-jamun: inset 0 1px 0.5px rgba(255, 255, 255, 0.95), inset 0 -1px 0.5px rgba(255, 255, 255, 0.8),
-    -0.75px 0 0.5px rgba(159, 32, 137, 0.3), 0.75px 0 0.5px rgba(159, 32, 137, 0.3), 0 0 0 0.5px rgba(159, 32, 137, 0.1);
+  /* the Liquid Glass edge (Blinkit's iOS search bar + round button, measured pixel by pixel 22 Dec):
+     NOT a shadow but a crisp black outline (~0.75pt), dark down the sides (≈50% over what's behind)
+     and faint across the top and bottom (≈12%), with a crisp white shine just inside the top and
+     bottom edges (none on the sides). Built from unblurred shadows so nothing moves: a faint ring
+     all round + a 0.75px crescent each side (thickest at mid-height, gone at top/bottom) + 1px
+     white inset bands. Every capsule / pill / card shadow token below carries it. Keep the five
+     layers in this order in every variant: the sale/Jamun swaps animate between them */
+  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(255, 255, 255, 0.85),
+    -0.75px 0 0 rgba(0, 0, 0, 0.42), 0.75px 0 0 rgba(0, 0, 0, 0.42), 0 0 0 0.75px rgba(0, 0, 0, 0.12);
+  /* full-width bars show one edge: a top bar its bottom, a footer its top (straight edges, so
+     the faint top/bottom outline value + the white shine) */
+  --glass-rim-bar: inset 0 -1px 0 rgba(255, 255, 255, 0.9), 0 0.75px 0 rgba(0, 0, 0, 0.12);
+  --glass-rim-footer: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 -0.75px 0 rgba(0, 0, 0, 0.12);
+  /* on the sale theme's red glass: the same edge, the outline in the deep red */
+  --glass-rim-sale: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(255, 255, 255, 0.85),
+    -0.75px 0 0 rgba(96, 0, 4, 0.55), 0.75px 0 0 rgba(96, 0, 4, 0.55), 0 0 0 0.75px rgba(96, 0, 4, 0.18);
+  /* on Jamun-tinted glass (the picked feed tile): the same edge, the outline in Jamun */
+  --glass-rim-jamun: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(255, 255, 255, 0.85),
+    -0.75px 0 0 rgba(159, 32, 137, 0.6), 0.75px 0 0 rgba(159, 32, 137, 0.6), 0 0 0 0.75px rgba(159, 32, 137, 0.18);
 
   --glass-shadow-capsule: var(--glass-rim), 0 5px 20px rgba(0, 0, 0, 0.08);
   --glass-shadow-pill: var(--glass-rim), 0 5px 20px rgba(0, 0, 0, 0.06);
@@ -241,7 +245,7 @@ body.ui-ios:not(.duo-device):not(.layout-duo) .buy-now-sheet-header::before {
   -webkit-backdrop-filter: blur(var(--glass-blur-bar));
   backdrop-filter: blur(var(--glass-blur-bar));
   /* the white rim only: the dark hairline would draw a divider under the title at rest */
-  box-shadow: inset 0 -1px 0.5px rgba(255, 255, 255, 0.8);
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.9);
 }
 
 /* OLP has no capsules: keep the 40px row so the title aligns with ODP */
@@ -452,13 +456,13 @@ body.ui-ios .home-header::before {
 /* the same three shadows as the white bar, in the same order (a clear inset first), so the
    switch between white and red still animates */
 body.ui-ios .home-header--sale {
-  box-shadow: inset 0 -1px 0.5px rgba(255, 255, 255, 0), 0 0.5px 0 rgba(96, 0, 4, 0.2), 0 5px 20px rgba(200, 0, 9, 0.24);
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0), 0 0.75px 0 rgba(96, 0, 4, 0.24), 0 5px 20px rgba(200, 0, 9, 0.24);
 }
 
 /* the red sheet covers the bar's own inset rim, so the sale bar's white rim rides on it */
 body.ui-ios .home-header--sale::before {
   opacity: 1;
-  box-shadow: inset 0 -1px 0.5px rgba(255, 255, 255, 0.3);
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.35);
 }
 
 /* explicit height (not max-height): the bar's height then follows one curve as it collapses,
@@ -631,7 +635,7 @@ body.ui-ios .home.home--pf-off.home--at-top .home-header {
 }
 
 body.ui-ios .home.home--pf-off.home--at-top .home-header--sale {
-  box-shadow: inset 0 -1px 0.5px rgba(255, 255, 255, 0), 0 0.5px 0 rgba(96, 0, 4, 0.2), 0 5px 20px rgba(200, 0, 9, 0);
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0), 0 0.75px 0 rgba(96, 0, 4, 0.24), 0 5px 20px rgba(200, 0, 9, 0);
 }
 
 /* the category bar a size up on iOS, as the reference screenshot: 62px arches (the 56px art
@@ -696,7 +700,7 @@ body.ui-ios .home-feed-tile--active {
 body.ui-ios .home-feed-tile--active::before {
   border-radius: 16px 16px 0 0;
   background: rgba(253, 233, 248, 0.55);
-  box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.95), inset 0 -1px 0.5px rgba(255, 255, 255, 0.8);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(255, 255, 255, 0.85);
 }
 
 /* on the red sale bar the tiles stay light, like its capsules and search (clear glass would
