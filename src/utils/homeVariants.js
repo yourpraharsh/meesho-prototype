@@ -9,7 +9,7 @@
  *                                     like the feed row, and the search pages have the same pills.
  *   od       '0-4' | '5plus'          orders delivered. 0–4 OD users see the language (अ/A) icon
  *                                     in the top bars (Home on iOS, every product page except
- *                                     Gold / Mall); 5+ OD users don't.
+ *                                     Gold and Mall too); 5+ OD users don't.
  *   pill     'refer' | 'pl' | 'bnpl'  the pill right of the profile picture: Refer and Earn,
  *                                     Personal loan, or Pay Later limit (BNPL, "Limit upto ₹2000").
  *   loanNav  'off' | 'on'             loan new design: a Loans tab in the bottom bar + its FTUX card.

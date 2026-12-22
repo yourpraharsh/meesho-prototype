@@ -74,11 +74,14 @@ body.ui-ios {
   /* full-width bars: the capsule's soft shadow without the capsule rim (they add --glass-rim-bar) */
   --glass-shadow-bar: 0 5px 20px rgba(0, 0, 0, 0.08);
 
-  /* search field: a plain white pill (as in Zomato's search) — a soft diffuse shadow so its
-     edge melts into the light glass bar, and the glass rim */
-  --glass-fill-search: #fff;
+  /* search field: the same Liquid Glass as the round buttons beside it (22 Dec, the SwiftUI kit's
+     search bar — "have search bar like this"): see-through frosted white with the glass edge (the
+     outline darker down the sides, a white glow inside the top and bottom), no drop shadow. It was
+     a solid white pill with a soft diffuse shadow (Zomato). Home, the results page, the search
+     sheet and My Orders all take it; the red sale bar keeps its search solid white (below) */
+  --glass-fill-search: var(--glass-fill-capsule);
   --glass-blur-search: 20px;
-  --glass-shadow-search: var(--glass-rim), 0 2px 14px rgba(0, 0, 0, 0.07), 0 0 2px rgba(0, 0, 0, 0.04);
+  --glass-shadow-search: var(--glass-rim);
 
   --glass-radius: 999px;
   --glass-capsule-size: 40px;
@@ -223,8 +226,8 @@ body.ui-ios .olp-header + .olp-toolbar {
   margin-top: 8px;
 }
 
-/* "Search orders": the same white search pill as Home and search — 40px, soft shadow, no
-   outline (it outranks the Rounded variant's squircle input box too) */
+/* "Search orders": the same glass search pill as Home and search — 40px, the glass edge, no
+   border (it outranks the Rounded variant's squircle input box too) */
 body.ui-ios .olp .olp-toolbar .olp-search {
   gap: 8px;
   min-height: 0;
@@ -858,9 +861,8 @@ body.ui-ios .home-search {
   color: var(--glass-ink);
 }
 
-/* Home's own search pill sits without a drop shadow (the search sheet, the results page and
-   My Orders keep theirs — on their white bars the shadow is what shows the pill); it keeps
-   the glass rim */
+/* Home's own search pill: the glass edge only (since 22 Dec every search pill is, as in the
+   SwiftUI kit) */
 body.ui-ios .home-search-wrap > .home-search {
   box-shadow: var(--glass-rim); /* no drop shadow inside the bar, the glass edge only */
 }
@@ -1048,7 +1050,7 @@ body.ui-ios .pdp:has(.pdpg-stage, .pdpm-stage) .pdp-header::after {
   display: none;
 }
 
-/* the language action (0–4 OD shoppers, not on Gold / Mall): Meesho's coloured अ/A
+/* the language action (0–4 OD shoppers, Gold and Mall pages too): Meesho's coloured अ/A
    (Visual Library, 20px) in the same glass capsule as search · wishlist · cart. Outranks
    pdp-sot/top.css, which hides the Android SoT language button on this skin. */
 body.ui-ios .pdp .pdp-actions .pdps-appbar-lang {

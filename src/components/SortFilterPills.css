@@ -78,11 +78,13 @@ body.ui-ios .sf-pill {
   padding: 0 10px 0 12px;
   border-right: none;
   border-radius: var(--glass-radius);
-  background: var(--glass-fill-pill);
+  /* 22 Dec: the search pill's glass (the SwiftUI kit's, "the treatment you are doing for search
+     bar do the same for these pills"): the round buttons' see-through frosted white with the
+     glass edge, no drop shadow (was 78% white + a short soft shadow) */
+  background: var(--glass-fill-search);
   -webkit-backdrop-filter: blur(var(--glass-blur-capsule));
   backdrop-filter: blur(var(--glass-blur-capsule));
-  /* the glass edge and a short soft shadow (it stays inside the 48px row) */
-  box-shadow: var(--glass-rim), 0 2px 8px rgba(0, 0, 0, 0.06);
+  box-shadow: var(--glass-shadow-search);
   font: 400 15px/20px var(--font-mier);
   color: var(--glass-ink);
 }
