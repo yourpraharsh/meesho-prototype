@@ -390,7 +390,7 @@ body.ui-ios .sfs-foot::before {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: rgba(245, 245, 245, 0.7);
+  background: rgba(245, 245, 245, calc(0.7 * var(--glass-mul, 1) + (1 - 0.7 * var(--glass-mul, 1)) * var(--glass-add, 0)));
   -webkit-backdrop-filter: blur(var(--glass-blur-bar)) brightness(1.17);
   backdrop-filter: blur(var(--glass-blur-bar)) brightness(1.17);
   box-shadow: var(--glass-rim-footer);

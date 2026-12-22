@@ -103,7 +103,7 @@
 body.ui-ios .srp-top {
   border-bottom: none;
   border-radius: 0;
-  background: rgba(255, 255, 255, 0.85); /* white glass, as the Home bar — low frost */
+  background: var(--glass-fill-bar); /* white glass, as the Home bar — low frost */
   -webkit-backdrop-filter: blur(var(--glass-blur-bar)) brightness(1.17);
   backdrop-filter: blur(var(--glass-blur-bar)) brightness(1.17);
   /* no drop shadow onto the visual filters band under it (by request): the glass edge only */
