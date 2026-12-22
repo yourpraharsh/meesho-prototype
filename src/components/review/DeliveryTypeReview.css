@@ -105,6 +105,70 @@
   flex-shrink: 0;
 }
 
+/* ── the non-pickup Review's item card (pickupOff, 22 Dec) ──
+   A bigger photo (80, was 56), the price · MRP (struck) · discount % (green) on one line under the
+   title, and a "Sold by: <seller>" strip attached under the card (one block: no section gap,
+   a hairline between). The pickup Reviews keep the plain card. */
+.dtr-item-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.dtr .dtr-item.dtr-item--large .dtr-item-img {
+  width: 80px;
+  height: 80px;
+}
+
+.dtr-item-price {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font: 600 14px/18px var(--font-mier);
+  color: var(--grey-base);
+}
+
+.dtr-item-price-mrp {
+  font-weight: 400;
+  font-size: 12px;
+  color: var(--grey-t1);
+  text-decoration: line-through;
+}
+
+.dtr-item-price-off {
+  font-size: 12px;
+  color: var(--green-base, #038d63);
+}
+
+.dtr-item-seller {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--grey-t4-bg, #eaeaf2);
+  font: 400 13px/16px var(--font-mier);
+  color: var(--grey-t1);
+}
+
+.dtr-item-seller-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--grey-base);
+}
+
+/* Rounded variant: the card and its strip read as one inset card */
+body.ui-ios.shape-round .dtr .dtr-item-group--seller .dtr-item {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+body.ui-ios.shape-round .dtr .dtr-item-group--seller .dtr-item-seller {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
 /* ── Select Delivery Type ── */
 .dtr-delivery {
   display: flex;
