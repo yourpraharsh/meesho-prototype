@@ -37,6 +37,17 @@ import { useCheckoutAddress } from '../components/review/useCheckoutAddress'
 import '../components/review/PaymentPage.css'
 import '../components/review/PaymentMethodSection.css'
 import '../components/review/CheckoutAddressSection.css'
+import { nudgeMissingChoice } from '../utils/ctaNudge'
+
+/* Place Order is never shown disabled: with no instrument picked yet, a tap points at the list */
+const pointAtPaymentChoice = () => {
+  const target =
+    document.querySelector('.pays-online-expanded') ||
+    document.querySelector('.payment-page-pay-online-expanded') ||
+    document.querySelector('.payment-page-last-used') ||
+    document.querySelector('.payment-page-methods-heading')?.parentElement
+  nudgeMissingChoice(target, target?.querySelector('.pays-online-title, .payment-page-inline-heading, .payment-page-subheading, .payment-page-methods-heading'))
+}
 
 /** Cart flow stepper (cart Figma 1:834): Cart · Review · Payment, Payment current. */
 const CART_STEPS = ['Cart', 'Review', 'Payment']
@@ -433,6 +444,7 @@ export default function PaymentOrder({ cart = false }) {
                 <ReviewConfirmButton
                   label={ctaLabel}
                   disabled={!canPlaceOrder}
+                  onBlockedTap={pointAtPaymentChoice}
                   onClick={handlePlaceOrder}
                 />
               </div>

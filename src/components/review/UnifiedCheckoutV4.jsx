@@ -19,6 +19,17 @@ import './UnifiedCheckoutV4.css'
 import './PaymentMethodSection.css'
 import './PaymentPage.css'
 import './V4CheckoutAddress.css'
+import { nudgeMissingChoice } from '../../utils/ctaNudge'
+
+/* Place Order is never shown disabled: with no instrument picked yet, a tap points at the list */
+const pointAtPaymentChoice = () => {
+  const target =
+    document.querySelector('.pays-online-expanded') ||
+    document.querySelector('.payment-page-pay-online-expanded') ||
+    document.querySelector('.payment-page-last-used') ||
+    document.querySelector('.payment-page-methods-heading')?.parentElement
+  nudgeMissingChoice(target, target?.querySelector('.pays-online-title, .payment-page-inline-heading, .payment-page-subheading, .payment-page-methods-heading'))
+}
 
 const BackIcon = () => (
   <svg viewBox="0 0 24 24" fill="none" width="24" height="24" aria-hidden>
@@ -372,6 +383,7 @@ export default function UnifiedCheckoutV4({
         <ReviewConfirmButton
           label={ctaLabel}
           disabled={!canPlaceOrder}
+          onBlockedTap={pointAtPaymentChoice}
           onClick={async () => {
             await goToOrderSuccess(navigate, { paymentMethodId, paymentOptions, order })
           }}

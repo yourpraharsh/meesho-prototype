@@ -188,8 +188,8 @@
   color: var(--grey-base);
 }
 
-/* ---------- Pay: stays in view when the sheet scrolls (short phones); looks inactive until a
-   size is picked (a tap then asks for it) ---------- */
+/* ---------- Pay: stays in view when the sheet scrolls (short phones); always looks enabled — with
+   no size picked a tap points at the size row (QuickBuySheet.jsx requireSize) ---------- */
 .quick-buy-sheet .qb-cta {
   position: sticky;
   bottom: 0;
@@ -211,10 +211,8 @@
   pointer-events: none;
 }
 
-.quick-buy-sheet .qb-cta[aria-disabled='true'] {
-  /* solid (not opacity): the sticky button sits over scrolling content */
-  background: color-mix(in srgb, var(--jamun-base) 45%, var(--white));
-}
+/* no "not ready" tint any more (PM, 22 Dec: no CTA looks disabled): without a size the Pay tap
+   shows the size nudge (QuickBuySheet.jsx requireSize) */
 
 /* ---------- rounded variant ---------- */
 body.ui-ios.shape-round .quick-buy-sheet :is(.qb-option, .qb-price) {

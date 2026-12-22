@@ -8,6 +8,7 @@ import { goToOrderSuccess } from '../../utils/orderSuccess'
 import { recordPlacedOrder } from '../../utils/orders'
 import { fromToday, reachDays } from '../order/odp/orderHelpers'
 import { publicUrl } from '../../utils/publicUrl'
+import { nudgeMissingChoice } from '../../utils/ctaNudge'
 import { getUserPaymentCohort } from '../../utils/userPaymentProfile'
 import { REVIEW_VARIANT } from '../../constants/reviewVariants'
 import { getHeroImageForProduct } from '../../data/categoryProductImages'
@@ -143,9 +144,14 @@ export default function QuickBuySheet({
     buildCheckoutState(product, product?.vsku?.layers, selectedOptions, RETURN_TYPE_ID, functionalLayer)
 
   /* a Change link needs a size first: the review / payment pages send an unsized order back */
+  /* Pay never looks disabled (PM, 22 Dec): with no size yet a tap brings the size row into view,
+     shakes it and turns its heading red (every tap), as well as showing the line under it */
+  const sizeRowRef = useRef(null)
+  const sizeHeadingRef = useRef(null)
   const requireSize = () => {
     if (sizeValid) return true
     setSizeNudge(true)
+    nudgeMissingChoice(sizeRowRef.current, sizeHeadingRef.current)
     return false
   }
 
@@ -222,8 +228,8 @@ export default function QuickBuySheet({
 
         {functionalLayer && (
           <section className="qb-section" aria-label={`Select ${functionalLayer.axis_label}`}>
-            <h3 className="buy-now-sheet-section-label">Select {functionalLayer.axis_label}</h3>
-            <div className="pdp-vsku-options-wrap buy-now-sheet-size-options">
+            <h3 className="buy-now-sheet-section-label" ref={sizeHeadingRef}>Select {functionalLayer.axis_label}</h3>
+            <div className="pdp-vsku-options-wrap buy-now-sheet-size-options" ref={sizeRowRef}>
               <div className="pdp-vsku-options">
                 {functionalLayer.options?.map((opt) => {
                   const isSelected = opt.option_id === sizeOptionId
@@ -361,7 +367,6 @@ export default function QuickBuySheet({
             type="button"
             className="buy-now-sheet-cta qb-cta"
             disabled={placing}
-            aria-disabled={!sizeValid}
             onClick={handlePay}
           >
             Pay ₹{payable} with {upi.label}

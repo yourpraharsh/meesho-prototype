@@ -386,11 +386,18 @@ export default function ReviewShell({
   )
 }
 
-export function ReviewConfirmButton({ label, onClick, disabled }) {
+/* never shown disabled (PM, 22 Dec): while the order can't be placed yet (`disabled`, e.g. no
+   payment instrument picked), a tap runs `onBlockedTap` (which points at the missing choice)
+   instead of placing it */
+export function ReviewConfirmButton({ label, onClick, disabled, onBlockedTap }) {
   const [placing, setPlacing] = useState(false)
 
   const handleClick = async () => {
-    if (disabled || placing || !onClick) return
+    if (disabled) {
+      onBlockedTap?.()
+      return
+    }
+    if (placing || !onClick) return
     setPlacing(true)
     try {
       await onClick()
@@ -403,7 +410,7 @@ export function ReviewConfirmButton({ label, onClick, disabled }) {
     <button
       type="button"
       className={`review-shell-confirm${placing ? ' review-shell-confirm--placing' : ''}`}
-      disabled={disabled || placing}
+      disabled={placing}
       onClick={handleClick}
     >
       {placing ? 'Placing order…' : label}

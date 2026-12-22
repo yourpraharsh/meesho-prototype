@@ -137,3 +137,28 @@ img {
   height: auto;
   display: block;
 }
+
+/* a tap on a main CTA whose choice is missing (utils/ctaNudge.js): the missing choice shakes
+   once and its heading turns red for a moment — motion and colour only, nothing resizes */
+@keyframes cta-nudge-shake {
+  0%, 100% { transform: translateX(0); }
+  18% { transform: translateX(-6px); }
+  36% { transform: translateX(5px); }
+  54% { transform: translateX(-3px); }
+  72% { transform: translateX(2px); }
+}
+
+.cta-nudge {
+  animation: cta-nudge-shake 0.42s ease both;
+}
+
+.cta-nudge-heading {
+  color: var(--red-base) !important;
+  transition: color 0.2s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cta-nudge {
+    animation: none;
+  }
+}
