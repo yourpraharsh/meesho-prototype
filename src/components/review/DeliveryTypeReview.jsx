@@ -5,6 +5,7 @@ import { ReviewDiscountMarker } from '../plp/PlpPriceMarkers'
 import { buildOrderDiscountLines, getPlpIndexForProduct } from '../../utils/orderDiscountLines'
 import CartStepPill from '../cart/CartStepPill'
 import { getStoreFaqVariantForProduct } from '../../utils/pickupVariants'
+import { getSoldByInfo } from '../../utils/pdpSections'
 import {
   ChevronRightIcon,
   DeliveryTypeSection,
@@ -211,10 +212,23 @@ export default function DeliveryTypeReview({
         {isCart ? (
           items.map((line) => <CartItemRow key={line.key} line={line} deliveryEta={deliveryEta} />)
         ) : (
-        <button type="button" className="review-shell-section dtr-item" onClick={onBack}>
+        /* the non-pickup Review (pickupOff, 22 Dec — "all the changes in review page do only for
+           non self pickup review page"): a bigger photo, the price · MRP · green discount % on one
+           line, and a "Sold by" strip attached under the card */
+        <div className={`dtr-item-group${pickupOff ? ' dtr-item-group--seller' : ''}`}>
+        <button type="button" className={`review-shell-section dtr-item${pickupOff ? ' dtr-item--large' : ''}`} onClick={onBack}>
           <img className="dtr-item-img" src={heroSrc} alt="" />
           <span className="dtr-item-body">
             <span className="dtr-item-title">{product?.title}</span>
+            {pickupOff && order?.mrp > 0 && (
+              <span className="dtr-item-price">
+                <span className="dtr-item-price-now">₹{order.orderTotal}</span>
+                {order.mrp > order.orderTotal && <span className="dtr-item-price-mrp">{order.mrp}</span>}
+                {order.mrp > order.orderTotal && (
+                  <span className="dtr-item-price-off">{Math.round(((order.mrp - order.orderTotal) / order.mrp) * 100)}% Off</span>
+                )}
+              </span>
+            )}
             {returnTypeLabel && <span className="dtr-item-line">{returnTypeLabel}</span>}
             <span className="dtr-item-line">
               {sizeLabel && (
@@ -230,6 +244,13 @@ export default function DeliveryTypeReview({
             <ChevronRightIcon />
           </span>
         </button>
+        {pickupOff && (
+          <div className="review-shell-section dtr-item-seller">
+            <span className="dtr-item-seller-label">Sold by:</span>
+            <span className="dtr-item-seller-name">{getSoldByInfo(product).name}</span>
+          </div>
+        )}
+        </div>
         )}
 
         {/* Buy Now: Select Delivery Type under the item */}
