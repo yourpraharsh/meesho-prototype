@@ -328,9 +328,9 @@ export default function DeliveryTypeReview({
             {pickupOff && order?.mrp > 0 && (
               <span className="dtr-item-price">
                 <span className="dtr-item-price-now">₹{order.orderTotal}</span>
-                {order.mrp > order.orderTotal && <span className="dtr-item-price-mrp">₹{order.mrp}</span>}
+                {order.mrp > order.orderTotal && <span className="dtr-item-price-mrp">{order.mrp}</span>}
                 {order.mrp > order.orderTotal && (
-                  <span className="dtr-item-price-off">{Math.round(((order.mrp - order.orderTotal) / order.mrp) * 100)}% off</span>
+                  <span className="dtr-item-price-off">{Math.round(((order.mrp - order.orderTotal) / order.mrp) * 100)}% Off</span>
                 )}
               </span>
             )}
