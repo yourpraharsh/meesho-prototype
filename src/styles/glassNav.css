@@ -645,10 +645,11 @@ body.ui-ios .home-pfy-title {
 }
 
 /* at the very top of the page (Home sets home--at-top) the bar casts no shadow onto the category
-   bar under it: the same three shadows with the drop one clear, so it fades in on the first
-   scroll (the red sale bar likewise) */
+   bar under it, and draws no hairline under "Delivering to" either (22 Dec: "remove the line below
+   address bar"): the same three shadows with the hairline and the drop one clear, so both fade in
+   on the first scroll, when the feed runs under the bar (the red sale bar keeps its red edge) */
 body.ui-ios .home.home--pf-off.home--at-top .home-header {
-  box-shadow: var(--glass-rim-bar), 0 5px 20px rgba(0, 0, 0, 0);
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.95), 0 0.75px 0 rgba(0, 0, 0, 0), 0 5px 20px rgba(0, 0, 0, 0);
 }
 
 body.ui-ios .home.home--pf-off.home--at-top .home-header--sale {
