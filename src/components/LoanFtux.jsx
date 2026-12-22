@@ -306,8 +306,15 @@ export default function LoanFtux({ anchorRef, leaving, playing, onDismiss, onOpe
         {/* Android: the joint into the Loans tab's highlight, concave fillets either side of it */}
         <span className="loan-ftux-fillet loan-ftux-fillet--l" aria-hidden />
         <span className="loan-ftux-fillet loan-ftux-fillet--r" aria-hidden />
-        {/* iOS: the tooltip's caret, pointing down at the Loans tab */}
-        <span className="loan-ftux-caret" aria-hidden />
+        {/* iOS: the tooltip's caret, pointing down at the Loans tab — its fill overlaps the card by
+            1.5px (covering the card's stroke across its base); the stroke runs down the two slanted
+            sides only, from where they leave the card, so nothing pokes out at the joint */}
+        <span className="loan-ftux-caret" aria-hidden>
+          <svg width="20" height="12" viewBox="0 0 20 12">
+            <path d="M0 0H20L11.5 10.3Q10 11.8 8.5 10.3Z" fill="#c3e8fa" />
+            <path d="M1.24 1.5L8.5 10.3Q10 11.8 11.5 10.3L18.76 1.5" fill="none" style={{ stroke: 'var(--loan-ftux-stroke)' }} strokeWidth="1" />
+          </svg>
+        </span>
       </div>
     </aside>
   )
