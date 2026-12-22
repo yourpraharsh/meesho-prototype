@@ -119,6 +119,9 @@
   /* 22 Dec, "do 1.5x and keep the text left and top aligned": 120 (1.5x of 80; today's app 56) */
   width: 120px;
   height: 120px;
+  /* "do proportionally dont crop": the whole photo, scaled to fit, on white */
+  object-fit: contain;
+  background: var(--white);
 }
 
 /* the copy starts at the photo's top edge, left-aligned; the chevron stays centred */
