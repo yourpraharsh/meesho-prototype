@@ -1402,14 +1402,23 @@ body.ui-ios :is(
   .odp .odp-idea-primary,
   .odp .odp-idea-choice--primary
 ) {
-  background: var(--jamun-base);
-  box-shadow: var(--glass-cta-edge);
+  --cta-tint: var(--jamun-base);
+  /* Apple's shine (Prominent Button, measured): a crisp bright line just inside the top and bottom
+     edges, fading round the ends, with a hairline of the plain tint left outside it (so the line
+     sits inset from the edge) */
+  --cta-shine: inset 0 0 0 0.5px var(--cta-tint), inset 0 1.5px 0.75px rgba(255, 255, 255, 0.55),
+    inset 0 -1.5px 0.75px rgba(255, 255, 255, 0.48);
+  background: var(--cta-tint);
+  box-shadow: var(--cta-shine), var(--glass-cta-edge);
 }
 
 /* Gold PDP: the same in its brown */
 body.ui-ios :is(.pdp .pdp-cta-wrap--gold .pdp-buy-now, .buy-now-sheet--gold .buy-now-sheet-cta) {
-  background: var(--pdpg-brown);
-  box-shadow: var(--glass-cta-edge);
+  --cta-tint: var(--pdpg-brown);
+  --cta-shine: inset 0 0 0 0.5px var(--cta-tint), inset 0 1.5px 0.75px rgba(255, 255, 255, 0.55),
+    inset 0 -1.5px 0.75px rgba(255, 255, 255, 0.48);
+  background: var(--cta-tint);
+  box-shadow: var(--cta-shine), var(--glass-cta-edge);
 }
 
 /* the UPI sheet's CTA paints its Jamun with a fill span (once a 5s lock animation): the surface
