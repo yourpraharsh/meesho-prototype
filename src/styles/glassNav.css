@@ -216,8 +216,11 @@ body.ui-ios .review-v4-header {
   min-height: 0;
   padding: var(--glass-inset-top) var(--glass-inset-x) 16px;
   background: var(--glass-fill-bar);
-  -webkit-backdrop-filter: blur(var(--glass-blur-bar));
-  backdrop-filter: blur(var(--glass-blur-bar));
+  /* brightened behind, as the results bar and the CTA footers are, so on the slider's Clear end it
+     still reads white over the grey page instead of vanishing into it (22 Dec: "in transparent mode
+     the top is gone but bottom is there … same as in case of search results page") */
+  -webkit-backdrop-filter: blur(var(--glass-blur-bar)) brightness(1.17);
+  backdrop-filter: blur(var(--glass-blur-bar)) brightness(1.17);
   border-bottom: none;
   box-shadow: var(--glass-rim-bar); /* the glass edge only, no drop shadow */
 }

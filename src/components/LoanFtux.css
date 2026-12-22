@@ -186,8 +186,30 @@ body.ui-ios .loan-ftux-card {
 
 body.ui-ios .loan-ftux-body {
   border-radius: 0 0 12px 12px;
-  filter: drop-shadow(1px 0 0 var(--loan-ftux-stroke)) drop-shadow(-1px 0 0 var(--loan-ftux-stroke))
-    drop-shadow(0 1px 0 var(--loan-ftux-stroke)) drop-shadow(0 -1px 0 var(--loan-ftux-stroke));
+}
+
+/* the stroke: a plain 1px rounded border just outside the card's own shape (its top edge sits at
+   the card's top, under the NEW tag), drawn behind the Lottie so the tag and the hand sit over it —
+   tracing the painted pixels outlined the tag and the hand too ("fix the tool tip looks wierd").
+   It fades in once the Lottie has brought the card in */
+body.ui-ios .loan-ftux-card::before {
+  content: '';
+  position: absolute;
+  top: calc(var(--lf-card-top, 9.6%) - 1px);
+  right: -1px;
+  bottom: -1px;
+  left: -1px;
+  z-index: -1;
+  border: 1px solid var(--loan-ftux-stroke);
+  border-radius: 13px;
+  pointer-events: none;
+  animation: loan-ftux-stroke-in 200ms ease 500ms both;
+}
+
+@keyframes loan-ftux-stroke-in {
+  from {
+    opacity: 0;
+  }
 }
 
 body.ui-ios .loan-ftux-lottie {
@@ -199,27 +221,23 @@ body.ui-ios .loan-ftux-fillet {
 }
 
 /* 20 × 10, a rounded tip 4px above the bar, in the card's blue just above the Loans tab
-   (sampled #c3e8fa), centred on the tab. Stroked down its sides and round its point (not across
-   its base, which runs into the card over the card's own stroke) */
+   (sampled #c3e8fa), centred on the tab. An SVG (LoanFtux.jsx): its fill starts 1.5px up inside
+   the card, covering the card's stroke across its base, and its stroke runs down the two slanted
+   sides only, from where they leave the card ("fix this wierd edge coming out") */
 body.ui-ios .loan-ftux-caret {
   display: block;
+  animation: loan-ftux-stroke-in 200ms ease 500ms both;
   position: absolute;
-  /* it starts 1.5px up inside the card, so its fill covers the card's stroke across its base */
   top: calc(100% - 1.5px);
   right: calc(var(--loan-ftux-tail, 60px) - 10px);
   width: 20px;
-  height: 11.5px;
-  filter: drop-shadow(1px 0 0 var(--loan-ftux-stroke)) drop-shadow(-1px 0 0 var(--loan-ftux-stroke))
-    drop-shadow(0 1px 0 var(--loan-ftux-stroke));
+  height: 12px;
   pointer-events: none;
 }
 
-body.ui-ios .loan-ftux-caret::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: #c3e8fa;
-  clip-path: path('M0 0 H20 V1.5 L11.5 10.3 Q10 11.8 8.5 10.3 L0 1.5 Z');
+body.ui-ios .loan-ftux-caret svg {
+  display: block;
+  overflow: visible;
 }
 
 /* iPhone Duo's inner display lets the glass bar run up to 560px (duoDevice.css): the card's row
