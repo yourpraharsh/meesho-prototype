@@ -142,8 +142,8 @@
   border-top: 1px solid var(--grey-t3-divider);
 }
 
-/* Dismiss CTA — disabled on a light-pink track while the magenta fill slides
-   across for 5s; the click unlocks only once the fill completes. */
+/* Dismiss CTA — was disabled on a light-pink track while a magenta fill slid across for 5s;
+   since 22 Dec it opens ready (.upi-sheet-cta--ready, fill full, no animation). */
 .upi-sheet-cta {
   position: relative;
   width: 100%;

@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import { nudgeMissingChoice } from '../../utils/ctaNudge'
 
 const EMPTY_FORM = {
   name: '',
@@ -36,10 +37,26 @@ export default function AddressForm({ mode = 'add', initialAddress, onSave, onBa
     setForm((prev) => ({ ...prev, [key]: value }))
   }
 
+  /* Save is never disabled (PM, 22 Dec): an incomplete form points at the first missing field
+     (the fields' labels in DOM order: name, phone, full address, pincode) */
+  const formRef = useRef(null)
+  const missingField = () => {
+    if (!form.name.trim()) return 0
+    if (normalizePhone(form.phone).length !== 10) return 1
+    if (!form.line.trim()) return 2
+    if (form.pin.trim().length < 6) return 3
+    return -1
+  }
   const handleSubmit = (e) => {
     e.preventDefault()
+    const missing = missingField()
+    if (missing >= 0) {
+      const field = formRef.current?.querySelectorAll('.address-form-field')[missing]
+      nudgeMissingChoice(field, field?.querySelector('.address-form-label'))
+      field?.querySelector('input, textarea')?.focus({ preventScroll: true })
+      return
+    }
     const phone = normalizePhone(form.phone)
-    if (!form.name.trim() || phone.length < 10 || !form.line.trim() || !form.pin.trim()) return
     onSave({
       name: form.name.trim(),
       phone,
@@ -50,14 +67,8 @@ export default function AddressForm({ mode = 'add', initialAddress, onSave, onBa
     })
   }
 
-  const canSave =
-    form.name.trim().length > 0 &&
-    normalizePhone(form.phone).length === 10 &&
-    form.line.trim().length > 0 &&
-    form.pin.trim().length >= 6
-
   return (
-    <form className="address-form" onSubmit={handleSubmit}>
+    <form className="address-form" onSubmit={handleSubmit} ref={formRef}>
       <section className="address-form-section">
         <h3 className="address-form-section-title">Contact</h3>
         <div className="address-form-row">
@@ -129,7 +140,7 @@ export default function AddressForm({ mode = 'add', initialAddress, onSave, onBa
         <button type="button" className="address-form-back" onClick={onBack}>
           Back
         </button>
-        <button type="submit" className="address-form-save" disabled={!canSave}>
+        <button type="submit" className="address-form-save">
           {mode === 'edit' ? 'Save address' : 'Add address'}
         </button>
       </div>

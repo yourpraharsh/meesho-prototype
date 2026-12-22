@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import { nudgeMissingChoice } from '../../utils/ctaNudge'
 import '../VskuPills.css'
 import '../BuyNowSheet.css'
 import '../../styles/pdp-sot/buy-now-sheet.css'
@@ -37,6 +38,13 @@ export default function CartOptionSheet({
 }) {
   const [pendingId, setPendingId] = useState(selectedId)
   const canConfirm = pendingId != null && !disabledIds?.has(pendingId)
+  /* never disabled (PM, 22 Dec): with nothing valid picked, the tap points at the options */
+  const optionsRef = useRef(null)
+  const titleRef = useRef(null)
+  const handleConfirm = () => {
+    if (canConfirm) onConfirm(pendingId)
+    else nudgeMissingChoice(optionsRef.current, titleRef.current)
+  }
 
   return (
     <div className="buy-now-sheet-backdrop cart-sheet-backdrop" role="presentation" onClick={onClose}>
@@ -50,7 +58,7 @@ export default function CartOptionSheet({
         <div className="buy-now-sheet-handle" aria-hidden />
 
         <div className="buy-now-sheet-header">
-          <h2 id="cart-sheet-title" className="buy-now-sheet-title">
+          <h2 id="cart-sheet-title" className="buy-now-sheet-title" ref={titleRef}>
             {title}
           </h2>
           <button type="button" className="buy-now-sheet-close" aria-label="Close" onClick={onClose}>
@@ -58,7 +66,7 @@ export default function CartOptionSheet({
           </button>
         </div>
 
-        <div className="pdp-vsku-options-wrap buy-now-sheet-size-options">
+        <div className="pdp-vsku-options-wrap buy-now-sheet-size-options" ref={optionsRef}>
           <div className="pdp-vsku-options" role="radiogroup" aria-label={title}>
             {options.map((opt) => {
               const isSelected = opt.id === pendingId
@@ -84,8 +92,7 @@ export default function CartOptionSheet({
         <button
           type="button"
           className="buy-now-sheet-cta"
-          disabled={!canConfirm}
-          onClick={() => canConfirm && onConfirm(pendingId)}
+          onClick={handleConfirm}
         >
           {ctaLabel}
         </button>

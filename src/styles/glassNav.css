@@ -48,6 +48,22 @@ body.ui-ios {
     inset 0 4px 6px -3px rgba(255, 255, 255, 0.6), inset 0 -4px 6px -3px rgba(255, 255, 255, 0.5),
     -0.75px 0 0 rgba(159, 32, 137, 0.3), 0.75px 0 0 rgba(159, 32, 137, 0.3), 0 0 0 0.75px rgba(159, 32, 137, 0.12);
 
+  /* main CTAs as Liquid Glass (PM, 22 Dec: "have the main ctas in glass effect", "surface should be
+     glass", "keep the size of elements same"): tinted glass for the filled ones (the brand colour at
+     92% — vivid, never read as disabled — so a little of what's behind shows through, blurred, with a soft white sheen from the top),
+     clear glass for the outlined ones; both carry the glass edge. Paint only, so no size changes */
+  --glass-cta-tint: 92%;
+  --glass-cta-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 60%);
+  --glass-cta-blur: blur(10px) saturate(160%);
+  /* the edge on a coloured surface: the same seven layers as --glass-rim, the white softer */
+  --glass-cta-rim: inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 -1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 4px 6px -3px rgba(255, 255, 255, 0.32), inset 0 -4px 6px -3px rgba(255, 255, 255, 0.18),
+    -0.75px 0 0 rgba(0, 0, 0, 0.18), 0.75px 0 0 rgba(0, 0, 0, 0.18), 0 0 0 0.75px rgba(0, 0, 0, 0.08);
+  /* outlined CTAs keep their own coloured border as the outline: only the white line + glow inside */
+  --glass-cta-shine: inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 -1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 4px 6px -3px rgba(255, 255, 255, 0.6), inset 0 -4px 6px -3px rgba(255, 255, 255, 0.5);
+  --glass-cta-lift: 0 4px 12px rgba(0, 0, 0, 0.12);
+
   --glass-shadow-capsule: var(--glass-rim), 0 5px 20px rgba(0, 0, 0, 0.08);
   --glass-shadow-pill: var(--glass-rim), 0 5px 20px rgba(0, 0, 0, 0.06);
   --glass-shadow-fab: var(--glass-rim), 0 4px 15px rgba(0, 0, 0, 0.1);
@@ -1356,4 +1372,68 @@ body.ui-ios.layout-duo .home.home--feeds-docked .home-feeds {
   z-index: 21;
   border-bottom-color: transparent;
   background: transparent;
+}
+
+/* =====================================================================
+   Main CTAs as Liquid Glass (22 Dec) — page footers and sheet CTAs. Paint only: background,
+   backdrop-filter and box-shadow, so every button keeps its exact size, padding, border and
+   corners. Filled: tinted glass in the button's own colour; outlined: clear glass, border kept.
+   ===================================================================== */
+body.ui-ios :is(
+  .pdp .pdp-cta-wrap:not(.pdp-cta-wrap--gold) .pdp-buy-now,
+  .buy-now-sheet:not(.buy-now-sheet--gold) .buy-now-sheet-cta,
+  .dtr .dtr-footer-continue,
+  .dtr-stores-confirm,
+  .cart-page .cart-footer-continue,
+  .cart-page .cart-empty-cta,
+  .review-shell-confirm,
+  .review-shell-deliver-btn,
+  .address-picker-cta,
+  .address-form-save,
+  .cod-switch-cash,
+  .upi-sheet-cta--ready,
+  .sfs-done,
+  .hds-done,
+  .payment-offers-close,
+  .odp .odp-sticky-cta,
+  .odp .odp-sheet-cta,
+  .odp .odp-idea-primary,
+  .odp .odp-idea-choice--primary
+) {
+  background: var(--glass-cta-sheen), color-mix(in srgb, var(--jamun-base) var(--glass-cta-tint), transparent);
+  -webkit-backdrop-filter: var(--glass-cta-blur);
+  backdrop-filter: var(--glass-cta-blur);
+  box-shadow: var(--glass-cta-rim), var(--glass-cta-lift);
+}
+
+/* Gold PDP: the same glass in its brown */
+body.ui-ios :is(.pdp .pdp-cta-wrap--gold .pdp-buy-now, .buy-now-sheet--gold .buy-now-sheet-cta) {
+  background: var(--glass-cta-sheen), color-mix(in srgb, var(--pdpg-brown) var(--glass-cta-tint), transparent);
+  -webkit-backdrop-filter: var(--glass-cta-blur);
+  backdrop-filter: var(--glass-cta-blur);
+  box-shadow: var(--glass-cta-rim), var(--glass-cta-lift);
+}
+
+/* the UPI sheet's CTA paints its Jamun with a fill span (once a 5s lock animation): the glass
+   surface replaces it */
+body.ui-ios .upi-sheet-cta--ready .upi-sheet-cta-fill {
+  opacity: 0;
+}
+
+/* outlined CTAs: clear glass behind their own border and label colour */
+body.ui-ios :is(
+  .pdp .pdp-cta-wrap .pdp-add-to-cart,
+  .pdp .pdp-cta-wrap .pdp-cta-notify-me,
+  .address-picker-add,
+  .address-form-back,
+  .cod-switch-online,
+  .sfs-clear,
+  .review-shell-address-add-new,
+  .odp .odp-idea-choice.odp-ask-yes,
+  .odp .odp-idea-choice--no
+) {
+  background: rgba(255, 255, 255, 0.55);
+  -webkit-backdrop-filter: blur(var(--glass-blur-capsule));
+  backdrop-filter: blur(var(--glass-blur-capsule));
+  box-shadow: var(--glass-cta-shine), 0 4px 12px rgba(0, 0, 0, 0.06);
 }

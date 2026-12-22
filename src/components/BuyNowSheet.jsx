@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { RETURN_TYPES, buildCheckoutState, isBuyNowSizeSelectionValid } from '../utils/checkoutConfig'
 import { computeOrder } from '../utils/computeOrder'
+import { nudgeMissingChoice } from '../utils/ctaNudge'
 import '../components/VskuPills.css'
 import './BuyNowSheet.css'
 import '../styles/pdp-sot/buy-now-sheet.css'
@@ -93,8 +94,14 @@ export default function BuyNowSheet({
     : 'Select Return Type'
   const showReturnSectionHeading = Boolean(functionalLayer)
 
+  /* never disabled (PM, 22 Dec): with no valid size yet, the tap points at the size row */
+  const sizeRowRef = useRef(null)
+  const titleRef = useRef(null)
   const handleConfirm = () => {
-    if (!canConfirm) return
+    if (!canConfirm) {
+      nudgeMissingChoice(sizeRowRef.current, titleRef.current)
+      return
+    }
     onConfirm(
       buildCheckoutState(
         product,
@@ -118,7 +125,7 @@ export default function BuyNowSheet({
         <div className="buy-now-sheet-handle" aria-hidden />
 
         <div className="buy-now-sheet-header">
-          <h2 id="buy-now-sheet-title" className="buy-now-sheet-title">
+          <h2 id="buy-now-sheet-title" className="buy-now-sheet-title" ref={titleRef}>
             {sheetTitle}
           </h2>
           <button type="button" className="buy-now-sheet-close" aria-label="Close" onClick={onClose}>
@@ -128,7 +135,7 @@ export default function BuyNowSheet({
 
         {functionalLayer && (
           <>
-            <div className="pdp-vsku-options-wrap buy-now-sheet-size-options">
+            <div className="pdp-vsku-options-wrap buy-now-sheet-size-options" ref={sizeRowRef}>
               <div className="pdp-vsku-options">
                 {functionalLayer.options?.map((opt) => {
                   const isSelected = opt.option_id === sizeOptionId
@@ -202,7 +209,6 @@ export default function BuyNowSheet({
           <button
             type="button"
             className="buy-now-sheet-cta"
-            disabled={!canConfirm}
             onClick={handleConfirm}
           >
             {ctaLabel}

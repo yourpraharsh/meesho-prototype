@@ -3,9 +3,9 @@
  * COD testers see no pickup-anytime variants; instead the plain pickup card
  * carries a light-blue "Only on UPI and online payments" strip whose logo
  * cycles NPCI/UPI → GPay → PhonePe → Paytm (same carousel in the sheet's
- * logo tile). Tapping it opens a bottom sheet with a Dismiss CTA that unlocks
- * only after a 5s fill — the sheet never closes on its own, and every close
- * path selects store pickup.
+ * logo tile). Tapping it opens a bottom sheet with a Dismiss CTA (ready at
+ * once since 22 Dec: no CTA is disabled) — the sheet never closes on its own,
+ * and every close path selects store pickup.
  */
 
 import { useEffect, useState } from 'react'
@@ -13,7 +13,6 @@ import { UpiMark, GPayMark, PhonePeMark, PaytmMark } from './upiBrandMarks'
 import './CodUpiEducation.css'
 
 const LOGO_CYCLE_MS = 1600
-const CTA_UNLOCK_MS = 5000
 
 /* NPCI first, then the UPI apps the user supplied. */
 const LOGOS = [
@@ -69,19 +68,15 @@ const CloseIcon = () => (
 )
 
 /**
- * UPI-only info sheet. Never auto-dismisses; the CTA stays disabled while a
- * magenta fill slides across it for 5s. X, backdrop, and the unlocked CTA all
- * close through onClose (the host selects pickup there).
+ * UPI-only info sheet. Never auto-dismisses. Its CTA used to stay locked for 5s while a magenta
+ * fill slid across it; since 22 Dec no CTA is disabled, so it opens ready. X, backdrop and the
+ * CTA all close through onClose (the host selects pickup there).
  */
 export function UpiOnlySheet({ onClose }) {
-  const [ctaReady, setCtaReady] = useState(false)
+  /* the CTA is never locked any more (PM, 22 Dec: no CTA is disabled) — it opens ready */
+  const ctaReady = true
   const logoIndex = useLogoCarousel(SHEET_LOGOS.length)
   const Logo = SHEET_LOGOS[logoIndex]
-
-  useEffect(() => {
-    const timer = setTimeout(() => setCtaReady(true), CTA_UNLOCK_MS)
-    return () => clearTimeout(timer)
-  }, [])
 
   return (
     <div className="upi-sheet-backdrop" onClick={onClose} aria-hidden="true">
@@ -118,7 +113,6 @@ export function UpiOnlySheet({ onClose }) {
           <button
             type="button"
             className={`upi-sheet-cta${ctaReady ? ' upi-sheet-cta--ready' : ''}`}
-            disabled={!ctaReady}
             onClick={onClose}
           >
             <span className="upi-sheet-cta-fill" aria-hidden />
