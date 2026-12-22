@@ -845,6 +845,25 @@ body.ui-ios .pdp .pdp-header--gold .pdp-header-brand {
   margin-left: 10px;
 }
 
+/* iOS: the SwiftUI kit's Gold lockup (22 Dec, "have this banner of gold instead of the current
+   one"): "✦ Gold" with "Premium Quality" on one line under it, left-aligned with the ✦, 4px
+   apart, no divider; the pair stays centred on the capsule row */
+body.ui-ios .pdp .pdp-header--gold .pdpg-appbar-logo {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+body.ui-ios .pdp .pdp-header--gold .pdpg-appbar-divider,
+body.ui-ios .pdp .pdp-header--gold .pdpg-appbar-tagline br {
+  display: none;
+}
+
+body.ui-ios .pdp .pdp-header--gold .pdpg-appbar-tagline {
+  margin-left: 1px;
+  white-space: nowrap;
+}
+
 body.ui-ios .pdp .pdp-header--gold::before {
   background: rgba(96, 60, 43, 0.9);
   /* the glass edge on brown: a soft white rim only (the white bar's 0.8 rim read as a bright

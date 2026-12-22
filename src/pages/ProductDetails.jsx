@@ -622,13 +622,14 @@ export default function ProductDetails() {
   }, [selectedOptions])
 
   const { has, toggle } = useWishlist()
-  /* the language (अ/A) action: 0–4 orders-delivered shoppers only, never on a Gold or Mall
-     page (both skins, top bar and Duo rail). Android asks od on the gate too; only when od was
-     never picked (e.g. the Duo cover) does Android keep today's language image */
+  /* the language (अ/A) action: 0–4 orders-delivered shoppers only, on every product page —
+     Gold and Mall included since 22 Dec ("remove the rule of not having lang icon in pdp of mall
+     and gold"; both skins, top bar and Duo rail). Android asks od on the gate too; only when od
+     was never picked (e.g. the Duo cover) does Android keep today's language image */
   const [uiTheme] = useUiTheme()
   const { od: odPick } = useVariants()
   const ordersDelivered = uiTheme !== 'ios' && getStoredVariant('od') == null ? '0-4' : odPick
-  const showHeaderLanguage = ordersDelivered === '0-4' && !premiumKind
+  const showHeaderLanguage = ordersDelivered === '0-4'
   /* iPhone Duo folded: the PDP has no top bar — its actions live in the right rail */
   useRailActions([
     { id: 'back', icon: 'back', label: 'Back', onClick: handleBack },

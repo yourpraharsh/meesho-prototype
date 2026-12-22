@@ -75,7 +75,9 @@ export function PdpGoldCoins({ price }) {
 
 /**
  * The Gold app bar's logo ("✦ Gold | Premium Quality", 3563:102180), beside Back in a Gold
- * page's top bar (ProductDetails.jsx; styles in PdpPremium.css).
+ * page's top bar (ProductDetails.jsx; styles in PdpPremium.css). iOS stacks it as the SwiftUI
+ * kit does: "✦ Gold" with "Premium Quality" on one line under it, no divider (the break is
+ * hidden there; the space after it keeps the two words apart).
  */
 export function PdpGoldAppBarLogo() {
   return (
@@ -84,7 +86,7 @@ export function PdpGoldAppBarLogo() {
       <span className="pdpg-appbar-divider" aria-hidden />
       <span className="pdpg-appbar-tagline" aria-hidden>
         Premium
-        <br />
+        <br />{' '}
         Quality
       </span>
     </span>
