@@ -3,7 +3,7 @@
  * the pincode / payment / shopper questions. One screen, five choices (Android asks pf, od and
  * loanNav; pill and sale are iOS top-bar variants):
  *   pf       'on' | 'off'            parallel feeds. On: Home opens on the feed tiles row (For You,
- *                                     Kurtis…) and search has the visual filters. Off (the fallback,
+ *                                     Ganesh Chaturthi…) and search has the visual filters. Off (the fallback,
  *                                     today's app): Home shows "Products for you" with Sort · Category ·
  *                                     Gender · Filters (glass pills on iOS) that dock to the top bar
  *                                     like the feed row, and the search pages have the same pills.

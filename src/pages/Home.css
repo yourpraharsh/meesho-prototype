@@ -1034,7 +1034,9 @@ body.layout-duo .home-oldcats-grid {
 /* 62 × 84 with 12px gaps: four tiles and most of a fifth on a 360dp phone, as in the design */
 .home-feed-tile {
   position: relative;
-  flex: 0 0 62px;
+  /* 66 wide (was 62): the theme feeds' two-line labels ("Ganesh / Chaturthi", "Friendship / Day")
+     fit, as the live app's ~67pt tiles (22 Dec) */
+  flex: 0 0 66px;
   /* stay 62 wide whatever the art's own pixel size (the 4× cut-outs would otherwise widen the
      tile to fit their capped 58px art plus padding) */
   min-width: 0;
@@ -1092,6 +1094,8 @@ body.layout-duo .home-oldcats-grid {
 }
 
 .home-feed-tile-label {
+  /* keeps its full two lines; the art above takes what is left */
+  flex: none;
   display: -webkit-box;
   max-width: 100%;
   overflow: hidden;

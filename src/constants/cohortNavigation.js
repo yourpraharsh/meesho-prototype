@@ -10,7 +10,7 @@ export const MIXED_COHORT_ID = null
 
 /** @typedef {'speed' | 'price' | 'quality' | 'fast' | 'buy-now'} CohortTagId */
 
-/** @typedef {{ id: string, label: string, categoryIds: string[], tags: CohortTagId[] | null, description?: string }} CohortDef */
+/** @typedef {{ id: string, label: string, categoryIds: string[], tags: CohortTagId[] | null, description?: string, sort?: 'popular' }} CohortDef */
 
 /** @typedef {{ id: CohortTagId, label: string }} CohortTagDef */
 
@@ -68,6 +68,49 @@ export const COHORTS = /** @type {CohortDef[]} */ ([
     ],
     tags: null,
     description: 'Bottles and cookers grouped as Home Decor',
+  },
+  /* 22 Dec: the parallel-feed row's theme feeds, with their 3D icons ("use these 3d icons for
+     PF"; he picked the screenshot's feeds: For You · Ganesh Chaturthi · Sarees · Trending ·
+     Friendship Day). The catalogue has no pooja or gift items, so each draws on what it has. */
+  {
+    id: 'ganesh-chaturthi',
+    label: 'Ganesh Chaturthi',
+    categoryIds: ['women_saree', 'women_kurti', 'home_bedsheets', 'kitchen_cooker', 'kitchen_cooker_volume'],
+    tags: null,
+    description: 'Festive wear and the home for the festival',
+  },
+  {
+    id: 'sarees',
+    label: 'Sarees',
+    categoryIds: ['women_saree'],
+    tags: null,
+  },
+  {
+    id: 'trending',
+    label: 'Trending',
+    categoryIds: [
+      'mens_shirts',
+      'kitchen_water_bottle',
+      'mens_shoes',
+      'beauty_lipstick',
+      'baby_diaper',
+      'women_kurti',
+      'women_saree',
+      'home_bedsheets',
+      'kitchen_cooker',
+      'kitchen_cooker_volume',
+      'lod_top_bottom_sets',
+    ],
+    tags: null,
+    sort: 'popular',
+    description: 'Every category, the most-reviewed first',
+  },
+  {
+    id: 'friendship-day',
+    label: 'Friendship Day',
+    categoryIds: ['kitchen_water_bottle', 'beauty_lipstick', 'mens_shirts', 'mens_shoes'],
+    tags: null,
+    description: 'Things to gift a friend',
   },
 ])
 
