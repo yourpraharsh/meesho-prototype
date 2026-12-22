@@ -21,9 +21,10 @@ body.ui-ios {
 
   /* Figma "Frost - Regular" ≈ a soft blur; measured ≈3–6px σ in the renders. No saturate().
      Bars (top bars, tab bar, CTA footers) run a LOW frost: the content shows through */
-  --glass-blur-bar: 4px;
-  --glass-blur-capsule: 6px;
-  --glass-blur-wash: 2px;
+  /* 22 Dec: "add more blur to the glass bgs" — every glass blur doubled (bars 4→8, capsules 6→12) */
+  --glass-blur-bar: 8px;
+  --glass-blur-capsule: 12px;
+  --glass-blur-wash: 4px;
 
   /* the Liquid Glass edge, from Apple's own iOS 26 Settings › Liquid Glass screen (back button on
      the grey page, filter button + search pill over the card and over the photo; measured pixel by
