@@ -148,14 +148,58 @@
   );
 }
 
-/* ---------- iOS Liquid Glass: standing on the floating glass bar ----------
-   Its right edge stops where the capsule's round end begins (half the bar's height in), so the
-   square bottom stands on the bar's straight top edge */
+/* the tooltip's caret: iOS only (below) */
+.loan-ftux-caret {
+  display: none;
+}
+
+/* ---------- iOS Liquid Glass: a tooltip above the floating glass bar (22 Dec) ----------
+   "lets do loan FTUX like a tool tip as having it on the bottom bar is not possible": the native
+   tab bar can't carry the card or a highlight joined to it, so here the card floats 14px above
+   the bar — the same Lottie card (NEW tag, copy, the hand with the cash) and ×, now with its own
+   rounded bottom corners, a soft shadow all round and a caret pointing down at the Loans tab, as
+   Swiggy introduces its assistant. No cyan joint on the tab, no fillets. Timing, the tap (= the
+   Loans tab) and the dismissals are unchanged. Its right edge stops where the capsule's round end
+   begins (half the bar's height in), as before */
 body.ui-ios .loan-ftux {
-  bottom: calc(var(--glass-tab-bottom) + var(--glass-tab-h));
+  bottom: calc(var(--glass-tab-bottom) + var(--glass-tab-h) + 14px);
   width: calc(100% - 2 * var(--glass-inset-x));
   max-width: calc(430px - 2 * var(--glass-inset-x));
   padding: 0 calc(var(--glass-tab-h) / 2) 0 0;
+}
+
+body.ui-ios .loan-ftux-card {
+  /* the card, its caret and the × lift off the page as one */
+  filter: drop-shadow(0 6px 14px rgba(16, 62, 92, 0.16)) drop-shadow(0 1px 2px rgba(16, 62, 92, 0.1));
+  /* it leaves toward the tab it points at */
+  transform-origin: calc(100% - var(--loan-ftux-tail, 60px)) calc(100% + 10px);
+}
+
+/* the Lottie card's bottom ran into the bar square; as a tooltip it rounds off like its top */
+body.ui-ios .loan-ftux-body {
+  border-radius: 0 0 12px 12px;
+}
+
+body.ui-ios .loan-ftux-lottie {
+  filter: none;
+}
+
+body.ui-ios .loan-ftux-fillet {
+  display: none;
+}
+
+/* 20 × 10, a rounded tip 4px above the bar, in the card's blue just above the Loans tab
+   (sampled #c3e8fa), centred on the tab */
+body.ui-ios .loan-ftux-caret {
+  display: block;
+  position: absolute;
+  top: calc(100% - 0.5px);
+  right: calc(var(--loan-ftux-tail, 60px) - 10px);
+  width: 20px;
+  height: 10.5px;
+  background: #c3e8fa;
+  clip-path: path('M0 0.5 H20 L11.5 9.3 Q10 10.8 8.5 9.3 Z');
+  pointer-events: none;
 }
 
 /* iPhone Duo's inner display lets the glass bar run up to 560px (duoDevice.css): the card's row
@@ -183,7 +227,7 @@ body:has(.loan-ftux:not(.loan-ftux--leaving)):not(:has(.home-nudge, .ofd-bar)) .
 }
 
 body.ui-ios:has(.loan-ftux:not(.loan-ftux--leaving)):not(:has(.home-nudge, .ofd-bar)) .ui-skin {
-  bottom: calc(var(--glass-tab-bottom) + var(--glass-tab-h) + 92px + 12px);
+  bottom: calc(var(--glass-tab-bottom) + var(--glass-tab-h) + 14px + 92px + 12px);
 }
 
 @media (prefers-reduced-motion: reduce) {

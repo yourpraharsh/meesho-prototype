@@ -1215,18 +1215,11 @@ body.ui-ios .bottom-nav-label {
     max-height var(--tab-min-dur) var(--tab-min-ease);
 }
 
-/* loan new design: while its FTUX card shows, Loans carries the card's cyan the full height of
-   the capsule — from its top edge (the bar clips it there), joined to the card standing on the
-   bar, down to its bottom edge (the tab sits 5px inside the 62px bar), curved at the bottom as
-   in the design */
+/* loan new design: on Android, while its FTUX card shows, Loans carries the card's cyan joined
+   to the card. iOS (22 Dec): the native tab bar can't paint that, so the card is a tooltip above
+   the bar pointing at the tab (LoanFtux.css) and the tab stays as it is */
 body.ui-ios .bottom-nav-item--spot::before {
-  top: -40px;
-  right: 0;
-  bottom: -5px;
-  left: 0;
-  border-radius: 0 0 24px 24px;
-  background: var(--loan-join, #d2f0fa);
-  box-shadow: none;
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
