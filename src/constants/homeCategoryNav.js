@@ -1,13 +1,20 @@
 import { publicUrl } from '../utils/publicUrl'
-/* the For You feed's icon: a pink 3D shopping bag (cut from the design; the earlier flat Visual
-   Library bag is for-you-bag.svg) */
-import forYouBag from '../assets/home/for-you-bag-3d.png'
-/* the theme feeds' 3D icons (22 Dec), lifted out of his live-app screenshots with Apple's subject
-   lift (Vision): no source file exists in the team's Figma files */
+/* the feeds' 3D icons. 23 Dec: the originals from the Parallel Feeds file (DNpR1TQ0JnVInFG2tyIez6,
+   section "Abstract" 2084:7448 — "you can take these for icons and add more"): For You, Tops,
+   Kurtis, Deals, Brands, Premium, Trending, Popular near you and Women Saree. Ganesh Chaturthi and
+   Friendship Day aren't in that file, so they keep the icons lifted from his live-app screenshots
+   (22 Dec, Apple's subject lift). */
+import forYouIcon from '../assets/home/feeds/for-you-3d.png'
 import ganeshChaturthiIcon from '../assets/home/feeds/ganesh-chaturthi-3d.png'
 import sareesIcon from '../assets/home/feeds/sarees-3d.png'
 import trendingIcon from '../assets/home/feeds/trending-3d.png'
 import friendshipDayIcon from '../assets/home/feeds/friendship-day-3d.png'
+import topsIcon from '../assets/home/feeds/tops-3d.png'
+import kurtisIcon from '../assets/home/feeds/kurtis-3d.png'
+import dealsIcon from '../assets/home/feeds/deals-3d.png'
+import brandsIcon from '../assets/home/feeds/brands-3d.png'
+import premiumIcon from '../assets/home/feeds/premium-3d.png'
+import popularNearYouIcon from '../assets/home/feeds/popular-near-you-3d.png'
 /**
  * Home category icon nav — legacy browse chips + user-test cohort mapping.
  * Cohorts reuse the same home-cat-item visual; legacy rows kept for quick search jumps.
@@ -115,11 +122,18 @@ const FEED_LABELS = { 'western-tags': 'Western', 'home-decor': 'Home Decor' }
  * COHORT_FEEDS for ?cohort= links, but no longer show in the row.
  */
 export const PARALLEL_FEEDS = [
-  { cohortId: null, label: 'For You', image: forYouBag, icon: true },
+  { cohortId: null, label: 'For You', image: forYouIcon },
   { cohortId: 'ganesh-chaturthi', label: 'Ganesh Chaturthi', image: ganeshChaturthiIcon },
   { cohortId: 'sarees', label: 'Sarees', image: sareesIcon },
   { cohortId: 'trending', label: 'Trending', image: trendingIcon },
   { cohortId: 'friendship-day', label: 'Friendship Day', image: friendshipDayIcon },
+  /* 23 Dec — "add more": the Parallel Feeds file's other feeds, in its order */
+  { cohortId: 'tops', label: 'Tops', image: topsIcon },
+  { cohortId: 'kurtis', label: 'Kurtis', image: kurtisIcon },
+  { cohortId: 'deals', label: 'Deals', image: dealsIcon },
+  { cohortId: 'brands', label: 'Brands', image: brandsIcon },
+  { cohortId: 'premium', label: 'Premium', image: premiumIcon },
+  { cohortId: 'popular-near-you', label: 'Popular near you', image: popularNearYouIcon },
 ]
 
 /** the earlier row: one feed per user-test cohort */

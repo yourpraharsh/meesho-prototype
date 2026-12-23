@@ -10,7 +10,7 @@ export const MIXED_COHORT_ID = null
 
 /** @typedef {'speed' | 'price' | 'quality' | 'fast' | 'buy-now'} CohortTagId */
 
-/** @typedef {{ id: string, label: string, categoryIds: string[], tags: CohortTagId[] | null, description?: string, sort?: 'popular' }} CohortDef */
+/** @typedef {{ id: string, label: string, categoryIds: string[], tags: CohortTagId[] | null, description?: string, sort?: 'popular' | 'discount' | 'price-high' | 'rating' }} CohortDef */
 
 /** @typedef {{ id: CohortTagId, label: string }} CohortTagDef */
 
@@ -26,6 +26,21 @@ export const COHORT_TAGS = /** @type {Record<CohortTagId, CohortTagDef>} */ ({
  * Six user-test cohorts — each maps to one or more catalog categoryIds.
  * Pools smaller than 50 are expanded by stable cycling in cohortFeed.js.
  */
+/** every catalogue category (the all-category feeds: Deals, Popular near you) */
+const ALL_CATEGORY_IDS = [
+  'mens_shirts',
+  'kitchen_water_bottle',
+  'mens_shoes',
+  'beauty_lipstick',
+  'baby_diaper',
+  'women_kurti',
+  'women_saree',
+  'home_bedsheets',
+  'kitchen_cooker',
+  'kitchen_cooker_volume',
+  'lod_top_bottom_sets',
+]
+
 export const COHORTS = /** @type {CohortDef[]} */ ([
   {
     id: 'fashion-kurti',
@@ -111,6 +126,52 @@ export const COHORTS = /** @type {CohortDef[]} */ ([
     categoryIds: ['kitchen_water_bottle', 'beauty_lipstick', 'mens_shirts', 'mens_shoes'],
     tags: null,
     description: 'Things to gift a friend',
+  },
+  /* 23 Dec: more feeds from the Parallel Feeds file ("add more"), each drawn from what the
+     catalogue has */
+  {
+    id: 'tops',
+    label: 'Tops',
+    categoryIds: ['lod_top_bottom_sets', 'women_kurti'],
+    tags: null,
+    description: 'Tops, co-ord sets and kurtis',
+  },
+  {
+    id: 'kurtis',
+    label: 'Kurtis',
+    categoryIds: ['women_kurti'],
+    tags: null,
+  },
+  {
+    id: 'deals',
+    label: 'Deals',
+    categoryIds: ALL_CATEGORY_IDS,
+    tags: null,
+    sort: 'discount',
+    description: 'Every category, the biggest discount first',
+  },
+  {
+    id: 'brands',
+    label: 'Brands',
+    categoryIds: ['beauty_lipstick', 'beauty_shampoo', 'beauty_hair_oil', 'baby_diaper'],
+    tags: null,
+    description: 'Branded beauty and baby care (the Mall categories)',
+  },
+  {
+    id: 'premium',
+    label: 'Premium',
+    categoryIds: ['women_saree', 'lod_top_bottom_sets', 'women_kurti', 'mens_shirts', 'mens_shoes'],
+    tags: null,
+    sort: 'price-high',
+    description: 'Fashion, the higher-priced first',
+  },
+  {
+    id: 'popular-near-you',
+    label: 'Popular near you',
+    categoryIds: ALL_CATEGORY_IDS,
+    tags: null,
+    sort: 'rating',
+    description: 'Every category, the best rated first',
   },
 ])
 
