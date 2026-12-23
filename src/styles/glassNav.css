@@ -1128,11 +1128,7 @@ body.ui-ios .pdp:not(:has(.pdpg-stage)) > .pdp-header::after {
   display: none;
 }
 
-/* the Mall page's lavender band starts under the bar (it no longer runs up behind it, which tinted
-   the bar lavender); its photo card keeps its 12px under the bar */
-body.ui-ios .pdp:not(.pdp--web) .pdpm-stage::before {
-  display: none;
-}
+/* (the Mall page's lavender band runs on up under its lavender bar: PdpPremium.css, 23 Dec) */
 
 /* glass: the bar takes taps (they no longer fall through to the content under it) */
 body.ui-ios .pdp-header--glass::before {
