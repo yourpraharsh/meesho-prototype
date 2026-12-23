@@ -1,0 +1,138 @@
+/* =====================================================================
+   Research control (iOS skin, Rounded): the big buttons' corner radius, 12 / 14 / 16 / 18px
+   (ButtonRadiusControl.jsx). Styled as the Liquid Glass card above it (GlassTintControl.css): a
+   white rounded card with a glyph at each end, a blue-filled track with a white knob, and here four
+   labelled stops; the grey note under it. Beside the 402px screen, under the Liquid Glass card.
+   ===================================================================== */
+
+.ui-btn-radius {
+  position: fixed;
+  top: calc(50% + 108px);
+  left: calc(50% + 201px + 28px);
+  z-index: 45;
+  width: 300px;
+  font-family: -apple-system, 'SF Pro Text', var(--font-mier), sans-serif;
+  color: #000;
+}
+
+.ui-btn-radius-title {
+  margin: 0 0 8px 16px;
+  font-size: 13px;
+  line-height: 18px;
+  letter-spacing: -0.08px;
+  text-transform: uppercase;
+  color: rgba(60, 60, 67, 0.6);
+}
+
+.ui-btn-radius-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 64px;
+  padding: 0 16px;
+  border-radius: 26px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.ui-btn-radius-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: #6e6e73;
+}
+
+/* the track: the knob's centre travels 19px in from each end (half the 38px knob), so the stop
+   labels sit on that same span */
+.ui-btn-radius-track {
+  position: relative;
+  flex: 1 1 auto;
+  height: 40px;
+  --knob-inset: 19px;
+}
+
+.ui-btn-radius-track input[type='range'] {
+  position: absolute;
+  inset: 0 0 12px;
+  width: 100%;
+  height: 28px;
+  margin: 0;
+  background: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+}
+
+.ui-btn-radius-track input[type='range']::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #0a84ff 0 var(--btn-radius-p, 100%), rgba(120, 120, 128, 0.2) var(--btn-radius-p, 100%) 100%);
+}
+
+.ui-btn-radius-track input[type='range']::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #0a84ff 0 var(--btn-radius-p, 100%), rgba(120, 120, 128, 0.2) var(--btn-radius-p, 100%) 100%);
+}
+
+.ui-btn-radius-track input[type='range']::-webkit-slider-thumb {
+  width: 38px;
+  height: 24px;
+  margin-top: -10px;
+  border: none;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 0.5px 4px rgba(0, 0, 0, 0.12), 0 6px 13px rgba(0, 0, 0, 0.12);
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.ui-btn-radius-track input[type='range']::-moz-range-thumb {
+  width: 38px;
+  height: 24px;
+  border: none;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 0.5px 4px rgba(0, 0, 0, 0.12), 0 6px 13px rgba(0, 0, 0, 0.12);
+}
+
+.ui-btn-radius-track input[type='range']:focus-visible {
+  outline: none;
+}
+
+.ui-btn-radius-track input[type='range']:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.35), 0 6px 13px rgba(0, 0, 0, 0.12);
+}
+
+/* the four stops: their px under the track, at the knob's centre for each */
+.ui-btn-radius-stop {
+  position: absolute;
+  bottom: 0;
+  left: calc(var(--knob-inset) + (100% - 2 * var(--knob-inset)) * var(--stop-p) / 100%);
+  transform: translateX(-50%);
+  font-size: 11px;
+  line-height: 13px;
+  font-variant-numeric: tabular-nums;
+  color: rgba(60, 60, 67, 0.6);
+  pointer-events: none;
+}
+
+.ui-btn-radius-stop--on {
+  font-weight: 600;
+  color: #0a84ff;
+}
+
+.ui-btn-radius-note {
+  margin: 8px 16px 0;
+  font-size: 13px;
+  line-height: 18px;
+  letter-spacing: -0.08px;
+  color: rgba(60, 60, 67, 0.6);
+}
+
+/* no room beside the screen: hidden (as the Liquid Glass card) */
+@media (max-width: 1080px) {
+  .ui-btn-radius {
+    display: none;
+  }
+}

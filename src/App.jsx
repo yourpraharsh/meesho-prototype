@@ -24,6 +24,7 @@ import PlpCardLab from './pages/PlpCardLab'
 import FaqLab from './pages/FaqLab'
 import UiSkinToggle from './components/UiSkinToggle'
 import GlassTintControl from './components/GlassTintControl'
+import ButtonRadiusControl from './components/ButtonRadiusControl'
 import DuoRail from './components/DuoRail'
 import DuoDevice from './components/DuoDevice'
 import { RailProvider } from './context/RailContext'
@@ -98,6 +99,8 @@ export default function App() {
             </DuoDevice>
             {IS_DUO_COVER ? <DuoCoverSync /> : !IS_EMBED && <UiSkinToggle />}
             {!IS_DUO_COVER && !IS_EMBED && <GlassTintControl />}
+            {/* Rounded: the big buttons' corner radius (12 / 14 / 16 / 18px), under the Liquid Glass slider */}
+            {!IS_DUO_COVER && !IS_EMBED && <ButtonRadiusControl />}
             </RailProvider>
             </PincodeGate>
           </CohortProvider>
