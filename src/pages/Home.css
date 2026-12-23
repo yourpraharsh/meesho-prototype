@@ -1129,6 +1129,29 @@ body.layout-duo .home-oldcats-grid {
   pointer-events: none;
 }
 
+/* …and the tab flares out at its foot into the band below: two smooth concave corners
+   (23 Dec: "selected state should have these smoothened corners below the PF card"). Each is an
+   R × R square just outside the tab's bottom corner, filled except for a quarter circle centred
+   on its top outer corner, in the tab's own colour (--home-feed-tab) */
+.home-feed-tile--active {
+  --home-feed-tab: var(--home-band-pink);
+  --home-feed-flare: 10px;
+}
+
+.home-feed-tile--active::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  bottom: -14px;
+  left: calc(-7px - var(--home-feed-flare));
+  right: calc(-7px - var(--home-feed-flare));
+  height: var(--home-feed-flare);
+  background:
+    radial-gradient(circle at 0 0, transparent calc(var(--home-feed-flare) - 0.5px), var(--home-feed-tab) var(--home-feed-flare)) left bottom / var(--home-feed-flare) var(--home-feed-flare) no-repeat,
+    radial-gradient(circle at 100% 0, transparent calc(var(--home-feed-flare) - 0.5px), var(--home-feed-tab) var(--home-feed-flare)) right bottom / var(--home-feed-flare) var(--home-feed-flare) no-repeat;
+  pointer-events: none;
+}
+
 .home-feed-tile--active .home-feed-tile-label {
   font-weight: 600;
   color: var(--jamun-base);

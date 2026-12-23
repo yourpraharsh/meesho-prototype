@@ -723,6 +723,10 @@ body.ui-ios .home-feed-tile--active {
   box-shadow: var(--glass-rim-jamun), 0 4px 12px rgba(0, 0, 0, 0.06);
 }
 
+body.ui-ios .home-feed-tile--active {
+  --home-feed-tab: rgba(253, 233, 248, 0.55); /* the tab's pink glass, for its flared foot too */
+}
+
 body.ui-ios .home-feed-tile--active::before {
   border-radius: 16px 16px 0 0;
   background: rgba(253, 233, 248, 0.55);
@@ -744,6 +748,10 @@ body.ui-ios .home:has(.home-header--sale) .home-feed-tile--active {
 
 body.ui-ios .home:has(.home-header--sale) .home-feed-tile--active::before {
   background: rgba(253, 233, 248, 0.94);
+}
+
+body.ui-ios .home:has(.home-header--sale) .home-feed-tile--active {
+  --home-feed-tab: rgba(253, 233, 248, 0.94);
 }
 
 /* ---- sale bar: white type and glyphs on red; the capsules and the search stay light ---- */
