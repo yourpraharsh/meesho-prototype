@@ -1369,13 +1369,20 @@ body.ui-ios .payment-page-body {
   }
 }
 
-/* Duo with the side rail: the top bar is the search row at any scroll, so the docked feed row
-   joins its glass at once instead of waiting for a collapse that changes nothing */
-body.ui-ios.layout-duo .home.home--feeds-docked .home-header {
+/* Duo with the side rail: search, "Delivering to" and the parallel-feed row are one glass bar at
+   any scroll, before it too (23 Dec: "in duo as well have all three part of same element … on
+   scroll and before scroll as well") — the bar's glass runs on behind the feed row in every state,
+   as on the phone. With the feeds off, the pills join it only once docked. */
+body.ui-ios.layout-duo .home:is(.home--feeds-docked, :not(.home--pf-off)) .home-header {
   padding-bottom: calc(16px + var(--home-feeds-h));
 }
 
-body.ui-ios.layout-duo .home.home--feeds-docked .home-feeds {
+/* …and no shadow before the first scroll ("remove shadow before scroll") */
+body.ui-ios.layout-duo .home.home--at-top .home-header {
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.95), 0 0.75px 0 rgba(0, 0, 0, 0), 0 5px 20px rgba(0, 0, 0, 0);
+}
+
+body.ui-ios.layout-duo .home:is(.home--feeds-docked, :not(.home--pf-off)) .home-feeds {
   z-index: 21;
   border-bottom-color: transparent;
   background: transparent;
