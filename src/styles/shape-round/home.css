@@ -184,6 +184,13 @@ body.ui-ios:is(.shape-round, .shape-buttons) :is(.wishlist-drawer-close, .wishli
   border-radius: 50%;
 }
 
+/* ---------- Sort · Filters sheets (PF off) and the home-delivery sheet ---------- */
+/* their Done / Clear filters are capsules on iOS (SortFilterSheets.css): in Rounded they are
+   16px buttons like every other full-size button */
+body.ui-ios:is(.shape-round, .shape-buttons) :is(.sfs-done, .sfs-clear, .hds-done) {
+  border-radius: var(--sq-btn);
+}
+
 /* ---------- search sheet ---------- */
 body.ui-ios.shape-round .search-popular-chip {
   border-radius: var(--sq-pill);
