@@ -48,6 +48,12 @@ body.layout-duo .home-categories {
   margin-right: calc(-1 * var(--duo-rail-w));
 }
 
+/* the Duo rail layout's row spans the whole (wide) screen, so its tiles keep the phone's 75px
+   rather than a share of that width */
+body.layout-duo .home-feed-tile {
+  flex-basis: 75px;
+}
+
 /* the parallel-feed row (one of them): its last tile can still scroll clear of the rail */
 body.layout-duo .home-feeds-row {
   padding-right: calc(16px + var(--duo-rail-w));
