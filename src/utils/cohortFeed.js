@@ -41,7 +41,25 @@ export function filterProductsForCohort(allProducts, cohortId) {
         String(a.product_id).localeCompare(String(b.product_id)),
     )
   }
-  return list.sort((a, b) => String(a.product_id).localeCompare(String(b.product_id)))
+  const byId = (a, b) => String(a.product_id).localeCompare(String(b.product_id))
+  /* Deals: the biggest discount first */
+  if (cohort.sort === 'discount') {
+    return list.sort(
+      (a, b) => (b.price_summary?.discount_percent ?? 0) - (a.price_summary?.discount_percent ?? 0) || byId(a, b),
+    )
+  }
+  /* Premium: the higher-priced first */
+  if (cohort.sort === 'price-high') {
+    return list.sort((a, b) => (b.price_summary?.price ?? 0) - (a.price_summary?.price ?? 0) || byId(a, b))
+  }
+  /* Popular near you: the best rated first (then the more reviewed) */
+  if (cohort.sort === 'rating') {
+    return list.sort(
+      (a, b) =>
+        (b.rating?.value ?? 0) - (a.rating?.value ?? 0) || (b.rating?.count ?? 0) - (a.rating?.count ?? 0) || byId(a, b),
+    )
+  }
+  return list.sort(byId)
 }
 
 /** Default mixed feed — seeded shuffle interleave, cached for the session. */
