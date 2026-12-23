@@ -866,9 +866,10 @@ body.ui-ios .pdp .pdp-header--gold .pdpg-appbar-tagline {
 
 body.ui-ios .pdp .pdp-header--gold::before {
   background: rgba(96, 60, 43, 0.9);
-  /* the glass edge on brown: a soft white rim only (the white bar's 0.8 rim read as a bright
-     seam over the brown band, and a dark hairline would draw a divider across it at rest) */
-  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.35);
+  /* no edge line: the bar runs straight into the brown band (its soft white rim read as a white
+     line between the bar and the band — 23 Dec: "fix this white thing b/w top bar and below both in
+     mall and gold"), and a dark hairline would draw a divider across it */
+  box-shadow: none;
 }
 
 /* the Gold bar is glass from the start — not clear over the photo until it scrolls away, as on
@@ -885,11 +886,11 @@ body.ui-ios .pdp .pdp-header--gold::before {
    23 Dec: "the bg of top bar in mall is purple so it should have that purple feel or better give it
    gold kinda look but purple mall theme" (no Mall tag in the bar: "tag is not needed"). As Gold's
    brown bar: the bar is the Mall lavender glass from the start and runs into the lavender band under
-   it (the band runs on up under the bar again). The glass edge on lavender is a soft white rim only
-   (no dark hairline across the band). Android keeps its bar. */
+   it (the band runs on up under the bar again), with no edge line between them (no white rim, no
+   dark hairline). Android keeps its bar. */
 body.ui-ios .pdp .pdp-header--mall::before {
   background: rgba(224, 211, 255, 0.9);
-  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.45);
+  box-shadow: none; /* no edge line: the bar runs straight into the lavender band (as Gold) */
 }
 
 /* ---------- Rounded variant (iOS shape=round) ---------- */
