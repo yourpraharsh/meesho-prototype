@@ -390,7 +390,7 @@ export default function Home() {
      (home--at-top) */
   const [pageTop, setPageTop] = useState(true)
   useEffect(() => {
-    if ((pfOn && !railLayout) || !isIos) return undefined
+    if (!isIos) return undefined
     const check = () => setPageTop(getScrollY() <= 2)
     check()
     return onRootScroll(check)
@@ -559,7 +559,7 @@ export default function Home() {
   return (
     <div
       ref={homeRef}
-      className={`home has-bottom-nav${pickupStoreName ? ' home--store-strip' : ''}${showOfdBar ? ' home--ofd' : ''}${homeBar ? ' home--nudge' : ''}${feedsDocked && (collapseSettled || railLayout) ? ' home--feeds-docked' : ''}${pfOn ? '' : ' home--pf-off'}${!pfOn && feedsDocked ? ' home--pills-docked' : ''}${isIos && pageTop && (!pfOn || railLayout) ? ' home--at-top' : ''}${barFull ? ' home--bar-full' : ''}${saleBar ? ' home--sale' : ''}${saleRed ? ' home--sale-red' : ''}`}
+      className={`home has-bottom-nav${pickupStoreName ? ' home--store-strip' : ''}${showOfdBar ? ' home--ofd' : ''}${homeBar ? ' home--nudge' : ''}${feedsDocked && (collapseSettled || railLayout) ? ' home--feeds-docked' : ''}${pfOn ? '' : ' home--pf-off'}${!pfOn && feedsDocked ? ' home--pills-docked' : ''}${isIos && pageTop ? ' home--at-top' : ''}${barFull ? ' home--bar-full' : ''}${saleBar ? ' home--sale' : ''}${saleRed ? ' home--sale-red' : ''}`}
     >
       {isListening && (
         <div className="voice-modal-overlay" onClick={() => recognitionRef.current?.stop()}>
