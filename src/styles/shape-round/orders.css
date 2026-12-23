@@ -128,8 +128,7 @@ body.ui-ios.shape-round .odp .odp-tooltip {
   corner-shape: var(--sq-shape);
 }
 
-/* buttons: 16px corners on the full-size ones, 8px on the small ones (16px would make those
-   complete capsules) */
+/* buttons: --sq-btn on the full-size ones, --sq-btn-sm on the small ones (values in shapeRound.css) */
 body.ui-ios:is(.shape-round, .shape-buttons) .odp :is(
   .odp-otp-card-btn,
   .odp-idea-primary,
