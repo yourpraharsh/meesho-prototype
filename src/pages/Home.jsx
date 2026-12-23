@@ -385,21 +385,23 @@ export default function Home() {
     return onRootScroll(check)
   }, [saleBar, barCollapseAt, uiLayout, committedPosture])
   const saleRed = saleBar && saleTop && !chrome.collapsed
-  /* parallel feeds off, iOS: at the very top of the page the glass bar casts no shadow onto the
-     category bar under it; the shadow comes in as soon as the page scrolls (home--at-top) */
+  /* parallel feeds off, iOS (and the Duo rail layout, feeds on or off — 23 Dec): at the very top
+     of the page the glass bar casts no shadow; it comes in as soon as the page scrolls
+     (home--at-top) */
   const [pageTop, setPageTop] = useState(true)
   useEffect(() => {
-    if (pfOn || !isIos) return undefined
+    if ((pfOn && !railLayout) || !isIos) return undefined
     const check = () => setPageTop(getScrollY() <= 2)
     check()
     return onRootScroll(check)
-  }, [pfOn, isIos, uiLayout, committedPosture])
+  }, [pfOn, isIos, railLayout, uiLayout, committedPosture])
   /* iOS phone (and the upright Duo): the full bar — avatar row, search, "Delivering to" — is
      out. The parallel-feed row then sticks under the full bar instead of the search row. */
   const barFull = isIos && !railLayout && !chrome.collapsed
-  /* the "Delivering to" strip lives inside the glass bar on iOS (not on the Duo rail layout,
-     whose bar is the search row only); Android keeps it under the header */
-  const locationInBar = isIos && !railLayout
+  /* the "Delivering to" strip lives inside the glass bar on iOS — the Duo rail layout too since
+     23 Dec ("in duo as well have all three part of same element (pf+address+search) on scroll and
+     before scroll as well"); Android keeps it under the header */
+  const locationInBar = isIos
 
   /* iOS skin (phone and Duo): is the parallel-feed row docked under the bar? Only then does
      the collapsed bar's glass extend behind it (one sheet of glass), never as an empty band.
@@ -557,7 +559,7 @@ export default function Home() {
   return (
     <div
       ref={homeRef}
-      className={`home has-bottom-nav${pickupStoreName ? ' home--store-strip' : ''}${showOfdBar ? ' home--ofd' : ''}${homeBar ? ' home--nudge' : ''}${feedsDocked && (collapseSettled || railLayout) ? ' home--feeds-docked' : ''}${pfOn ? '' : ' home--pf-off'}${!pfOn && feedsDocked ? ' home--pills-docked' : ''}${!pfOn && isIos && pageTop ? ' home--at-top' : ''}${barFull ? ' home--bar-full' : ''}${saleBar ? ' home--sale' : ''}${saleRed ? ' home--sale-red' : ''}`}
+      className={`home has-bottom-nav${pickupStoreName ? ' home--store-strip' : ''}${showOfdBar ? ' home--ofd' : ''}${homeBar ? ' home--nudge' : ''}${feedsDocked && (collapseSettled || railLayout) ? ' home--feeds-docked' : ''}${pfOn ? '' : ' home--pf-off'}${!pfOn && feedsDocked ? ' home--pills-docked' : ''}${isIos && pageTop && (!pfOn || railLayout) ? ' home--at-top' : ''}${barFull ? ' home--bar-full' : ''}${saleBar ? ' home--sale' : ''}${saleRed ? ' home--sale-red' : ''}`}
     >
       {isListening && (
         <div className="voice-modal-overlay" onClick={() => recognitionRef.current?.stop()}>
