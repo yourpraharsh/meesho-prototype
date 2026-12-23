@@ -10,9 +10,11 @@
      stay as today (23 Dec: "dont round anything except buttons(liquid and non liquid), interactive
      cards, size buttons … dont round any banner like you are doing for upi offer on pdp"). Those
      rules are written body.ui-ios:is(.shape-round, .shape-buttons).
-   Buttons are 16px in both options (23 Dec: "make buttons radius as 16px"), not capsules; buttons
-   36px tall or less take 8px, as 16px would make them complete capsules ("if 16px is making them
-   complete round reduce it to 8px").
+   Buttons are 16px in both options (23 Dec: "make buttons radius as 16px"), not capsules; small
+   buttons (30–38px: Change, the size buttons, See Map …) take 12px ("make radius of these 12px",
+   after "if 16px is making them complete round reduce it to 8px"), and the smallest (28px and
+   under: the cart's Size / Qty pickers, More Like This, the toast action) 8px, where 12px would
+   make them complete capsules again.
    Android never gets these rules. One file per area of the app (./shape-round/), all scoped
    under body.ui-ios.shape-round and using the tokens below.
    ===================================================================== */
@@ -28,7 +30,8 @@ body.ui-ios.shape-round {
   --sq-tile: 12px;        /* image tiles, thumbnails, small boxes */
   --sq-pill: 999px;       /* chips, tags and pills */
   --sq-btn: 16px;         /* full-size buttons (≈40px and up: CTAs, sheet buttons) */
-  --sq-btn-sm: 8px;       /* small buttons (36px and under: Change, size buttons, See Map …) */
+  --sq-btn-sm: 12px;      /* small buttons (30–38px: Change, size buttons, See Map …) */
+  --sq-btn-xs: 8px;       /* the smallest (28px and under: Size / Qty pickers, More Like This …) */
   --sq-page-bg: #f3f3f7;  /* the page behind inset cards */
   --sq-gap: 8px;          /* between inset cards / grid cards */
   --sq-inset: 12px;       /* side margin of inset cards */
@@ -40,7 +43,8 @@ body.ui-ios.shape-round {
 body.ui-ios.shape-buttons {
   --sq-pill: 999px;
   --sq-btn: 16px;
-  --sq-btn-sm: 8px;
+  --sq-btn-sm: 12px;
+  --sq-btn-xs: 8px;
   --sq-shape: round;
   --sq-card: 16px;
   --sq-tile: 12px;

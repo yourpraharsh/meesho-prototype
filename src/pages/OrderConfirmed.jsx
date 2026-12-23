@@ -41,7 +41,7 @@ const ChevronRight = () => (
 )
 
 /**
- * Order confirmed (Android, after the green splash), as in the app: the mint "Order confirmed ·
+ * Order confirmed (after the green splash, Android and iOS), as in the app: the mint "Order confirmed ·
  * Saved ₹N" band, where it goes, the products with their date, the payment, a loans card,
  * "Buy with your order" and Continue Shopping.
  * A store-pickup order says where to collect it instead of "Deliver to <name> · address": "Pick up

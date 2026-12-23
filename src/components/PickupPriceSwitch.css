@@ -52,6 +52,20 @@
   outline: none;
 }
 
+/* on the red sale bar (it now stays red when scrolled, with "Delivering to" on it): a light track,
+   white when on with the thumb in the sale red, so the switch keeps its 3:1 against the red */
+body.ui-ios .home-header--sale .pickup-price-switch-track {
+  background: rgba(255, 255, 255, 0.45);
+}
+
+body.ui-ios .home-header--sale .pickup-price-switch--on .pickup-price-switch-track {
+  background: var(--white);
+}
+
+body.ui-ios .home-header--sale .pickup-price-switch--on .pickup-price-switch-thumb {
+  background: #c80009;
+}
+
 .pickup-price-switch:focus-visible .pickup-price-switch-track {
   box-shadow: 0 0 0 2px var(--white), 0 0 0 4px var(--jamun-base);
 }

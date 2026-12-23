@@ -441,3 +441,52 @@
   color: var(--jamun-base);
   cursor: pointer;
 }
+
+/* ── iOS (Liquid Glass) ── 23 Dec: "make liquid glass for that as well for the bottom cta".
+   The footer is the same full-width sheet of glass as every other CTA footer (glassNav.css):
+   transparent bar, the glass on ::before (pale #f5f5f5 fill, frosted and brightened behind, a
+   hard top edge with its specular line and soft rise), 13px above and below the button. Continue
+   Shopping is the outlined CTA, so it becomes Apple's Glass button as Add to Cart did: frosted
+   surface + its edge, the coloured border turned transparent (nothing moves), the Jamun label kept */
+body.ui-ios .ocp-footer {
+  padding: 13px 16px max(13px, var(--safe-bottom, 0px));
+  background: transparent;
+  box-shadow: none;
+  isolation: isolate;
+}
+
+body.ui-ios .ocp-footer::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: rgba(245, 245, 245, calc(0.7 * var(--glass-mul, 1) + (1 - 0.7 * var(--glass-mul, 1)) * var(--glass-add, 0)));
+  -webkit-backdrop-filter: blur(var(--glass-blur-bar)) brightness(1.17);
+  backdrop-filter: blur(var(--glass-blur-bar)) brightness(1.17);
+  box-shadow: var(--glass-rim-footer), var(--glass-shadow-bar);
+}
+
+body.ui-ios .ocp-continue {
+  border-color: transparent;
+  background: var(--glass-cta-regular);
+  -webkit-backdrop-filter: blur(var(--glass-blur-capsule)) saturate(140%);
+  backdrop-filter: blur(var(--glass-blur-capsule)) saturate(140%);
+  box-shadow: var(--glass-cta-regular-edge);
+}
+
+/* the content ends clear of the bar: 13 + 48 + 13 = 74px of bar, plus a little air */
+body.ui-ios .ocp {
+  padding-bottom: calc(84px + var(--safe-bottom, 0px));
+}
+
+/* Rounded (shapeRound.css): Continue Shopping is a full-size button, 16px corners; the loans
+   card's Check Offer is a small one (8px, as 16px would make it a full pill) */
+body.ui-ios:is(.shape-round, .shape-buttons) .ocp-continue {
+  border-radius: var(--sq-btn);
+}
+
+body.ui-ios:is(.shape-round, .shape-buttons) .ocp-promo-btn {
+  border-radius: var(--sq-btn-sm);
+}
+

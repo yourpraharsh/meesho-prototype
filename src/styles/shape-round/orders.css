@@ -140,8 +140,13 @@ body.ui-ios:is(.shape-round, .shape-buttons) .odp :is(
   border-radius: var(--sq-btn);
 }
 
-body.ui-ios:is(.shape-round, .shape-buttons) .odp :is(.odp-cancel-btn, .odp-link, .odp-store-action, .odp-sheet-skip) {
+body.ui-ios:is(.shape-round, .shape-buttons) .odp :is(.odp-cancel-btn, .odp-store-action, .odp-sheet-skip) {
   border-radius: var(--sq-btn-sm);
+}
+
+/* the text links (16px) */
+body.ui-ios:is(.shape-round, .shape-buttons) .odp .odp-link {
+  border-radius: var(--sq-btn-xs);
 }
 
 /* delivery OTP: one small squircle box per digit */
