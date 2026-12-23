@@ -91,9 +91,13 @@ body.ui-ios {
      review, payment, olp, odp look diff from search results page and home screen": every top bar's
      round buttons (and My Orders' search) take the same, and so do the Sort · Filters pills ("the same
      white bg … add it on filter pills as well"). Nothing uses the grey --glass-fill-search now */
-  --glass-fill-search-top: rgba(255, 255, 255, calc(0.7 * var(--glass-mul, 1) + (1 - 0.7 * var(--glass-mul, 1)) * var(--glass-add, 0)));
+  /* 23 Dec, from his renders of the real iOS build ("use these renders on ios device as ref … for bg on
+     search and icons on top and filters pills on top"): measured, the field, the round buttons and the
+     Sort · Filters pills are SOLID white (255 even over pink content under the bar), no outline, no
+     white rim, with only a soft shadow (≈10 levels darker just below, 3 above, gone in ~10pt) */
+  --glass-fill-search-top: #fff;
   --glass-blur-search: 20px;
-  --glass-shadow-search: var(--glass-rim);
+  --glass-shadow-search: 0 2px 10px rgba(0, 0, 0, 0.06); /* the device renders' soft shadow (was the glass edge) */
 
   --glass-radius: 999px;
   --glass-capsule-size: 40px;
@@ -930,7 +934,7 @@ body.ui-ios .home-search {
 /* Home's own search pill: the glass edge only (since 22 Dec every search pill is, as in the
    SwiftUI kit) */
 body.ui-ios .home-search-wrap > .home-search {
-  box-shadow: var(--glass-rim); /* no drop shadow inside the bar, the glass edge only */
+  box-shadow: var(--glass-shadow-search); /* the device renders' soft shadow, as every top-bar field and button */
 }
 
 /* mic and camera inside the pill, ~16px apart (Figma: 17.9px between the two 22px glyphs) */
