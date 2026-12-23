@@ -46,8 +46,8 @@ const ChevronRight = () => (
  * "Buy with your order" and Continue Shopping.
  * A store-pickup order says where to collect it instead of "Deliver to <name> · address": "Pick up
  * from Meesho Pickup Store" with the store card (photo, name, m-Store badge, landmark, walk, See
- * Map, Call Store) as on the review page, no contact number, and its products read "Ready for
- * pickup by <date>" (no icons on either line).
+ * Map, Call Store) as on the review page and no contact number; its products keep the app's
+ * "Delivery by <date>" tab.
  */
 export default function OrderConfirmed() {
   const navigate = useNavigate()
@@ -156,9 +156,10 @@ export default function OrderConfirmed() {
         </div>
         {lines.map((line) => (
           <article key={line.id} className="ocp-item">
-            <p className={`ocp-item-date${isPickup ? ' ocp-item-date--pickup' : ''}`}>
-              {!isPickup && <img src={truckIcon} alt="" aria-hidden />}
-              {isPickup ? 'Ready for pickup by' : 'Delivery by'} <strong>{line.etaLabel}</strong>
+            {/* the same "Delivery by <date>" tab for a pickup order (he asked to keep the app's line) */}
+            <p className="ocp-item-date">
+              <img src={truckIcon} alt="" aria-hidden />
+              Delivery by <strong>{line.etaLabel}</strong>
             </p>
             <div className="ocp-item-main">
               {line.image ? <img className="ocp-item-img" src={line.image} alt="" /> : <span className="ocp-item-img" />}

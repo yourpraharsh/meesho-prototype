@@ -217,10 +217,6 @@
   height: 14px;
 }
 
-.ocp-item-date--pickup {
-  background: var(--green-t2);
-}
-
 .ocp-item-main {
   display: flex;
   gap: 12px;
