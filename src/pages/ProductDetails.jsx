@@ -1145,7 +1145,7 @@ export default function ProductDetails() {
     <div className={`pdp${isWebPdp ? ' pdp--web' : ''}${isGoldPdp ? ' pdp--gold' : ''}`}>
       <header
         ref={pdpHeaderRef}
-        className={`pdp-header${pdpBarGlass ? ' pdp-header--glass' : ''}${isGoldPdp ? ' pdp-header--gold' : ''}`}
+        className={`pdp-header${pdpBarGlass ? ' pdp-header--glass' : ''}${isGoldPdp ? ' pdp-header--gold' : ''}${isMallPdp ? ' pdp-header--mall' : ''}`}
       >
         <button type="button" className="pdp-back" onClick={handleBack} aria-label="Back"><span className="pdps-appbar-legacy"><BackIcon /></span><img className="pdps-appbar-img" src={sotBackIcon} alt="" /></button>
         {/* Gold page: "✦ Gold | Premium Quality" beside Back (GOLD-v3 app bar) */}
