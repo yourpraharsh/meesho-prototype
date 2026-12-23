@@ -53,15 +53,16 @@ export default function UiSkinToggle() {
             {o.label}
           </button>
         ))}
-        {/* iOS / Duo only: the rounded variant, two options — All (capsule buttons + squircle
-            cards) or Buttons (capsule buttons, chips and pills only). Rounded switches it on
+        {/* iOS / Duo only: the rounded variant, two options — All (rounded buttons, capsule chips
+            and pills, squircle cards) or Buttons (rounded buttons, size buttons and selectable
+            cards only). Rounded switches it on
             (All) / off; while it is on, the pair beside it picks the option */}
         {theme === 'ios' && (
           <button
             type="button"
             className={`ui-skin-btn ui-skin-shape${shape !== 'default' ? ' ui-skin-btn--on' : ''}`}
             aria-pressed={shape !== 'default'}
-            title="Rounded variant: capsule buttons, squircle cards"
+            title="Rounded variant: rounded buttons (16px, 8px on small ones)"
             onClick={() => setUiState({ shape: shape === 'default' ? 'round' : 'default' })}
           >
             Rounded
@@ -70,8 +71,8 @@ export default function UiSkinToggle() {
         {theme === 'ios' && shape !== 'default' && (
           <span className="ui-skin-shape-opts" role="radiogroup" aria-label="Rounded option">
             {[
-              { id: 'buttons', label: 'Buttons', title: 'Rounded buttons, chips and pills only' },
-              { id: 'round', label: 'All', title: 'Rounded buttons and squircle cards (the full variant)' },
+              { id: 'buttons', label: 'Buttons', title: 'Rounded buttons, size buttons and selectable cards only' },
+              { id: 'round', label: 'All', title: 'Rounded buttons, capsule chips and pills, squircle cards (the full variant)' },
             ].map((o) => (
               <button
                 key={o.id}

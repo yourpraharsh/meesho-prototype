@@ -22,7 +22,7 @@ body.ui-ios.shape-round .olp-search {
 }
 
 body.ui-ios:is(.shape-round, .shape-buttons) .olp-filters {
-  border-radius: var(--sq-pill);
+  border-radius: var(--sq-btn-sm);
 }
 
 body.ui-ios.shape-round .olp-list {
@@ -46,8 +46,8 @@ body.ui-ios.shape-round .olp-card-img {
   corner-shape: var(--sq-shape);
 }
 
-body.ui-ios:is(.shape-round, .shape-buttons) .olp-otp,
-body.ui-ios:is(.shape-round, .shape-buttons) .olp-chip {
+body.ui-ios.shape-round .olp-otp,
+body.ui-ios.shape-round .olp-chip {
   border-radius: var(--sq-pill);
 }
 
@@ -111,7 +111,7 @@ body.ui-ios.shape-round .odp .odp-product-media {
   corner-shape: var(--sq-shape);
 }
 
-body.ui-ios:is(.shape-round, .shape-buttons) .odp .odp-mall-chip {
+body.ui-ios.shape-round .odp .odp-mall-chip {
   border-radius: var(--sq-pill);
 }
 
@@ -128,19 +128,20 @@ body.ui-ios.shape-round .odp .odp-tooltip {
   corner-shape: var(--sq-shape);
 }
 
-/* buttons → capsules */
+/* buttons: 16px corners on the full-size ones, 8px on the small ones (16px would make those
+   complete capsules) */
 body.ui-ios:is(.shape-round, .shape-buttons) .odp :is(
-  .odp-cancel-btn,
-  .odp-link,
   .odp-otp-card-btn,
-  .odp-store-action,
   .odp-idea-primary,
   .odp-idea-choice,
   .odp-sticky-cta,
-  .odp-sheet-cta,
-  .odp-sheet-skip
+  .odp-sheet-cta
 ) {
-  border-radius: var(--sq-pill);
+  border-radius: var(--sq-btn);
+}
+
+body.ui-ios:is(.shape-round, .shape-buttons) .odp :is(.odp-cancel-btn, .odp-link, .odp-store-action, .odp-sheet-skip) {
+  border-radius: var(--sq-btn-sm);
 }
 
 /* delivery OTP: one small squircle box per digit */
@@ -176,7 +177,7 @@ body.ui-ios.shape-round .odp :is(
   corner-shape: var(--sq-shape);
 }
 
-body.ui-ios:is(.shape-round, .shape-buttons) .odp :is(.odp-toggle-badge, .odp-idea-count-timer, .odp-cmp-col) {
+body.ui-ios.shape-round .odp :is(.odp-toggle-badge, .odp-idea-count-timer, .odp-cmp-col) {
   border-radius: var(--sq-pill);
 }
 
