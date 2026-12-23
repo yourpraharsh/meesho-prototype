@@ -677,7 +677,7 @@
   color: var(--grey-t1);
 }
 
-body.ui-ios:is(.shape-round, .shape-buttons) .wishlist-drawer-item-drop {
+body.ui-ios.shape-round .wishlist-drawer-item-drop {
   border-radius: var(--sq-pill);
 }
 
@@ -1295,7 +1295,7 @@ body.layout-duo .home-oldcats-grid {
   white-space: nowrap;
 }
 
-body.ui-ios:is(.shape-round, .shape-buttons) .home-subcat-tag {
+body.ui-ios.shape-round .home-subcat-tag {
   border-radius: var(--sq-pill);
 }
 

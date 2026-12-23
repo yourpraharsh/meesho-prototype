@@ -71,8 +71,13 @@ body.ui-ios.shape-round .cart-page .cart-item-media::after {
   corner-shape: var(--sq-shape);
 }
 
-/* Size / Qty pickers, Change, the rating pill: capsules */
-body.ui-ios:is(.shape-round, .shape-buttons) .cart-page :is(.cart-pill, .cart-ghost-btn, .cart-item-rating) {
+/* Size / Qty pickers and Change are small buttons: 8px corners (23 Dec); the rating pill is a capsule
+   in Rounded › All only */
+body.ui-ios:is(.shape-round, .shape-buttons) .cart-page :is(.cart-pill, .cart-ghost-btn) {
+  border-radius: var(--sq-btn-sm);
+}
+
+body.ui-ios.shape-round .cart-page .cart-item-rating {
   border-radius: var(--sq-pill);
 }
 
@@ -103,11 +108,11 @@ body.ui-ios.shape-round .cart-page .cart-price-banner {
 }
 
 body.ui-ios:is(.shape-round, .shape-buttons) .cart-page :is(.cart-footer-continue, .cart-empty-cta) {
-  border-radius: var(--sq-pill);
+  border-radius: var(--sq-btn);
 }
 
 /* STEP n/3 pill in the nav (Cart, Review, Payment) */
-body.ui-ios:is(.shape-round, .shape-buttons) .cart-step-pill {
+body.ui-ios.shape-round .cart-step-pill {
   border-radius: var(--sq-pill);
 }
 
@@ -120,7 +125,7 @@ body.ui-ios.shape-round .app-toast {
 body.ui-ios:is(.shape-round, .shape-buttons) .app-toast-action {
   padding-left: 12px;
   padding-right: 12px;
-  border-radius: var(--sq-pill);
+  border-radius: var(--sq-btn-sm);
 }
 
 /* =====================================================================
@@ -153,7 +158,7 @@ body.ui-ios.shape-round .dtr :is(.dtr-item-img, .dtr-citem-img) {
   corner-shape: var(--sq-shape);
 }
 
-body.ui-ios:is(.shape-round, .shape-buttons) .dtr .dtr-citem-rating {
+body.ui-ios.shape-round .dtr .dtr-citem-rating {
   border-radius: var(--sq-pill);
 }
 
@@ -170,22 +175,26 @@ body.ui-ios.shape-round .dtr .dtr-delivery .dtr-store-photo {
   corner-shape: var(--sq-shape);
 }
 
-/* See Map / Call Store, Save chips, the footer's ₹ OFF chip, Continue: capsules */
-body.ui-ios:is(.shape-round, .shape-buttons) .dtr :is(
-  .dtr-store-action,
-  .dtr-card-save-chip,
-  .dtr-footer-off-chip,
-  .dtr-footer-continue
-) {
+/* Continue is a button: 16px corners; See Map / Call Store are small buttons: 8px. The Save chips and
+   the footer's ₹ OFF chip are capsules in Rounded › All only */
+body.ui-ios:is(.shape-round, .shape-buttons) .dtr .dtr-footer-continue {
+  border-radius: var(--sq-btn);
+}
+
+body.ui-ios:is(.shape-round, .shape-buttons) .dtr .dtr-store-action {
+  border-radius: var(--sq-btn-sm);
+}
+
+body.ui-ios.shape-round .dtr :is(.dtr-card-save-chip, .dtr-footer-off-chip) {
   border-radius: var(--sq-pill);
 }
 
-body.ui-ios:is(.shape-round, .shape-buttons) .dtr .dtr-card-save-chip {
+body.ui-ios.shape-round .dtr .dtr-card-save-chip {
   padding-left: 6px;
   padding-right: 6px;
 }
 
-body.ui-ios:is(.shape-round, .shape-buttons) .dtr .dtr-footer-off-chip {
+body.ui-ios.shape-round .dtr .dtr-footer-off-chip {
   padding-left: 7px;
   padding-right: 7px;
 }
@@ -271,7 +280,7 @@ body.ui-ios.shape-round:not(.layout-duo) .address-picker-sheet {
 }
 
 /* grabbers */
-body.ui-ios:is(.shape-round, .shape-buttons) :is(.cod-switch-handle, .address-picker-handle) {
+body.ui-ios.shape-round :is(.cod-switch-handle, .address-picker-handle) {
   border-radius: var(--sq-pill);
 }
 
@@ -290,7 +299,6 @@ body.ui-ios.shape-round .dtr .dtr-stores-sheet .dtr-store-photo {
 /* sheet CTAs and inline actions: capsules (the Duo 24px pills too) */
 body.ui-ios:is(.shape-round, .shape-buttons) :is(
   .dtr-stores-confirm,
-  .dtr-faq-map,
   .cod-switch-online,
   .cod-switch-cash,
   .upi-sheet-cta,
@@ -300,7 +308,12 @@ body.ui-ios:is(.shape-round, .shape-buttons) :is(
   .address-form-save,
   .payment-offers-close
 ) {
-  border-radius: var(--sq-pill);
+  border-radius: var(--sq-btn);
+}
+
+/* the FAQ's See map (32px): a small button */
+body.ui-ios:is(.shape-round, .shape-buttons) .dtr-faq-map {
+  border-radius: var(--sq-btn-sm);
 }
 
 /* icon-only closes: circles */
@@ -410,12 +423,16 @@ body.ui-ios:is(.shape-round, .shape-buttons) .payment-page .payment-page-pay-onl
   border-radius: 0;
 }
 
-/* Save chips, the address Add / Change: capsules */
-body.ui-ios:is(.shape-round, .shape-buttons) :is(.payment-method-save, .checkout-address-btn) {
+/* the address Add / Change is a button: 16px corners; the Save chips are capsules in Rounded › All only */
+body.ui-ios:is(.shape-round, .shape-buttons) .checkout-address-btn {
+  border-radius: var(--sq-btn);
+}
+
+body.ui-ios.shape-round .payment-method-save {
   border-radius: var(--sq-pill);
 }
 
-body.ui-ios:is(.shape-round, .shape-buttons) .payment-method-save {
+body.ui-ios.shape-round .payment-method-save {
   padding-left: 6px;
   padding-right: 6px;
 }
@@ -431,10 +448,16 @@ body.ui-ios:is(.shape-round, .shape-buttons) :is(
   .review-shell-confirm,
   .review-shell-address-btn,
   .review-shell-deliver-btn,
-  .review-shell-address-add-new,
-  .review-shell-rating-pill,
-  .v4-checkout-address__change
+  .review-shell-address-add-new
 ) {
+  border-radius: var(--sq-btn);
+}
+
+body.ui-ios:is(.shape-round, .shape-buttons) .v4-checkout-address__change {
+  border-radius: var(--sq-btn-sm);
+}
+
+body.ui-ios.shape-round .review-shell-rating-pill {
   border-radius: var(--sq-pill);
 }
 
@@ -459,7 +482,7 @@ body.ui-ios.shape-round .review-shell :is(.review-shell-item-img, .review-shell-
 
 /* the savings strip is a fixed 372px (wider than the phone's content box): inside the narrower
    inset card it keeps to the card's padding instead of being cut by its edge */
-body.ui-ios:is(.shape-round, .shape-buttons) .review-shell:not(.dtr) .review-shell-discount-chip {
+body.ui-ios.shape-round .review-shell:not(.dtr) .review-shell-discount-chip {
   max-width: 100%;
 }
 
@@ -556,5 +579,5 @@ body.ui-ios:is(.shape-round, .shape-buttons) .dil-ftux-hole {
 
 /* no pickup store (?pickup=off): the address card's Change is a capsule like the other buttons */
 body.ui-ios:is(.shape-round, .shape-buttons) .dtr .dtr-ship-change {
-  border-radius: var(--sq-pill);
+  border-radius: var(--sq-btn-sm);
 }

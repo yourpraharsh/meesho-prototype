@@ -85,7 +85,7 @@ body.ui-ios.shape-round[data-posture='book'][data-split='full'] .home-grid.produ
 }
 
 /* ---------- on the card: every pill, tag and button is a capsule ---------- */
-body.ui-ios:is(.shape-round, .shape-buttons) .home-grid :is(
+body.ui-ios.shape-round .home-grid :is(
   .product-card-rating-pill,
   .product-card-floor-rating-pill,
   .product-card-layer-rating-pill,
@@ -113,7 +113,7 @@ body.ui-ios:is(.shape-round, .shape-buttons) .home-grid :is(
 }
 
 /* the combo tag's white ring follows the capsule */
-body.ui-ios:is(.shape-round, .shape-buttons) .home-grid .product-card-sot-promo:has(.product-card-price-tag--combo) {
+body.ui-ios.shape-round .home-grid .product-card-sot-promo:has(.product-card-price-tag--combo) {
   border-radius: var(--sq-pill);
 }
 
@@ -154,7 +154,7 @@ body.ui-ios.shape-round .home-subcat-img img {
 }
 
 /* a feed's tag chips (none today) */
-body.ui-ios:is(.shape-round, .shape-buttons) .home-cat-label--tag {
+body.ui-ios.shape-round .home-cat-label--tag {
   border-radius: var(--sq-pill);
 }
 
@@ -165,7 +165,7 @@ body.ui-ios.shape-round .voice-modal {
 }
 
 body.ui-ios:is(.shape-round, .shape-buttons) .voice-modal-cancel {
-  border-radius: var(--sq-pill);
+  border-radius: var(--sq-btn-sm);
 }
 
 /* ---------- wishlist drawer: a sheet from the right, its inner corners rounded ---------- */
@@ -185,7 +185,7 @@ body.ui-ios:is(.shape-round, .shape-buttons) :is(.wishlist-drawer-close, .wishli
 }
 
 /* ---------- search sheet ---------- */
-body.ui-ios:is(.shape-round, .shape-buttons) .search-popular-chip {
+body.ui-ios.shape-round .search-popular-chip {
   border-radius: var(--sq-pill);
 }
 
@@ -205,7 +205,7 @@ body.ui-ios.shape-round :is(.home-nudge-thumb, .ofd-bar-thumb) {
 }
 
 body.ui-ios:is(.shape-round, .shape-buttons) .home-nudge-view {
-  border-radius: var(--sq-pill);
+  border-radius: var(--sq-btn-sm);
 }
 
 body.ui-ios.shape-round .ofd-bar-block {
@@ -215,7 +215,7 @@ body.ui-ios.shape-round .ofd-bar-block {
 
 /* ---------- checker fixes ---------- */
 /* the m-Trusted tag: its pink end becomes a capsule end; the shield on the left stays whole */
-body.ui-ios:is(.shape-round, .shape-buttons) :is(.product-card-quality-tag--trusted, .product-card-layer-chip--trusted) svg {
+body.ui-ios.shape-round :is(.product-card-quality-tag--trusted, .product-card-layer-chip--trusted) svg {
   clip-path: inset(0 round 0 8px 8px 0);
 }
 

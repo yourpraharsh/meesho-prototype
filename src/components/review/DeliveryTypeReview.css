@@ -1981,7 +1981,7 @@ body.layout-duo[data-posture='stand'] .app .dtr-faq-list--scene .dtr-faq-status-
   white-space: nowrap;
 }
 
-body.ui-ios:is(.shape-round, .shape-buttons) .dtr-store-last {
+body.ui-ios.shape-round .dtr-store-last {
   border-radius: var(--sq-pill);
 }
 

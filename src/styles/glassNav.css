@@ -85,6 +85,11 @@ body.ui-ios {
      page, the search sheet, My Orders and the Sort · Filters pills take it; the red sale bar keeps
      its search solid white (below) */
   --glass-fill-search: rgba(238, 238, 238, calc(0.3 * var(--glass-mul, 1) + (1 - 0.3 * var(--glass-mul, 1)) * var(--glass-add, 0)));
+  /* 23 Dec: "search + icons on top add bit of white bg in background" — on the top bars (Home, the
+     results page, the search sheet) the search field and the round buttons beside it get a light
+     white backing instead of the grey glass, so they lift off the bar. My Orders' search and the
+     Sort · Filters pills keep the grey glass above */
+  --glass-fill-search-top: rgba(255, 255, 255, calc(0.7 * var(--glass-mul, 1) + (1 - 0.7 * var(--glass-mul, 1)) * var(--glass-add, 0)));
   --glass-blur-search: 20px;
   --glass-shadow-search: var(--glass-rim);
 
@@ -900,7 +905,7 @@ body.ui-ios .home-search {
   padding: 0 14px 0 12px;
   gap: 4px;
   border-radius: var(--glass-radius);
-  background: var(--glass-fill-search);
+  background: var(--glass-fill-search-top);
   -webkit-backdrop-filter: blur(var(--glass-blur-search));
   backdrop-filter: blur(var(--glass-blur-search));
   box-shadow: var(--glass-shadow-search);
@@ -992,7 +997,7 @@ body.ui-ios .home-header :is(.home-search, .home-actions button) {
    and the glass edge, no drop shadow. The red sale bar keeps its light circles (below) */
 body.ui-ios .home-header:not(.home-header--sale) .home-actions button,
 body.ui-ios .srp-top :is(.srp-back, .srp-actions button) {
-  background: var(--glass-fill-search);
+  background: var(--glass-fill-search-top);
   box-shadow: var(--glass-shadow-search);
 }
 
@@ -1071,24 +1076,33 @@ body.ui-ios .pdp-header::after {
   background: linear-gradient(180deg, rgba(245, 245, 245, 0.9) 0%, rgba(245, 245, 245, 0.9) 12%, rgba(245, 245, 245, 0) 100%);
 }
 
-/* the photo runs up under the floating capsules to the top of the screen: at rest the bar
-   holds nothing but those buttons (they sit above the photo), so the header takes no room in
-   the flow — its whole height (inset + 40px capsules + 56px tail) is pulled back — and the
-   grey fade, which would wash the photo, is off. The Mall page moves up the same way: its
-   lavender band starts at the top of the screen and the photo card sits behind the capsules.
-   Gold keeps its brown bar. */
-body.ui-ios .pdp:not(.pdp--web):not(:has(.pdpg-stage)) > .pdp-header {
-  margin-bottom: calc(-1 * (var(--glass-inset-top) + var(--glass-capsule-size) + 56px));
+/* 23 Dec: a normal top bar on every product page ("in pdp dont have transparent top bar, have normal
+   topbar in all cases gold retains what it has"). The glass bar is there from the start, as on the
+   Variant A pages (fill + blur, brightened behind, the glass edge, 16px under the capsules), and the
+   header takes its room in the flow, so the photo — and the Mall page's lavender band — starts under
+   the bar instead of behind the capsules. The grey fade and the 56px see-through tail are off. Gold
+   keeps its brown bar (PdpPremium.css), which still uses the tail. */
+body.ui-ios .pdp:not(:has(.pdpg-stage)) > .pdp-header {
+  padding-bottom: 16px;
+  margin-bottom: 0;
 }
 
-body.ui-ios .pdp:not(.pdp--web):not(:has(.pdpg-stage)) > .pdp-header::after {
+body.ui-ios .pdp:not(:has(.pdpg-stage)) > .pdp-header::before {
+  bottom: 0;
+  opacity: 1;
+  pointer-events: auto;
+  -webkit-backdrop-filter: blur(var(--glass-blur-bar)) brightness(1.17);
+  backdrop-filter: blur(var(--glass-blur-bar)) brightness(1.17);
+}
+
+body.ui-ios .pdp:not(:has(.pdpg-stage)) > .pdp-header::after {
   display: none;
 }
 
-/* the Mall card 12px under the top of the screen (below the status bar when it is part of
-   the page), so the capsules float over its top edge */
-body.ui-ios .pdp:not(.pdp--web) .pdpm-stage .pdp-hero {
-  margin-top: calc(12px + var(--safe-top, 0px));
+/* the Mall page's lavender band starts under the bar (it no longer runs up behind it, which tinted
+   the bar lavender); its photo card keeps its 12px under the bar */
+body.ui-ios .pdp:not(.pdp--web) .pdpm-stage::before {
+  display: none;
 }
 
 /* glass: the bar takes taps (they no longer fall through to the content under it) */

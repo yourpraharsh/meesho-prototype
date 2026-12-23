@@ -598,7 +598,7 @@ body.ui-ios.shape-round .acc-group {
 }
 
 body.ui-ios:is(.shape-round, .shape-buttons) .acc-creator-open {
-  border-radius: var(--sq-pill);
+  border-radius: var(--sq-btn-sm);
 }
 
 body.ui-ios.shape-round .acc-monthly {

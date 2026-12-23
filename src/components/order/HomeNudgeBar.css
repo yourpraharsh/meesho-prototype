@@ -534,7 +534,7 @@ body.ui-ios .home-nudge-tile-img {
 }
 
 body.ui-ios:is(.shape-round, .shape-buttons) .home-nudge-cta {
-  border-radius: var(--sq-pill);
+  border-radius: var(--sq-btn-sm);
 }
 
 body.ui-ios.shape-round .home-nudge-tile-img {
