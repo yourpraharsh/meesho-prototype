@@ -16,6 +16,7 @@ import truckIcon from '../assets/review-sot/eta-truck.svg'
 import shareIcon from '../assets/account/share-jamun.svg'
 import loanHand from '../assets/loans/loan-cash-hand.svg'
 import '../components/review/DeliveryTypeReview.css'
+import '../styles/review-sot/review.css'
 import './OrderConfirmed.css'
 
 /* "Buy with your order": three of Home's category tiles */
@@ -120,8 +121,12 @@ export default function OrderConfirmed() {
           <p className="ocp-where-title">
             Pick up from <strong>Meesho Pickup Store</strong>
           </p>
-          <div className="ocp-store">
-            <StoreCard store={store} bare onCallStore={() => setFaqStore(store)} />
+          {/* inside the review page's own containers, so the card is styled exactly as there (the
+              pin and walk icons in their blue bubbles, the type, See Map / Call Store) */}
+          <div className="ocp-store dtr">
+            <div className="dtr-delivery">
+              <StoreCard store={store} bare onCallStore={() => setFaqStore(store)} />
+            </div>
           </div>
         </section>
       ) : (

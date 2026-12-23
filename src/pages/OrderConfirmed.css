@@ -141,12 +141,17 @@
   padding-left: 24px;
 }
 
-/* the review page's store card, in a bordered box */
+/* the review page's store card, in a bordered box (its .dtr-delivery wrapper adds no padding here) */
 .ocp-store {
   margin-top: 12px;
   border: 1px solid var(--grey-t4-bg);
   border-radius: 12px;
   overflow: hidden;
+}
+
+.ocp .ocp-store .dtr-delivery {
+  padding: 0 0 10px;
+  gap: 0;
 }
 
 /* ── the products ── */
