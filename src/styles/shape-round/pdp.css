@@ -198,14 +198,17 @@ body.ui-ios:is(.shape-round, .shape-buttons) .pdp .pdp-cta-wrap :is(.pdp-add-to-
   border-radius: var(--sq-btn);
 }
 
-/* small buttons (36px and under): 8px, as 16px would make them complete capsules (23 Dec: "if 16px
-   is making them complete round reduce it to 8px") */
-body.ui-ios:is(.shape-round, .shape-buttons) .pdp .pdp-more-like,
+/* small buttons (36px): 12px (23 Dec: "make radius of these 12px", after "if 16px is making them
+   complete round reduce it to 8px"); the 24–28px ones 8px, where 12px would be a full pill */
 body.ui-ios:is(.shape-round, .shape-buttons) .pdp .pdp-vsku-pill, /* the size buttons (the size block's and the Buy Now sheet's) */
-body.ui-ios:is(.shape-round, .shape-buttons) .pdp .pdp-vsku-notify-me,
 body.ui-ios:is(.shape-round, .shape-buttons) .pdp .pdp-delivery-address-row__change,
 body.ui-ios:is(.shape-round, .shape-buttons) .pdp .pdp-fast-delivery-band__change {
   border-radius: var(--sq-btn-sm);
+}
+
+body.ui-ios:is(.shape-round, .shape-buttons) .pdp .pdp-more-like,
+body.ui-ios:is(.shape-round, .shape-buttons) .pdp .pdp-vsku-notify-me {
+  border-radius: var(--sq-btn-xs);
 }
 
 /* tags, chips and offer strips: capsules in Rounded › All only (23 Dec: "dont round any banner like

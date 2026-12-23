@@ -71,10 +71,10 @@ body.ui-ios.shape-round .cart-page .cart-item-media::after {
   corner-shape: var(--sq-shape);
 }
 
-/* Size / Qty pickers and Change are small buttons: 8px corners (23 Dec); the rating pill is a capsule
-   in Rounded › All only */
+/* Size / Qty pickers and Change are the smallest buttons (24–28px): 8px corners (23 Dec); the rating
+   pill is a capsule in Rounded › All only */
 body.ui-ios:is(.shape-round, .shape-buttons) .cart-page :is(.cart-pill, .cart-ghost-btn) {
-  border-radius: var(--sq-btn-sm);
+  border-radius: var(--sq-btn-xs);
 }
 
 body.ui-ios.shape-round .cart-page .cart-item-rating {
@@ -125,7 +125,7 @@ body.ui-ios.shape-round .app-toast {
 body.ui-ios:is(.shape-round, .shape-buttons) .app-toast-action {
   padding-left: 12px;
   padding-right: 12px;
-  border-radius: var(--sq-btn-sm);
+  border-radius: var(--sq-btn-xs);
 }
 
 /* =====================================================================
@@ -454,7 +454,7 @@ body.ui-ios:is(.shape-round, .shape-buttons) :is(
 }
 
 body.ui-ios:is(.shape-round, .shape-buttons) .v4-checkout-address__change {
-  border-radius: var(--sq-btn-sm);
+  border-radius: var(--sq-btn-xs);
 }
 
 body.ui-ios.shape-round .review-shell-rating-pill {
@@ -579,5 +579,5 @@ body.ui-ios:is(.shape-round, .shape-buttons) .dil-ftux-hole {
 
 /* no pickup store (?pickup=off): the address card's Change is a capsule like the other buttons */
 body.ui-ios:is(.shape-round, .shape-buttons) .dtr .dtr-ship-change {
-  border-radius: var(--sq-btn-sm);
+  border-radius: var(--sq-btn-xs);
 }

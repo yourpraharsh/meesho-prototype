@@ -253,10 +253,11 @@ export default function Home() {
   const pfOn = variants.pf !== 'off'
   const topPill = isIos ? variants.pill : 'bnpl'
   const showLanguage = isIos && variants.od === '0-4'
-  /* sale variant: the bar is red (with the sale banner) only at the top of the page. Scrolled
-     (collapsed) it is the usual white glass; a scroll back up in the middle of the feed brings
-     the full bar back as the usual white bar too (no banner), and it turns red again only once
-     the page is back at the top (saleTop, below) */
+  /* sale variant: the bar is red at every scroll (23 Dec: "in sale keep it red when it is being
+     scrolled and when it is scrolled back up in between feed"). The sale banner rides on it at the
+     top of the page only: scrolled (collapsed) the bar is the search row on the same red glass; a
+     scroll back up in the middle of the feed brings the full bar back red without the banner, and
+     the banner comes back only once the page is back at the top (saleTop, below) */
   const saleBar = isIos && variants.sale === 'on'
   const [uiLayout] = useUiLayout()
   const committedPosture = useCommittedPosture()
@@ -288,9 +289,9 @@ export default function Home() {
     collapseAt: barCollapseAt,
   })
   /* sale variant: "the top of the page" is the stretch the bar stays full in on the way down
-     (up to where it first collapses). Back in it, the bar is red with its banner again; the page
-     keeps the banner's room at the top throughout, so turning red never leaves a gap or moves
-     the feed */
+     (up to where it first collapses). Back in it, the red bar has its banner again; the page
+     keeps the banner's room at the top throughout, so the banner coming back never leaves a gap
+     or moves the feed */
   const [saleTop, setSaleTop] = useState(true)
   useEffect(() => {
     if (!saleBar) return undefined
@@ -298,7 +299,7 @@ export default function Home() {
     check()
     return onRootScroll(check)
   }, [saleBar, barCollapseAt, uiLayout, committedPosture])
-  const saleRed = saleBar && saleTop && !chrome.collapsed
+  const saleBanner = saleBar && saleTop && !chrome.collapsed
   /* parallel feeds off, iOS (and the Duo rail layout, feeds on or off — 23 Dec): at the very top
      of the page the glass bar casts no shadow; it comes in as soon as the page scrolls
      (home--at-top) */
@@ -447,7 +448,7 @@ export default function Home() {
   return (
     <div
       ref={homeRef}
-      className={`home has-bottom-nav${showOfdBar ? ' home--ofd' : ''}${homeBar ? ' home--nudge' : ''}${feedsDocked && (collapseSettled || railLayout) ? ' home--feeds-docked' : ''}${pfOn ? '' : ' home--pf-off'}${!pfOn && feedsDocked ? ' home--pills-docked' : ''}${isIos && pageTop ? ' home--at-top' : ''}${barFull ? ' home--bar-full' : ''}${saleBar ? ' home--sale' : ''}${saleRed ? ' home--sale-red' : ''}`}
+      className={`home has-bottom-nav${showOfdBar ? ' home--ofd' : ''}${homeBar ? ' home--nudge' : ''}${feedsDocked && (collapseSettled || railLayout) ? ' home--feeds-docked' : ''}${pfOn ? '' : ' home--pf-off'}${!pfOn && feedsDocked ? ' home--pills-docked' : ''}${isIos && pageTop ? ' home--at-top' : ''}${barFull ? ' home--bar-full' : ''}${saleBar ? ' home--sale' : ''}${saleBanner ? ' home--sale-banner' : ''}`}
     >
       {isListening && (
         <div className="voice-modal-overlay" onClick={() => recognitionRef.current?.stop()}>
@@ -465,7 +466,7 @@ export default function Home() {
         </div>
       )}
       <header
-        className={`home-header${isIos && chrome.collapsed ? ' home-header--collapsed' : ''}${saleRed ? ' home-header--sale' : ''}`}
+        className={`home-header${isIos && chrome.collapsed ? ' home-header--collapsed' : ''}${saleBar ? ' home-header--sale' : ''}${saleBanner ? ' home-header--sale-banner' : ''}`}
       >
         <div className="home-header-row">
           <div className="home-user-row">
@@ -521,8 +522,8 @@ export default function Home() {
           </div>
         </div>
         {/* sale variant: the sale banner rides on the red bar between the avatar row and the
-            search; it goes with the red (glassNav.css): when the bar collapses to white glass,
-            and when the full bar comes back white in the middle of the feed */}
+            search at the top of the page (glassNav.css): it goes when the bar collapses, and stays
+            away when the full bar comes back (still red) in the middle of the feed */}
         {saleBar && (
           <div className="home-sale-banner">
             <img src={saleBannerSrc} alt="First Sunday Maha Sale: up to 70% off, 6th July" draggable="false" />

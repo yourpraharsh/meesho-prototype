@@ -87,8 +87,9 @@ body.ui-ios {
   --glass-fill-search: rgba(238, 238, 238, calc(0.3 * var(--glass-mul, 1) + (1 - 0.3 * var(--glass-mul, 1)) * var(--glass-add, 0)));
   /* 23 Dec: "search + icons on top add bit of white bg in background" — on the top bars (Home, the
      results page, the search sheet) the search field and the round buttons beside it get a light
-     white backing instead of the grey glass, so they lift off the bar. My Orders' search and the
-     Sort · Filters pills keep the grey glass above */
+     white backing instead of the grey glass, so they lift off the bar. Then "icons on top bar pdp,
+     review, payment, olp, odp look diff from search results page and home screen": every top bar's
+     round buttons (and My Orders' search) take the same. The Sort · Filters pills keep the grey glass */
   --glass-fill-search-top: rgba(255, 255, 255, calc(0.7 * var(--glass-mul, 1) + (1 - 0.7 * var(--glass-mul, 1)) * var(--glass-add, 0)));
   --glass-blur-search: 20px;
   --glass-shadow-search: var(--glass-rim);
@@ -250,7 +251,7 @@ body.ui-ios .olp .olp-toolbar .olp-search {
   border: none;
   border-radius: var(--glass-radius);
   corner-shape: round;
-  background: var(--glass-fill-search);
+  background: var(--glass-fill-search-top);
   box-shadow: var(--glass-shadow-search);
   color: var(--glass-ink);
 }
@@ -480,9 +481,12 @@ body.ui-ios .home-header {
 /* sale variant: the SAME glass bar, tinted with the sale red (22 Dec). It used to be a second
    surface: a near-opaque red sheet (Red Base → the sale tags' deep red, 94% → 96%) faded in over
    the white glass. Now only the glass's tint changes ("try adding a tint of sale redness to the
-   glass instead of making it opaque" … "on scroll it will become white only" … "save dev effort so
-   that dev doesnt have to develop two surfaces"): the deep red #c80009 at the bar's own 85%, on the
-   same blur; scrolled, the tint goes back to white. White type on it: ≥ 5:1 even over a white page.
+   glass instead of making it opaque" … "save dev effort so that dev doesnt have to develop two
+   surfaces"; the 22 Dec "on scroll it will become white only" is superseded): the deep red #c80009
+   at the bar's own 85%, on the
+   same blur. It stays red at every scroll, collapsed and when the full bar comes back mid-feed (23 Dec:
+   "in sale keep it red when it is being scrolled and when it is scrolled back up in between feed");
+   only the banner is top-of-page (home-header--sale-banner). White type on it: ≥ 5:1 even over a white page.
    The same three shadows as the white bar, in the same order, so the swap animates: the rim inside
    the bottom edge (a softer white), the deep-red edge line, the red drop shadow */
 body.ui-ios .home-header--sale {
@@ -574,7 +578,7 @@ body.ui-ios .home-header--collapsed {
 }
 
 /* ---- collapsed + docked: the search row and the parallel-feed row share ONE glass ----
-   The bar's glass (white glass, also on the sale variant once collapsed) extends behind the
+   The bar's glass (white, or the sale red, which stays red collapsed) extends behind the
    feed tiles (16px gap + the feed
    row) and the row's own white strip turns clear, so the two rows read as a single sheet of
    material instead of two stacked ones. Home sets home--feeds-docked. */
@@ -609,8 +613,8 @@ body.ui-ios .home.home--bar-full .home-feeds {
 }
 
 /* ---- the feed row is part of the bar in every state (phone; the Duo rail has its own rule) ----
-   Full or collapsed, scrolled or not, the bar's glass (red on the sale bar at rest; the sale
-   bar turns back to white glass when it collapses) runs on behind the
+   Full or collapsed, scrolled or not, the bar's glass (red on the sale bar, at every scroll)
+   runs on behind the
    feed tiles and the row's white strip turns clear, so avatar row · search · "Delivering to" ·
    feeds read as one sheet. The row stays glued to the bar's bottom (sticky, moving with it on
    the same curve), so the extended glass always backs it exactly */
@@ -659,7 +663,7 @@ body.ui-ios:not(.layout-duo) .home.home--pf-off.home--pills-docked .home-header 
   padding-bottom: calc(24px + var(--home-feeds-h));
 }
 
-body.ui-ios:not(.layout-duo) .home.home--pf-off.home--sale.home--bar-full:not(.home--sale-red) .home-feeds {
+body.ui-ios:not(.layout-duo) .home.home--pf-off.home--sale.home--bar-full:not(.home--sale-banner) .home-feeds {
   top: calc(170px + var(--safe-top, 0px));
 }
 
@@ -772,6 +776,14 @@ body.ui-ios .home:has(.home-header--sale) .home-feed-tile--active {
   --home-feed-tab: var(--home-band-pink);
 }
 
+/* parallel feeds off: once the Sort · Category · Price · Filters pills dock under the red bar
+   (it now stays red when scrolled), they stay light like the feed tiles — the thin grey glass
+   would turn pink on red — with the deep-red edge */
+body.ui-ios .home.home--pills-docked:has(.home-header--sale) .sf-pill {
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: var(--glass-rim-sale), 0 4px 12px rgba(96, 0, 4, 0.14);
+}
+
 /* at the top of the page with the feeds on, the bar (red or white) sits straight on the category
    band: no edge line and no shadow, so nothing runs under the picked tile's tab; both come back on
    the first scroll, when products slide under the bar */
@@ -853,7 +865,7 @@ body.ui-ios .home-header--collapsed .home-search-wrap {
    The art (First Sunday Maha Sale · up to 70% off · 6th July) is cut out of the design on a
    transparent ground, 1015 × 223 at 3×: up to 366px wide, a few px of soft edge on every side.
    The full bar grows by its height (--home-sale-banner-h; Home.jsx adds the same to the
-   collapse point). It goes with the avatar row when the bar collapses to white glass. */
+   collapse point). It goes with the avatar row when the bar collapses (the bar stays red). */
 body.ui-ios .home.home--sale {
   --home-sale-banner-h: calc(min(100vw - 32px, 366px) * 223 / 1015);
   --home-bar-full-h: calc(162px + var(--home-sale-banner-h) + var(--safe-top, 0px));
@@ -861,7 +873,9 @@ body.ui-ios .home.home--sale {
 
 body.ui-ios .home-sale-banner {
   width: min(100%, 366px);
-  max-height: 120px;
+  /* its real height (not a loose 120px), so as it opens / closes it travels the same distance, on
+     the same curve, as the feed row's `top` under the bar: the bar's edge never runs past the tiles */
+  max-height: var(--home-sale-banner-h, 120px);
   margin: 6px 0 -6px;
   overflow: hidden;
   transition: max-height 220ms var(--glass-ease), margin 220ms var(--glass-ease), opacity 160ms ease;
@@ -874,18 +888,18 @@ body.ui-ios .home-sale-banner img {
   user-select: none;
 }
 
-/* the banner shows on the red bar only: it goes when the bar collapses, and stays away when the
-   full bar comes back white in the middle of the feed (Home.jsx saleRed) */
+/* the banner shows at the top of the page only: it goes when the bar collapses, and stays away
+   when the full bar comes back (red, without it) in the middle of the feed (Home.jsx saleBanner) */
 body.ui-ios .home-header--collapsed .home-sale-banner,
-body.ui-ios .home-header:not(.home-header--sale) .home-sale-banner {
+body.ui-ios .home-header:not(.home-header--sale-banner) .home-sale-banner {
   max-height: 0;
   margin: 0;
   opacity: 0;
 }
 
-/* …and that white full bar is the usual height, so the feed row sticks right under it. The
+/* …and that banner-less full bar is the usual height, so the feed row sticks right under it. The
    page's own top padding keeps the banner's room (nothing in the feed moves) */
-body.ui-ios .home.home--sale.home--bar-full:not(.home--sale-red) .home-feeds {
+body.ui-ios .home.home--sale.home--bar-full:not(.home--sale-banner) .home-feeds {
   top: calc(162px + var(--safe-top, 0px));
 }
 
@@ -995,6 +1009,20 @@ body.ui-ios .home-header :is(.home-search, .home-actions button) {
 body.ui-ios .home-header:not(.home-header--sale) .home-actions button,
 body.ui-ios .srp-top :is(.srp-back, .srp-actions button) {
   background: var(--glass-fill-search-top);
+  box-shadow: var(--glass-shadow-search);
+}
+
+/* …and every other top bar's round buttons are the same material (23 Dec: "icons on top bar pdp,
+   review, payment, olp, odp look diff from search results page and home screen"): they were the
+   floating capsule glass (own blur + a soft drop shadow, from when the product page's buttons
+   floated over the photo); on a glass bar they are the white-backed glass with the glass edge only.
+   Back, search · wishlist · cart and HELP on the product page (Mall too), review, payment, order
+   details and Account. Gold keeps its own buttons on the brown bar (PdpPremium.css) */
+body.ui-ios :is(.odp-back, .odp-help, .review-shell-back, .payment-page-back, .review-v4-back, .acc-back, .acc-actions button),
+body.ui-ios .pdp-header:not(.pdp-header--gold) :is(.pdp-back, .pdp-actions button) {
+  background: var(--glass-fill-search-top);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   box-shadow: var(--glass-shadow-search);
 }
 
@@ -1421,8 +1449,15 @@ body.ui-ios.layout-duo .home:is(.home--feeds-docked, :not(.home--pf-off)) .home-
 }
 
 /* …and no shadow before the first scroll ("remove shadow before scroll") */
+/* (the sale bar keeps its own edge at the top: see the rule after this one) */
 body.ui-ios.layout-duo .home.home--at-top .home-header {
   box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.95), 0 0.75px 0 rgba(0, 0, 0, 0), 0 5px 20px rgba(0, 0, 0, 0);
+}
+
+/* …the red sale bar at the top (Duo rail, feeds off): its own softer white rim and deep-red edge,
+   not the white bar's 0.95 white line (the rule above outranked the sale one on source order) */
+body.ui-ios.layout-duo .home.home--at-top .home-header.home-header--sale {
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.35), 0 0.75px 0 rgba(96, 0, 4, 0.24), 0 5px 20px rgba(200, 0, 9, 0);
 }
 
 body.ui-ios.layout-duo .home.home--at-top:not(.home--pf-off) .home-header {
