@@ -89,7 +89,8 @@ body.ui-ios {
      results page, the search sheet) the search field and the round buttons beside it get a light
      white backing instead of the grey glass, so they lift off the bar. Then "icons on top bar pdp,
      review, payment, olp, odp look diff from search results page and home screen": every top bar's
-     round buttons (and My Orders' search) take the same. The Sort · Filters pills keep the grey glass */
+     round buttons (and My Orders' search) take the same, and so do the Sort · Filters pills ("the same
+     white bg … add it on filter pills as well"). Nothing uses the grey --glass-fill-search now */
   --glass-fill-search-top: rgba(255, 255, 255, calc(0.7 * var(--glass-mul, 1) + (1 - 0.7 * var(--glass-mul, 1)) * var(--glass-add, 0)));
   --glass-blur-search: 20px;
   --glass-shadow-search: var(--glass-rim);
