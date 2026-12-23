@@ -1,0 +1,438 @@
+/* Order confirmed (OrderConfirmed.jsx), Android, as in the app: a mint band with a scalloped
+   edge, white sections on a grey gutter, Continue Shopping pinned at the bottom. */
+.ocp {
+  min-height: 100vh;
+  padding-bottom: calc(80px + var(--safe-bottom, 0px));
+  background: var(--grey-t4-bg);
+  font-family: var(--font-mier);
+  color: var(--grey-base);
+}
+
+.ocp-section {
+  margin-top: 8px;
+  padding: 16px;
+  background: var(--white);
+}
+
+/* ── the band ── */
+.ocp-top {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: calc(20px + var(--safe-top, 0px)) 16px 24px;
+  background: linear-gradient(180deg, #d9f5ea 0%, var(--green-t2) 100%);
+}
+
+/* the scalloped lower edge (as the review page's band) */
+.ocp-top::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -5px;
+  height: 6px;
+  background-image: radial-gradient(circle at 6px 0, var(--green-t2) 4.5px, transparent 5px);
+  background-size: 12px 6px;
+  background-repeat: repeat-x;
+}
+
+.ocp-tick {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--green-base);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.7), 0 2px 8px rgba(3, 141, 99, 0.25);
+}
+
+/* the DS tick, drawn white */
+.ocp-tick-glyph {
+  width: 24px;
+  height: 24px;
+  background: var(--white);
+  -webkit-mask: var(--tick) center / contain no-repeat;
+  mask: var(--tick) center / contain no-repeat;
+}
+
+.ocp-top-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.ocp-title {
+  margin: 0;
+  font: 700 22px/28px var(--font-mier);
+  color: var(--green-base);
+}
+
+.ocp-saved {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 0 0;
+  font: var(--subtitle1);
+  color: var(--green-base);
+}
+
+.ocp-saved img {
+  width: 18px;
+  height: 18px;
+}
+
+.ocp-close {
+  flex: none;
+  align-self: flex-start;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--grey-base);
+  cursor: pointer;
+}
+
+.ocp-close svg {
+  display: block;
+}
+
+/* ── where it goes ── */
+.ocp-where {
+  margin-top: 0;
+  padding-top: 22px;
+}
+
+.ocp-where-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font: 400 16px/22px var(--font-mier);
+}
+
+.ocp-where-title strong {
+  font-weight: 700;
+}
+
+.ocp-where-icon {
+  flex: none;
+  width: 18px;
+  height: 16px;
+}
+
+.ocp-where-icon--pin {
+  width: 16px;
+  height: 18px;
+}
+
+.ocp-where-line {
+  margin: 6px 0 0;
+  font: 400 14px/20px var(--font-mier);
+  color: var(--grey-t1);
+}
+
+.ocp-where-line strong {
+  font-weight: 700;
+  color: var(--grey-base);
+}
+
+.ocp-where-line--indent {
+  padding-left: 24px;
+}
+
+/* the review page's store card, in a bordered box */
+.ocp-store {
+  margin-top: 12px;
+  border: 1px solid var(--grey-t4-bg);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+/* ── the products ── */
+.ocp-products-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ocp-products-count {
+  font: 400 16px/22px var(--font-mier);
+}
+
+.ocp-track {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  font: 700 14px/20px var(--font-mier);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--jamun-base);
+  cursor: pointer;
+}
+
+.ocp-chevron {
+  display: block;
+  flex: none;
+}
+
+.ocp-item {
+  margin-top: 14px;
+  padding: 0 12px 12px;
+  border: 1px solid var(--grey-t4-bg);
+  border-radius: 12px;
+}
+
+/* the date tab hanging from the card's top edge */
+.ocp-item-date {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: -1px 12px 12px;
+  padding: 6px 10px;
+  border-radius: 0 0 8px 8px;
+  background: var(--blue-t2);
+  font: 400 14px/20px var(--font-mier);
+  color: var(--grey-base);
+  text-align: center;
+}
+
+.ocp-item-date strong {
+  font-weight: 700;
+}
+
+.ocp-item-date img {
+  flex: none;
+  width: 18px;
+  height: 14px;
+}
+
+.ocp-item-date--pickup {
+  background: var(--green-t2);
+}
+
+.ocp-item-main {
+  display: flex;
+  gap: 12px;
+}
+
+.ocp-item-img {
+  flex: none;
+  width: 80px;
+  height: 80px;
+  border-radius: 8px;
+  border: 1px solid var(--grey-t4-bg);
+  object-fit: cover;
+  background: var(--grey-t5-subdued);
+}
+
+.ocp-item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.ocp-item-price {
+  margin: 0;
+  font: 700 16px/22px var(--font-mier);
+}
+
+.ocp-item-meta {
+  margin: 0;
+  font: 400 14px/20px var(--font-mier);
+  color: var(--grey-t1);
+}
+
+.ocp-item-meta span {
+  margin: 0 4px;
+  color: var(--grey-t2);
+}
+
+.ocp-share {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--grey-t5-subdued);
+}
+
+.ocp-share-icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+.ocp-share-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  font: 400 13px/18px var(--font-mier);
+  color: var(--grey-t1);
+}
+
+.ocp-share-text strong {
+  font: 600 14px/20px var(--font-mier);
+  color: var(--grey-base);
+}
+
+.ocp-share-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  font: 700 14px/20px var(--font-mier);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--jamun-base);
+  cursor: pointer;
+}
+
+.ocp-share-btn img {
+  width: 16px;
+  height: 16px;
+}
+
+/* ── loans card ── */
+.ocp-promo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ocp-promo-art {
+  flex: none;
+  width: 64px;
+  height: 52px;
+  object-fit: contain;
+}
+
+.ocp-promo-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  font: 400 14px/20px var(--font-mier);
+  color: var(--grey-base);
+}
+
+.ocp-promo-text strong {
+  font: 600 16px/22px var(--font-mier);
+}
+
+.ocp-promo-btn {
+  flex: none;
+  margin: 0;
+  padding: 8px 14px;
+  border: 1px solid var(--jamun-base);
+  border-radius: 8px;
+  background: var(--white);
+  font: 600 14px/20px var(--font-mier);
+  color: var(--jamun-base);
+  cursor: pointer;
+}
+
+/* ── payment ── */
+.ocp-pay {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ocp-pay-label {
+  font: 400 16px/22px var(--font-mier);
+}
+
+.ocp-pay-chip {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--green-t2);
+  font: 600 12px/16px var(--font-mier);
+  color: var(--green-base);
+}
+
+.ocp-pay-chip--due {
+  background: var(--yellow-t1);
+  color: var(--grey-base);
+}
+
+.ocp-pay-amount {
+  margin-left: auto;
+  font: 700 16px/22px var(--font-mier);
+}
+
+/* ── buy with your order ── */
+.ocp-more-title {
+  margin: 0 0 12px;
+  font: 600 18px/24px var(--font-mier);
+}
+
+.ocp-more-row {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.ocp-more-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  width: 124px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  font: 400 14px/18px var(--font-mier);
+  color: var(--grey-base);
+  cursor: pointer;
+}
+
+.ocp-more-tile img {
+  width: 124px;
+  height: 124px;
+  border: 1px solid var(--grey-t4-bg);
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+/* ── Continue Shopping, pinned ── */
+.ocp-footer {
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 430px;
+  box-sizing: border-box;
+  z-index: 10;
+  padding: 12px 16px calc(12px + var(--safe-bottom, 0px));
+  background: var(--white);
+  box-shadow: 0 -2px 8px rgba(53, 53, 67, 0.08);
+}
+
+.ocp-continue {
+  width: 100%;
+  height: 48px;
+  margin: 0;
+  border: 1px solid var(--jamun-base);
+  border-radius: 8px;
+  background: var(--white);
+  font: 600 16px/20px var(--font-mier);
+  color: var(--jamun-base);
+  cursor: pointer;
+}

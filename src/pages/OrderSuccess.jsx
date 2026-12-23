@@ -4,6 +4,7 @@ import { getMonthlyOrders, monthlyOrdersLine } from '../components/review/monthl
 import circleImg from '../assets/order-sot/confirmed-circle.svg'
 import shadowImg from '../assets/order-sot/confirmed-shadow.svg'
 import checkImg from '../assets/order-sot/confirmed-check.svg'
+import { getUiTheme } from '../utils/uiTheme'
 import './OrderSuccess.css'
 
 /** Splash stays up this long (the tick finishes drawing at ~1.1s), then home. */
@@ -32,7 +33,10 @@ export default function OrderSuccess() {
       navigate('/', { replace: true })
       return undefined
     }
-    const homeTimer = window.setTimeout(() => navigate('/', { replace: true }), HOME_AFTER_MS)
+    /* Android: on to the Order confirmed page (OrderConfirmed.jsx). iOS keeps today's splash →
+       Home until its version is designed */
+    const next = getUiTheme() === 'ios' ? '/' : '/order/confirmed'
+    const homeTimer = window.setTimeout(() => navigate(next, { replace: true }), HOME_AFTER_MS)
     return () => clearTimeout(homeTimer)
   }, [navigate, payload?.payable])
 

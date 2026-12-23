@@ -106,7 +106,7 @@ const StoreBadge = () => (
 
 /* `bare` (Pickup regulars, who know their store): photo, name, the m-Store badge, landmark, walk
    and See Map / Call Store — no tags */
-function StoreCard({ store, radio = false, selected = false, onCallStore = null, lastStore = false, bare = false }) {
+export function StoreCard({ store, radio = false, selected = false, onCallStore = null, lastStore = false, bare = false }) {
   const mapsHref =
     store.mapsHref ??
     `https://www.google.com/maps/search/${encodeURIComponent(`${store.name} ${store.landmark}`)}`
