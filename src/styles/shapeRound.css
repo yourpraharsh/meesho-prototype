@@ -15,7 +15,8 @@
    after "if 16px is making them complete round reduce it to 8px"), and the smallest (28px and
    under: the cart's Size / Qty pickers, More Like This, the toast action) 8px, where 12px would
    make them complete capsules again. Then (23 Dec) "in rounded button mode make radius of big buttons
-   as 20px and rest as 14px", then "keep it 18 and 14 now": full-size 18px, small 14px; the smallest
+   as 20px and rest as 14px", "keep it 18 and 14 now", then "make it 16px default … small buttons as
+   14px": full-size 16px (the research slider beside the phone picks 12–18), small 14px; the smallest
    keep 8px, as 14px would turn them into full pills.
    Android never gets these rules. One file per area of the app (./shape-round/), all scoped
    under body.ui-ios.shape-round and using the tokens below.
@@ -31,7 +32,7 @@ body.ui-ios.shape-round {
   --sq-card-lg: 22px;     /* sheets' top corners, large panels */
   --sq-tile: 12px;        /* image tiles, thumbnails, small boxes */
   --sq-pill: 999px;       /* chips, tags and pills */
-  --sq-btn: 18px;         /* full-size buttons (≈40px and up: CTAs, sheet buttons) */
+  --sq-btn: 16px;         /* full-size buttons (≈40px and up: CTAs, sheet buttons) */
   --sq-btn-sm: 14px;      /* small buttons (30–38px: Change, size buttons, See Map …) */
   --sq-btn-xs: 8px;       /* the smallest (28px and under: Size / Qty pickers, More Like This …) */
   --sq-page-bg: #f3f3f7;  /* the page behind inset cards */
@@ -44,7 +45,7 @@ body.ui-ios.shape-round {
    card, panel and photo keeps its corners */
 body.ui-ios.shape-buttons {
   --sq-pill: 999px;
-  --sq-btn: 18px;
+  --sq-btn: 16px;
   --sq-btn-sm: 14px;
   --sq-btn-xs: 8px;
   --sq-shape: round;

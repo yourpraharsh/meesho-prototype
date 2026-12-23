@@ -62,7 +62,7 @@ export default function UiSkinToggle() {
             type="button"
             className={`ui-skin-btn ui-skin-shape${shape !== 'default' ? ' ui-skin-btn--on' : ''}`}
             aria-pressed={shape !== 'default'}
-            title="Rounded variant: rounded buttons (18px; 14px on small ones, 8px on the smallest)"
+            title="Rounded variant: rounded buttons (16px; 14px on small ones, 8px on the smallest)"
             onClick={() => setUiState({ shape: shape === 'default' ? 'round' : 'default' })}
           >
             Rounded

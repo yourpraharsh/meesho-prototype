@@ -9,14 +9,14 @@ import './ButtonRadiusControl.css'
  * Liquid Glass one (23 Dec: "add a slider of 12, 14, 16, 18, px for big buttons in the proto of
  * rounded buttons mode").
  *
- * It sets --sq-btn on <body> (an inline value outranks shapeRound.css's 18px), which every Rounded
+ * It sets --sq-btn on <body> (an inline value outranks shapeRound.css's 16px), which every Rounded
  * full-size button reads; small buttons (--sq-btn-sm, 14px) and the smallest (--sq-btn-xs, 8px)
  * don't change. Persists for the tab session (sessionStorage) and can be set from a link with
  * ?btnRadius=12|14|16|18. Only shown with the Rounded variant on (shape round or buttons).
  */
 export const BUTTON_RADII = [12, 14, 16, 18]
 const KEY = 'meesho-btn-radius'
-const DEFAULT = 18
+const DEFAULT = 16 /* 23 Dec: "make it 16px default" */
 
 function readStored() {
   if (typeof window === 'undefined') return DEFAULT
@@ -105,7 +105,7 @@ export default function ButtonRadiusControl() {
       </div>
       <p className="ui-btn-radius-note">
         Buy Now, Add to Cart, Continue and the sheet buttons. Small buttons stay 14px, the smallest
-        8px. Double-click the slider for 18px.
+        8px. Double-click the slider for 16px.
       </p>
     </section>,
     document.body,
