@@ -619,6 +619,17 @@ body.ui-ios:not(.layout-duo) .home .home-feeds {
   background: transparent;
 }
 
+/* the bar's bottom edge now sits right on the category band (the feed row is part of the bar), so
+   its white inner rim there read as a whitish gap between the feeds and the band (23 Dec: "fix this
+   whitish gap b/w pf and things below"): the same shadows with that white line cleared */
+body.ui-ios .home:not(.home--pf-off) .home-header {
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0), 0 0.75px 0 rgba(0, 0, 0, 0.08), var(--glass-shadow-bar);
+}
+
+body.ui-ios .home:not(.home--pf-off) .home-header.home-header--sale {
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0), 0 0.75px 0 rgba(96, 0, 4, 0.24), 0 5px 20px rgba(200, 0, 9, 0.24);
+}
+
 /* ---- parallel feeds off: the Sort · Category · Gender · Filters pills ----
    They sit further down the page (under "Products for you"), so the bar only runs on behind
    them once they dock under it (Home sets home--pills-docked) — then in every bar state, full or
@@ -1388,6 +1399,10 @@ body.ui-ios.layout-duo .home:is(.home--feeds-docked, :not(.home--pf-off)) .home-
 /* …and no shadow before the first scroll ("remove shadow before scroll") */
 body.ui-ios.layout-duo .home.home--at-top .home-header {
   box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.95), 0 0.75px 0 rgba(0, 0, 0, 0), 0 5px 20px rgba(0, 0, 0, 0);
+}
+
+body.ui-ios.layout-duo .home.home--at-top:not(.home--pf-off) .home-header {
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0), 0 0.75px 0 rgba(0, 0, 0, 0), 0 5px 20px rgba(0, 0, 0, 0);
 }
 
 body.ui-ios.layout-duo .home:is(.home--feeds-docked, :not(.home--pf-off)) .home-feeds {
