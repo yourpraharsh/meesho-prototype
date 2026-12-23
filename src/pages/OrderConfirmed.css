@@ -476,8 +476,8 @@ body.ui-ios .ocp {
   padding-bottom: calc(84px + var(--safe-bottom, 0px));
 }
 
-/* Rounded (shapeRound.css): Continue Shopping is a full-size button, 16px corners; the loans
-   card's Check Offer is a small one (8px, as 16px would make it a full pill) */
+/* Rounded (shapeRound.css): Continue Shopping is a full-size button (--sq-btn); the loans card's
+   Check Offer is a small one (--sq-btn-sm) */
 body.ui-ios:is(.shape-round, .shape-buttons) .ocp-continue {
   border-radius: var(--sq-btn);
 }

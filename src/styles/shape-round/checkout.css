@@ -175,7 +175,7 @@ body.ui-ios.shape-round .dtr .dtr-delivery .dtr-store-photo {
   corner-shape: var(--sq-shape);
 }
 
-/* Continue is a button: 16px corners; See Map / Call Store are small buttons: 8px. The Save chips and
+/* Continue is a full-size button (--sq-btn); See Map / Call Store are small (--sq-btn-sm). The Save chips and
    the footer's ₹ OFF chip are capsules in Rounded › All only */
 body.ui-ios:is(.shape-round, .shape-buttons) .dtr .dtr-footer-continue {
   border-radius: var(--sq-btn);
@@ -423,7 +423,7 @@ body.ui-ios:is(.shape-round, .shape-buttons) .payment-page .payment-page-pay-onl
   border-radius: 0;
 }
 
-/* the address Add / Change is a button: 16px corners; the Save chips are capsules in Rounded › All only */
+/* the address Add / Change is a full-size button (--sq-btn); the Save chips are capsules in Rounded › All only */
 body.ui-ios:is(.shape-round, .shape-buttons) .checkout-address-btn {
   border-radius: var(--sq-btn);
 }
