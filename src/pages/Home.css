@@ -1034,9 +1034,11 @@ body.layout-duo .home-oldcats-grid {
 /* 62 × 84 with 12px gaps: four tiles and most of a fifth on a 360dp phone, as in the design */
 .home-feed-tile {
   position: relative;
-  /* 66 wide (was 62): the theme feeds' two-line labels ("Ganesh / Chaturthi", "Friendship / Day")
-     fit, as the live app's ~67pt tiles (22 Dec) */
-  flex: 0 0 66px;
+  /* 4.5 tiles in one screen width (23 Dec: "inc width of individual PF cards and in one view
+     port 4.5 pf cards should be visible"): the row shows 16px padding + 4 tiles + 4 × 12px gaps +
+     half a tile, so a tile is (row content width + 16 − 48) / 4.5 — 75px on a 402pt iPhone
+     (was 66). A flex-basis % is of the row's content box (its width less 2 × 16 padding). */
+  flex: 0 0 calc((100% - 32px) / 4.5);
   /* stay 62 wide whatever the art's own pixel size (the 4× cut-outs would otherwise widen the
      tile to fit their capped 58px art plus padding) */
   min-width: 0;
