@@ -104,7 +104,7 @@ const StoreBadge = () => (
   <img className="dtr-store-badge" src={publicUrl('/badges/m-store.svg')} alt="Meesho Store" height={16} />
 )
 
-function StoreCard({ store, radio = false, selected = false, onCallStore = null }) {
+export function StoreCard({ store, radio = false, selected = false, onCallStore = null }) {
   const mapsHref =
     store.mapsHref ??
     `https://www.google.com/maps/search/${encodeURIComponent(`${store.name} ${store.landmark}`)}`

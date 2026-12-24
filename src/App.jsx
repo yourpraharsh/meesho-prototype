@@ -16,6 +16,7 @@ import ProductDetails from './pages/ProductDetails'
 import ReviewOrder from './pages/ReviewOrder'
 import PaymentOrder from './pages/PaymentOrder'
 import OrderSuccess from './pages/OrderSuccess'
+import OrderConfirmed from './pages/OrderConfirmed'
 import OrderListing from './pages/OrderListing'
 import OrderDetails from './pages/OrderDetails'
 import Cart from './pages/Cart'
@@ -86,6 +87,7 @@ export default function App() {
                 <Route path="/product/:id/review" element={<ReviewOrder />} />
                 <Route path="/product/:id/payment" element={<PaymentOrder />} />
                 <Route path="/order/success" element={<OrderSuccess />} />
+                <Route path="/order/confirmed" element={<OrderConfirmed />} />
                 <Route path="/orders" element={<OrderListing />} />
                 <Route path="/orders/:id" element={<OrderDetails />} />
                 <Route path="/cart" element={<Cart />} />

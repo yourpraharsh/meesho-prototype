@@ -9,7 +9,7 @@ import {
   PAYMENT_METHOD_IDS,
 } from '../../utils/paymentMethods'
 import { getDefaultPaymentMethod } from '../../utils/userPaymentProfile'
-import { goToOrderSuccess } from '../../utils/orderSuccess'
+import { goToOrderSuccess, recordBuyNowOrder } from '../../utils/orderSuccess'
 import AddressPicker from './AddressPicker'
 import V4CheckoutAddress from './V4CheckoutAddress'
 import PaymentBrandIcon from './PaymentBrandIcon'
@@ -159,6 +159,8 @@ export default function UnifiedCheckoutV4({
   addressId,
   onSelectAddress,
   onSaveAddress,
+  sizeLabel = null,
+  returnTypeId,
 }) {
   useRailActions([{ id: 'back', icon: 'back', label: 'Back', onClick: onBack }])
   const navigate = useNavigate()
@@ -385,6 +387,8 @@ export default function UnifiedCheckoutV4({
           disabled={!canPlaceOrder}
           onBlockedTap={pointAtPaymentChoice}
           onClick={async () => {
+            /* into My Orders first, so the Order confirmed page after the splash shows this order */
+            recordBuyNowOrder({ product, order, paymentMethodId, paymentOptions, sizeLabel, returnTypeId, etaLabel: deliveryEta })
             await goToOrderSuccess(navigate, { paymentMethodId, paymentOptions, order })
           }}
         />

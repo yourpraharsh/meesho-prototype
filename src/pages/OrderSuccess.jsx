@@ -5,7 +5,7 @@ import shadowImg from '../assets/order-sot/confirmed-shadow.svg'
 import checkImg from '../assets/order-sot/confirmed-check.svg'
 import './OrderSuccess.css'
 
-/** Splash stays up this long (the tick finishes drawing at ~1.1s), then home. */
+/** Splash stays up this long (the tick finishes drawing at ~1.1s), then the Order confirmed page. */
 const HOME_AFTER_MS = 3200
 
 /* The check (Figma 9656:133978) is revealed through a mask whose stroke runs along its centre
@@ -29,7 +29,9 @@ export default function OrderSuccess() {
       navigate('/', { replace: true })
       return undefined
     }
-    const homeTimer = window.setTimeout(() => navigate('/', { replace: true }), HOME_AFTER_MS)
+    /* on to the Order confirmed page (OrderConfirmed.jsx) on both skins, as on the Pickup regulars
+       branch: Continue Shopping there goes Home */
+    const homeTimer = window.setTimeout(() => navigate('/order/confirmed', { replace: true }), HOME_AFTER_MS)
     return () => clearTimeout(homeTimer)
   }, [navigate, payload?.payable])
 
