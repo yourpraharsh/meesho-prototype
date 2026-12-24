@@ -1,4 +1,7 @@
 import { buildExtendedPaymentRows, getPayableForSelection } from './paymentMethods'
+import { recordPlacedOrder } from './orders'
+import { DELIVERY_TYPE } from './deliveryTypes'
+import { getHeroImageForProduct } from '../data/categoryProductImages'
 
 /**
  * @typedef {'cod' | 'online' | 'pay_later' | 'ask_friends'} OrderSuccessVariant
@@ -96,6 +99,32 @@ export function buildOrderSuccessPayload(paymentMethodId, paymentOptions, order)
     heroMessage,
     showSavingsHero,
   }
+}
+
+/**
+ * A Buy Now order placed straight from the review page (the old ?variant=3 / ?variant=4 layouts,
+ * where Cash on Delivery or Ask Friends places the order without the payment page) goes into My
+ * Orders the way the payment page's Pay does (PaymentOrder.jsx), so the Order confirmed page after
+ * the splash shows this order, not the one before it (or Home when there was none).
+ * Those layouts are home delivery only.
+ */
+export function recordBuyNowOrder({ product, order, paymentMethodId, paymentOptions, sizeLabel = null, returnTypeId, etaLabel }) {
+  if (!product || !order || !paymentOptions || !paymentMethodId) return null
+  const payable = getPayableForSelection(paymentOptions, paymentMethodId)
+  const saved = (order.totalDiscount ?? 0) + Math.max(0, paymentOptions.cod.payable - payable)
+  return recordPlacedOrder({
+    productId: String(product.product_id ?? product.id),
+    title: product.title,
+    image: getHeroImageForProduct(product) || product?.hero_image_url || '',
+    sizeLabel,
+    qty: 1,
+    payable,
+    saved,
+    returnTypeId: returnTypeId ?? order.returnTypeId,
+    paymentMethodId,
+    deliveryTypeId: DELIVERY_TYPE.HOME,
+    etaLabel,
+  })
 }
 
 /** @param {import('react-router-dom').NavigateFunction} navigate */

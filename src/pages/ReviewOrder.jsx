@@ -11,7 +11,7 @@ import {
   getPaymentCtaLabel,
   shouldNavigateToPaymentStep,
 } from '../utils/paymentMethods'
-import { goToOrderSuccess } from '../utils/orderSuccess'
+import { goToOrderSuccess, recordBuyNowOrder } from '../utils/orderSuccess'
 import { getDefaultPaymentMethod, getUserPaymentCohort } from '../utils/userPaymentProfile'
 import { REVIEW_VARIANT } from '../constants/reviewVariants'
 import ReviewShell, { ReviewConfirmButton } from '../components/review/ReviewShell'
@@ -184,6 +184,9 @@ export default function ReviewOrder() {
       return
     }
     if (paymentOptions) {
+      /* Place Order (Cash on Delivery / Ask Friends) skips the payment page: into My Orders here,
+         so the Order confirmed page after the splash shows this order */
+      recordBuyNowOrder({ product, order, paymentMethodId, paymentOptions, sizeLabel, returnTypeId, etaLabel: deliveryEta })
       await goToOrderSuccess(navigate, { paymentMethodId, paymentOptions, order })
     }
   }
@@ -289,6 +292,8 @@ export default function ReviewOrder() {
           addressId={addressId}
           onSelectAddress={selectAddress}
           onSaveAddress={saveAddress}
+          sizeLabel={sizeLabel}
+          returnTypeId={returnTypeId}
         />
       </div>
     )
